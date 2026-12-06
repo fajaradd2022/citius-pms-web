@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Citius PMS</string>
+    <string name="title_activity_main">Citius PMS</string>
+    <string name="package_name">id.citius.pms</string>
+    <string name="custom_url_scheme">id.citius.pms</string>
+</resources>

@@ -6,6 +6,8 @@ const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  // Uji aplikasi Android di emulator ke dev server (http://10.0.2.2:3005 = host dari dalam emulator).
+  allowedDevOrigins: ["10.0.2.2"],
   // Hanya untuk dev server di Docker Desktop (Windows/macOS) bila event file dari host tidak sampai ke container.
   ...(process.env.NEXT_DEV_POLL_MS ? { watchOptions: { pollIntervalMs: Number(process.env.NEXT_DEV_POLL_MS) } } : {}),
   // Paket Node murni (PDF, Excel) dimuat apa adanya di server, tidak dibundel.

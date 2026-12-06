@@ -8,6 +8,7 @@ import { useAction } from "@/components/app/use-action";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
 import { useMentions } from "./mentions";
+import { isNativeApp } from "@/components/app/NativeBridge";
 
 /** Unggah lampiran ke `/api/files` - dipakai kotak balas & halaman Buat Tiket. */
 export async function uploadFile(file: File, owner: "ticket" | "message" | "card" = "message") {
@@ -28,7 +29,7 @@ export function useAttachments(owner: "ticket" | "message" | "card" = "message")
   const [files, setFiles] = useState<Uploaded[]>([]);
   const [busy, setBusy] = useState(false);
   const t = useTranslations("tickets.reply");
-  const add = async (list: FileList | null) => {
+  const add = async (list: FileList | File[] | null) => {
     if (!list?.length) return;
     setBusy(true);
     try {
@@ -42,7 +43,20 @@ export function useAttachments(owner: "ticket" | "message" | "card" = "message")
       setBusy(false);
     }
   };
-  return { files, busy, add, remove: (id: number) => setFiles((x) => x.filter((f) => f.id !== id)), clear: () => setFiles([]) };
+  /** Aplikasi Android: kamera native (@capacitor/camera, PRD §13.2); browser: input file `capture`. */
+  const takePhoto = async (fallback: () => void) => {
+    if (!isNativeApp()) return fallback();
+    try {
+      const { Camera, CameraResultType, CameraSource } = await import("@capacitor/camera");
+      const photo = await Camera.getPhoto({ source: CameraSource.Camera, resultType: CameraResultType.Uri, quality: 80, width: 2000, correctOrientation: true });
+      if (!photo.webPath) return;
+      const blob = await (await fetch(photo.webPath)).blob();
+      await add([new File([blob], `foto-${Date.now()}.${photo.format || "jpeg"}`, { type: blob.type || "image/jpeg" })]);
+    } catch {
+      /* dibatalkan user / izin kamera ditolak */
+    }
+  };
+  return { files, busy, add, takePhoto, remove: (id: number) => setFiles((x) => x.filter((f) => f.id !== id)), clear: () => setFiles([]) };
 }
 
 export function AttachmentChips({ files, onRemove }: { files: Uploaded[]; onRemove?: (id: number) => void }) {
@@ -120,7 +134,7 @@ export function ReplyBox({ ticketId, team = false, placeholder, compact = false 
         <button type="button" aria-label={t("attach")} onClick={() => fileRef.current?.click()} className="flex size-[32px] shrink-0 items-center justify-center rounded-[8px] hover:bg-canvas">
           {att.busy ? <LoaderCircleIcon className="size-[18px] animate-spin text-ink-2" /> : <PaperclipIcon className="size-[18px] text-ink-2" />}
         </button>
-        <button type="button" aria-label={t("camera")} onClick={() => camRef.current?.click()} className="flex size-[32px] shrink-0 items-center justify-center rounded-[8px] hover:bg-canvas">
+        <button type="button" aria-label={t("camera")} onClick={() => att.takePhoto(() => camRef.current?.click())} className="flex size-[32px] shrink-0 items-center justify-center rounded-[8px] hover:bg-canvas">
           <CameraIcon className="size-[18px] text-ink-2" />
         </button>
         {team && (

@@ -7,3 +7,6 @@ tests
 tools/pen-export/html
 *.md
 !README.md
+android
+capacitor
+scripts
