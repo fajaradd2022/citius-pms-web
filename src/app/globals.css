@@ -166,6 +166,10 @@ button {
   }
   :focus-visible {
     outline-color: var(--primary);
+  }
+  /* Ring fokus keyboard hanya untuk kontrol non-teks; field teks punya garis fokus sendiri
+     (CONTROL_CLASS) atau menyalakan kotak pembungkusnya (aturan di bawah, di luar layer). */
+  :where(a[href], button, summary, [role="button"], [role="tab"], [role="switch"], [role="checkbox"], [role="menuitem"], input[type="checkbox"], input[type="radio"], input[type="range"], [tabindex]:not(input, textarea, select)):focus-visible {
     box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 30%, transparent);
   }
   input,
@@ -225,4 +229,10 @@ button {
     animation-delay: 0ms !important;
     transition-duration: 1ms !important;
   }
+}
+
+/* Field teks tanpa garis sendiri di dalam kotak bergaris (chat Buat Tiket, balasan, pencarian):
+   kotak pembungkusnya yang menyala saat field fokus. Di luar @layer agar menimpa utilitas outline-line. */
+.outline-line:has(> :is(input, textarea, select).outline-none:focus, > * > :is(input, textarea, select).outline-none:focus) {
+  outline-color: var(--primary);
 }
