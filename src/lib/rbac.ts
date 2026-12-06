@@ -163,7 +163,8 @@ const DEFAULTS: Record<Exclude<SystemRoleKey, "super_admin">, Partial<Record<Fea
   },
   l4: {
     dashboard: row("LE"),
-    tickets: row("LE"),
+    // Hapus tiket (soft delete) khusus Super Admin / L4 - PRD §12.6 kolom Aksi.
+    tickets: row("LHE"),
     classification: row("LS"),
     board: row("L"),
     mou: row("LS"),

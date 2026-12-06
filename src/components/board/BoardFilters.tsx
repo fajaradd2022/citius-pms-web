@@ -131,10 +131,13 @@ export function BoardToolbar({
         </div>
       )}
       <div className="flex-1 h-[1px] flex items-start" />
-      <label className="w-[240px] shrink-0 h-[36px] flex gap-[8px] px-[10px] items-center bg-surface outline outline-line outline-offset-[-0.5px] rounded-[8px] focus-within:outline-primary focus-within:outline-[1.5px] cursor-text">
-        <SearchIcon className="size-[14px] shrink-0 text-ink-3" />
-        <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("search")} aria-label={t("search")} className="text-[12px] min-w-0 flex-1 bg-transparent text-ink outline-none placeholder:text-ink-3" />
-      </label>
+      {/* Tampilan List memakai kotak Cari toolbar tabel standar (parameter `q` yang sama). */}
+      {!list && (
+        <label className="w-[240px] shrink-0 h-[36px] flex gap-[8px] px-[10px] items-center bg-surface outline outline-line outline-offset-[-0.5px] rounded-[8px] focus-within:outline-primary focus-within:outline-[1.5px] cursor-text">
+          <SearchIcon className="size-[14px] shrink-0 text-ink-3" />
+          <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("search")} aria-label={t("search")} className="text-[12px] min-w-0 flex-1 bg-transparent text-ink outline-none placeholder:text-ink-3" />
+        </label>
+      )}
       <div className="text-[11px] text-ink-3 font-normal whitespace-nowrap">{t("autoRefresh")}</div>
       {canCreate && (
         <Button size="sm" icon={PlusIcon} onClick={onNewCard}>

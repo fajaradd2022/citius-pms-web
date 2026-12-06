@@ -56,6 +56,11 @@ type TableToolbarProps = {
     /** Parameter tambahan export (mis. view). */
     params?: Record<string, string | undefined>;
   };
+  /**
+   * Mode klien (data sudah dimuat & disaring di browser): Excel/PDF tetap mengunduh `/api/export/<table>` dengan
+   * kolom yang tampil dan kata kunci Cari saat ini (PRD §12.6 - semua tabel punya Excel/PDF).
+   */
+  exportTable?: { table: string; canExport?: boolean; columnKeys?: Record<string, string> };
 };
 
 const TONES = {
@@ -100,6 +105,7 @@ export function TableToolbar({
   onColumnsChange,
   defaultHidden,
   server,
+  exportTable,
 }: TableToolbarProps) {
   const ref = useRef<HTMLDivElement>(null);
   const tt = useTranslations("table");
@@ -128,18 +134,24 @@ export function TableToolbar({
     router.replace(`${pathname}${next.size ? `?${next}` : ""}`, { scroll: false });
   };
 
+  const exportSource = server ?? exportTable;
+  const canExport = server ? server.canExport : exportTable ? exportTable.canExport !== false : false;
   const exportHref = (format: "xlsx" | "pdf") => {
-    if (!server) return "#";
+    if (!exportSource) return "#";
     const p = new URLSearchParams({ format });
-    const q = params.get("q");
+    const q = server ? params.get("q") : parseSearch(query).active ? query.trim() : "";
     if (q) p.set("q", q);
-    for (const k of ["view", "sort", "dir"]) if (params.get(k)) p.set(k, params.get(k)!);
-    for (const [k, v] of Object.entries(server.params ?? {})) if (v) p.set(k, v);
-    if (server.columnKeys) {
-      const keys = Object.entries(server.columnKeys).filter(([label]) => !hidden.has(label)).map(([, key]) => key);
+    for (const k of ["view", "sort", "dir"]) {
+      const v = params.get(k);
+      // `?view=desktop|mobile` = pilihan tampilan perangkat, bukan filter tabel.
+      if (v && !(k === "view" && (v === "desktop" || v === "mobile"))) p.set(k, v);
+    }
+    for (const [k, v] of Object.entries(server?.params ?? {})) if (v) p.set(k, v);
+    if (exportSource.columnKeys) {
+      const keys = Object.entries(exportSource.columnKeys).filter(([label]) => !hidden.has(label)).map(([, key]) => key);
       p.set("cols", keys.join(","));
     }
-    return `/api/export/${server.table}?${p}`;
+    return `/api/export/${exportSource.table}?${p}`;
   };
 
   // Pencarian: debounce 400 ms, min 3 karakter, mode multi dengan `;` (PRD §12.6d).
@@ -218,29 +230,21 @@ export function TableToolbar({
             })}
           </div>
         </Popover>
-        {server ? (
-          server.canExport && (
-            <>
-              <a href={exportHref("xlsx")} download className={`${BTN} ${TONES.excel}`} onClick={() => toast(tt("exportExcelStarted"), { description: tt("exportExcelDesc", { name: exportName, count: server.total }), duration: 2500 })}>
-                <FileSpreadsheetIcon className="size-[14px] shrink-0" />
-                Excel
-              </a>
-              <a href={exportHref("pdf")} download className={`${BTN} ${TONES.pdf}`} onClick={() => toast(tt("exportPdfStarted"), { description: tt("exportPdfDesc", { name: exportName }), duration: 2500 })}>
-                <FileTextIcon className="size-[14px] shrink-0" />
-                PDF
-              </a>
-            </>
-          )
-        ) : (
+        {canExport && (
           <>
-            <button type="button" className={`${BTN} ${TONES.excel}`} onClick={() => toast(tt("exportExcelStarted"), { description: `${exportName}_${stamp().file}.xlsx` })}>
+            <a
+              href={exportHref("xlsx")}
+              download
+              className={`${BTN} ${TONES.excel}`}
+              onClick={() => toast(tt("exportExcelStarted"), { description: server ? tt("exportExcelDesc", { name: exportName, count: server.total }) : `${exportName}_${stamp().file}.xlsx`, duration: 2500 })}
+            >
               <FileSpreadsheetIcon className="size-[14px] shrink-0" />
               Excel
-            </button>
-            <button type="button" className={`${BTN} ${TONES.pdf}`} onClick={() => toast(tt("exportPdfStarted"), { description: `${exportName}_${stamp().file}.pdf` })}>
+            </a>
+            <a href={exportHref("pdf")} download className={`${BTN} ${TONES.pdf}`} onClick={() => toast(tt("exportPdfStarted"), { description: tt("exportPdfDesc", { name: exportName }), duration: 2500 })}>
               <FileTextIcon className="size-[14px] shrink-0" />
               PDF
-            </button>
+            </a>
           </>
         )}
         <button type="button" className={`${BTN} ${TONES.print}`} onClick={() => window.print()}>

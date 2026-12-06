@@ -94,6 +94,7 @@ export function TaskTable({ items, now: nowIso }: { items: TaskItem[]; now: stri
       <TableToolbar
         exportName={tr("exportName")}
         columns={COLUMNS.map(col)}
+        exportTable={{ table: "tasks", columnKeys: Object.fromEntries(COLUMNS.map((c) => [col(c), c])) }}
         onColumnsChange={setHidden}
         onSearch={(s) => {
           setSearch(s);

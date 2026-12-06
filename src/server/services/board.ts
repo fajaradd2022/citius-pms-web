@@ -59,7 +59,12 @@ export async function createCardForTicket(
       createdBy: actor.userId,
     })
     .returning({ id: schema.cards.id });
-  if (t.assigneeId) await tx.insert(schema.cardAssignees).values({ cardId: card.id, userId: t.assigneeId }).onConflictDoNothing();
+  // Assignee kartu = developer (PRD §9.3, §10.2 #12). Penanggung jawab tiket bisa masih L1/L2 (mis. L1 yang
+  // memberi respon awal) - kartu dibiarkan tanpa assignee sampai L2 menugaskan developer.
+  if (t.assigneeId) {
+    const [owner] = await tx.select({ level: schema.users.level }).from(schema.users).where(eq(schema.users.id, t.assigneeId));
+    if (owner?.level === "L3") await tx.insert(schema.cardAssignees).values({ cardId: card.id, userId: t.assigneeId }).onConflictDoNothing();
+  }
   await audit(tx, actor, { module: "Board", entity: "card", entityId: card.id, action: "create", newValue: { ticket: t.number, column: todo.name } });
   return card.id;
 }

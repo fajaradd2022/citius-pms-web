@@ -2,12 +2,13 @@ import "server-only";
 import ExcelJS from "exceljs";
 import { isCustomer, requirePermission, type Viewer } from "@/server/access";
 import { AppError, ForbiddenError } from "@/server/errors";
-import { listAuditLogs } from "@/server/services/admin";
-import { listUsers } from "@/server/services/admin";
+import { listAuditLogs, listModules, listUsers } from "@/server/services/admin";
+import { listApiKeys } from "@/server/services/integrations";
+import { getBoard } from "@/server/services/board";
 import { listLedger } from "@/server/services/credit";
 import { listMous } from "@/server/services/mou";
 import { listReleases } from "@/server/services/release";
-import { monthlyReport, teamSlaReport } from "@/server/services/reports";
+import { monthlyReport, myTasks, teamSlaReport } from "@/server/services/reports";
 import { listTickets, type TicketQuery } from "@/server/services/ticket-query";
 import { getLocale } from "next-intl/server";
 import type { Locale } from "@/i18n/config";
@@ -279,9 +280,144 @@ async function buildExport(v: Viewer, table: string, p: URLSearchParams, L: Awai
         })),
       };
     }
+    // Tabel lain (PRD §12.6: semua tabel punya Excel/PDF). Fitur ini tidak punya izin Export tersendiri di matriks
+    // role (§5.1), jadi cukup izin Lihat - isi export = data yang sudah bisa dilihat user.
+    case "tasks": {
+      requirePermission(v, "my_tasks", "view");
+      const kind = { card: "Kartu Kanban", ticket: "Tindakan tiket", mou: "MoU" } as const;
+      const state = { ok: "Dalam batas", warn: "Hampir lewat", breached: "Lewat", paused: "Dijeda", none: "—" } as const;
+      const rows = (await myTasks(v))
+        .map((t) => ({
+          task: t.action,
+          reference: t.kind === "card" ? `#${t.key.replace("card-", "")}` : t.kind === "mou" ? t.key.replace("mou-", "") : t.subtitle,
+          title: t.title,
+          source: term(kind[t.kind], locale),
+          due: t.dueAt ? fmtDateTime(t.dueAt) : "—",
+          status: term(state[t.state], locale),
+        }))
+        .filter((r) => matchesSearch(q, `${r.task} ${r.reference} ${r.title}`));
+      return {
+        title: "Tugas Saya",
+        subtitle: `${rows.length} tugas`,
+        columns: pickColumns(
+          [
+            { header: "Tugas", key: "task", width: 1.6 },
+            { header: "Referensi", key: "reference", width: 1 },
+            { header: "Judul", key: "title", width: 2.4 },
+            { header: "Sumber", key: "source", width: 0.9 },
+            { header: "Tenggat", key: "due", width: 1.1 },
+            { header: "Status", key: "status", width: 0.9 },
+          ],
+          cols,
+        ),
+        rows,
+      };
+    }
+    case "cards": {
+      // Board tampilan List - filter sama dengan halaman Board (Saya/Assignee/Label/Prioritas/Modul/Cari).
+      requirePermission(v, "board", "view");
+      const board = await getBoard(v, {
+        mine: p.get("mine") === "1",
+        assigneeId: p.get("assignee") ?? undefined,
+        label: p.get("label") ?? undefined,
+        priority: p.get("priority") ?? undefined,
+        moduleId: Number(p.get("module")) || undefined,
+        q,
+      });
+      const rows = board.columns.flatMap((c) =>
+        c.cards.map((card) => ({
+          title: card.title,
+          ticket: card.ticketNumber ?? term("Internal", locale),
+          column: c.name,
+          labels: card.labels.join(", "),
+          priority: L.priority(card.priority),
+          assignee: card.assignees.map((a) => a.name).join(", ") || "—",
+          due: card.dueDate ? fmtDate(card.dueDate) : "—",
+          checklist: card.checklist ? `${card.checklist.done}/${card.checklist.total}` : "—",
+        })),
+      );
+      return {
+        title: "Board Kanban",
+        subtitle: `${rows.length} kartu`,
+        columns: pickColumns(
+          [
+            { header: "Judul Kartu", key: "title", width: 2.4 },
+            { header: "No. Tiket", key: "ticket", width: 1 },
+            { header: "Kolom", key: "column", width: 1 },
+            { header: "Label", key: "labels", width: 1.4 },
+            { header: "Prioritas", key: "priority", width: 0.8 },
+            { header: "Assignee", key: "assignee", width: 1.4 },
+            { header: "Due", key: "due", width: 0.9 },
+            { header: "Checklist", key: "checklist", width: 0.7 },
+          ],
+          cols,
+        ),
+        rows,
+      };
+    }
+    case "modules": {
+      requirePermission(v, "md_modules", "view");
+      const rows = (await listModules(v))
+        .map(({ module: mo, tickets }) => ({ name: mo.name, keywords: mo.keywords.join(", "), tickets, status: term(mo.isActive ? "Aktif" : "Nonaktif", locale) }))
+        .filter((r) => matchesSearch(q, `${r.name} ${r.keywords}`));
+      return {
+        title: "Master Data – Modul & Kata Kunci",
+        subtitle: `${rows.length} modul`,
+        columns: pickColumns(
+          [
+            { header: "Modul", key: "name", width: 1.2 },
+            { header: "Kata Kunci", key: "keywords", width: 3 },
+            { header: "Jumlah Tiket", key: "tickets", width: 0.7 },
+            { header: "Status", key: "status", width: 0.7 },
+          ],
+          cols,
+        ),
+        rows,
+      };
+    }
+    case "api-keys": {
+      requirePermission(v, "settings", "view");
+      // Hanya prefix - key mentah tidak pernah disimpan (PRD §11.7 tab API).
+      const rows = (await listApiKeys(v))
+        .map((k) => ({
+          name: k.name,
+          prefix: `${k.prefix}…`,
+          org: k.orgName,
+          scopes: k.scopes.join(", "),
+          expiresAt: k.expiresAt ? fmtDate(k.expiresAt) : "—",
+          lastUsedAt: k.lastUsedAt ? fmtDateTime(k.lastUsedAt) : "—",
+          status: term(k.revokedAt ? "Dicabut" : k.expiresAt && new Date(k.expiresAt) < new Date() ? "Kedaluwarsa" : "Aktif", locale),
+        }))
+        .filter((r) => matchesSearch(q, `${r.name} ${r.prefix} ${r.org} ${r.scopes}`));
+      return {
+        title: "API Key",
+        subtitle: `${rows.length} key`,
+        columns: pickColumns(
+          [
+            { header: "Nama", key: "name", width: 1.4 },
+            { header: "Prefix", key: "prefix", width: 0.9 },
+            { header: "Organisasi", key: "org", width: 0.9 },
+            { header: "Scope", key: "scopes", width: 2 },
+            { header: "Kedaluwarsa", key: "expiresAt", width: 0.9 },
+            { header: "Terakhir dipakai", key: "lastUsedAt", width: 1.1 },
+            { header: "Status", key: "status", width: 0.7 },
+          ],
+          cols,
+        ),
+        rows,
+      };
+    }
     default:
       throw new AppError("Tabel export tidak dikenal.", 404);
   }
+}
+
+/** Pencarian tabel sisi klien (Tugas Saya, Modul, API key) - sama dengan kotak Cari: ≥ 3 karakter, multi `;`. */
+function matchesSearch(q: string | undefined, text: string): boolean {
+  const tokens = (q ?? "").split(/[;\n]+/).map((s) => s.trim().toLowerCase()).filter(Boolean);
+  if (!tokens.length || (tokens.length === 1 && tokens[0].length < 3)) return true;
+  const hay = text.toLowerCase();
+  return tokens.some((t) => hay.includes(t));
 }
 
 export async function toXlsx(d: ExportData): Promise<Buffer> {

@@ -36,6 +36,7 @@ export function ModuleTable({ rows, canCreate, canUpdate, canDelete }: { rows: M
       <TableToolbar
         exportName={t("exportName")}
         columns={[t("cols.module"), ...COLS.map(colLabel)]}
+        exportTable={{ table: "modules", columnKeys: { [t("cols.module")]: "name", [colLabel("keywords")]: "keywords", [colLabel("tickets")]: "tickets", [colLabel("status")]: "status" } }}
         onColumnsChange={(h) => setHidden(new Set(COLS.filter((c) => h.has(colLabel(c)))))}
         actions={
           canCreate && (

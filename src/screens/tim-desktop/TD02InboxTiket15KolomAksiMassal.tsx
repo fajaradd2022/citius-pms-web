@@ -1,8 +1,7 @@
 import Link from "next/link";
-import { InfoIcon, PlusIcon } from "lucide-react";
+import { InfoIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { DesktopTopbar } from "@/components/layout/DesktopTopbar";
-import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { TablePagination } from "@/components/data-table/TablePagination";
 import { InboxFilter } from "@/components/team/InboxFilter";
@@ -25,7 +24,6 @@ export type TD02Props = {
   chip: InboxChip;
   counts: Record<InboxChip, number>;
   modules: { id: number; name: string }[];
-  canCreate: boolean;
   perms: TeamTablePerms;
 };
 
@@ -59,11 +57,6 @@ export default function TD02InboxTiket15KolomAksiMassal(p: TD02Props) {
           })}
           <div className="flex-1 h-[1px] flex items-start" />
           <InboxFilter modules={p.modules} />
-          {p.canCreate && (
-            <Button href="/c-d02" icon={PlusIcon}>
-              {t("create")}
-            </Button>
-          )}
         </nav>
         <Card as="div" padded={false} className="h-fit shrink-0">
           <TeamTicketTable rows={p.rows} total={p.total} notFound={p.notFound} perms={p.perms} exportView={p.chip === "closed" ? "closed" : "active"} />

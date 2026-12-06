@@ -357,16 +357,18 @@ export async function saveHoliday(v: Viewer, input: { date: string; name: string
   assert(/^\d{4}-\d{2}-\d{2}$/.test(input.date), "Format tanggal YYYY-MM-DD.");
   assert(input.name.trim().length >= 3, "Nama hari libur minimal 3 karakter.");
   await db.transaction(async (tx) => {
+    const [before] = await tx.select().from(schema.holidays).where(eq(schema.holidays.date, input.date));
     await tx.insert(schema.holidays).values({ date: input.date, name: input.name.trim() }).onConflictDoUpdate({ target: schema.holidays.date, set: { name: input.name.trim() } });
-    await audit(tx, actorOf(v), { module: "Pengaturan", entity: "holiday", entityId: input.date, action: "create", newValue: input });
+    await audit(tx, actorOf(v), { module: "Pengaturan", entity: "holiday", entityId: input.date, action: before ? "update" : "create", oldValue: before ? { date: before.date, name: before.name } : null, newValue: { date: input.date, name: input.name.trim() } });
   });
 }
 
 export async function deleteHoliday(v: Viewer, date: string) {
   requirePermission(v, "settings", "update");
   await db.transaction(async (tx) => {
-    await tx.delete(schema.holidays).where(eq(schema.holidays.date, date));
-    await audit(tx, actorOf(v), { module: "Pengaturan", entity: "holiday", entityId: date, action: "delete" });
+    const [before] = await tx.delete(schema.holidays).where(eq(schema.holidays.date, date)).returning();
+    // Hapus: "sebelum" = data hari libur yang dihapus, "sesudah" = tidak ada (PRD §11.8).
+    await audit(tx, actorOf(v), { module: "Pengaturan", entity: "holiday", entityId: date, action: "delete", oldValue: before ? { date: before.date, name: before.name } : null, newValue: null });
   });
 }
 

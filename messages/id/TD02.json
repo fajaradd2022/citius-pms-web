@@ -12,6 +12,5 @@
     "waiting": "Menunggu customer",
     "closed": "Selesai"
   },
-  "create": "Buat Tiket (atas nama customer)",
   "optionalInfo": "Centang baris untuk aksi massal. Kolom opsional (Prioritas, Urgensi, Penanggung Jawab, Durasi, SLA, No. MoU, No. Release, Mandays, Pelapor, No. Tiket Lama) bisa ditampilkan lewat tombol Kolom."
 }

@@ -12,6 +12,5 @@
     "waiting": "Waiting on customer",
     "closed": "Closed"
   },
-  "create": "Create Ticket (on behalf of customer)",
   "optionalInfo": "Tick rows for bulk actions. Optional columns (Priority, Urgency, Assignee, Age, SLA, MoU No., Release No., Mandays, Reporter, Legacy Ticket No.) can be shown via the Columns button."
 }

@@ -10,7 +10,7 @@ import { TicketStatusBadge } from "@/components/TicketStatusBadge";
 import { ConfirmButton } from "@/components/app/confirm-dialog";
 import { Button } from "@/components/ui/button";
 import { useAction } from "@/components/app/use-action";
-import { cancelTicketAction } from "@/app/actions/tickets";
+import { cancelTicketAction, deleteTicketAction } from "@/app/actions/tickets";
 import { createMouAction } from "@/app/actions/work";
 import { useTranslations } from "next-intl";
 import { ClassificationPill, ResponseStatusPill, SlaPill } from "@/components/team/ui";
@@ -68,7 +68,11 @@ function Tick({ state, label, onClick }: { state: boolean | "mixed"; label: stri
   );
 }
 
-export type TeamTablePerms = { canExport: boolean; canMou: boolean; canRelease: boolean; canCancel: boolean; canAnalysis: boolean; canImport: boolean };
+export type TeamTablePerms = { canExport: boolean; canMou: boolean; canRelease: boolean; canCancel: boolean; canDelete: boolean; canAnalysis: boolean; canImport: boolean };
+
+/** Tiket yang belum masuk Kanban/MoU/Release - boleh dihapus (soft delete); server memeriksa ulang. */
+const deletable = (t: { status: string; mouNumber: string | null; releaseVersion: string | null }) =>
+  !t.mouNumber && !t.releaseVersion && !["IN_DEVELOPMENT", "UAT", "READY_RELEASE", "MOU_WAITING_SIGN", "WAITING_CREDIT"].includes(t.status);
 
 export function TeamTicketTable({ rows, total, notFound, perms, exportView }: { rows: Row[]; total: number; notFound: string[]; perms: TeamTablePerms; exportView?: string }) {
   const router = useRouter();
@@ -81,6 +85,7 @@ export function TeamTicketTable({ rows, total, notFound, perms, exportView }: { 
   const who = (name: string) => (name === "Sistem" ? tteam("system") : name);
   const [selected, setSelected] = useState<Set<number>>(new Set());
   const cancel = useAction(cancelTicketAction, { success: tr("cancelled") });
+  const remove = useAction(deleteTicketAction, { success: tr("deleted"), description: tr("deletedDesc") });
   const mou = useAction(createMouAction, {
     success: (d) => tr("mouCreated", { number: d.number }),
     onSuccess: (d) => {
@@ -204,7 +209,25 @@ export function TeamTicketTable({ rows, total, notFound, perms, exportView }: { 
                 }}
                 onConfirm={(reason) => cancel.call(t.id, reason)}
               >
-                <Trash2Icon className="size-[14px] shrink-0" aria-label={tr("cancelIcon")} />
+                <XCircleIcon className="size-[14px] shrink-0" aria-label={tr("cancelIcon")} />
+              </ConfirmButton>
+            </span>
+          )}
+          {perms.canDelete && deletable(t) && (
+            <span onClick={(e) => e.stopPropagation()}>
+              <ConfirmButton
+                className="flex size-[28px] shrink-0 items-center justify-center rounded-[6px] bg-primary-tint text-danger-dark hover:brightness-95"
+                spec={{
+                  icon: Trash2Icon,
+                  tone: "danger",
+                  title: tr("deleteTitle", { number: t.number }),
+                  description: tr("deleteDesc"),
+                  reason: { label: tr("deleteLabel"), placeholder: tr("deletePlaceholder") },
+                  confirm: tr("deleteConfirm"),
+                }}
+                onConfirm={(reason) => remove.call(t.id, reason)}
+              >
+                <Trash2Icon className="size-[14px] shrink-0" aria-label={tr("deleteIcon")} />
               </ConfirmButton>
             </span>
           )}

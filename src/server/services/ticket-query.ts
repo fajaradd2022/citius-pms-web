@@ -45,16 +45,21 @@ export function parseSearch(q: string | undefined): { tokens: string[]; multi: b
   return { tokens: multi ? parts : parts[0].length >= 3 ? parts : [], multi };
 }
 
-const numberLike = /^(C-\d{4}[/-])?\d{1,6}$/i;
+/** "C-2612-0031" (format link WA) → "C-2612/0031". */
+const normalizeNumber = (token: string) => token.toUpperCase().replace(/^(C-\d{4})-/, "$1/");
+const escapeLike = (s: string) => s.replace(/[\\%_]/g, (c) => `\\${c}`);
 
+/**
+ * Token No. Tiket (PRD §12.6d no. 3): persis atau "mengandung" - `0031`, `2612/0031`, `C-2612` menemukan C-2612/0031.
+ * No. Tiket Lama (hasil import) ikut dicocokkan.
+ */
 function tokenCondition(token: string): SQL {
-  const t = token.toUpperCase();
-  if (numberLike.test(t)) {
-    if (t.startsWith("C-")) return or(eq(schema.tickets.number, t.replace(/^(C-\d{4})-/, "$1/")), eq(schema.tickets.legacyNumber, token))!;
-    return or(sql`${schema.tickets.number} like ${"%/" + t.padStart(4, "0")}`, eq(schema.tickets.legacyNumber, token))!;
-  }
-  return or(eq(schema.tickets.legacyNumber, token), eq(schema.tickets.number, t))!;
+  return or(ilike(schema.tickets.number, `%${escapeLike(normalizeNumber(token))}%`), ilike(schema.tickets.legacyNumber, `%${escapeLike(token)}%`))!;
 }
+
+/** Token multi-search dianggap ditemukan bila No. Tiket / No. Tiket Lama mengandungnya (sama dengan tokenCondition). */
+const tokenMatches = (token: string, r: { number: string; legacyNumber: string | null }) =>
+  r.number.toUpperCase().includes(normalizeNumber(token)) || (r.legacyNumber ?? "").toUpperCase().includes(token.toUpperCase());
 
 function scopeCondition(v: Viewer): SQL | undefined {
   const scope = scopeOf(v, "tickets");
@@ -109,8 +114,21 @@ export async function listTickets(v: Viewer, query: TicketQuery = {}) {
   if (tokens.length) {
     if (multi) conds.push(or(...tokens.map(tokenCondition)));
     else {
-      const like = `%${tokens[0]}%`;
-      conds.push(or(tokenCondition(tokens[0]), ilike(schema.tickets.title, like), ilike(schema.tickets.description, like), ilike(schema.modules.name, like), ilike(schema.tickets.followUpNote, like)));
+      // Mengandung, tanpa beda huruf besar/kecil (PRD §12.6d): No. Tiket, Judul, Modul, Deskripsi,
+      // Hasil yang Diharapkan, Catatan Tindak Lanjut, Pelapor.
+      const like = `%${escapeLike(tokens[0])}%`;
+      conds.push(
+        or(
+          tokenCondition(tokens[0]),
+          ilike(schema.tickets.title, like),
+          ilike(schema.tickets.description, like),
+          ilike(schema.modules.name, like),
+          ilike(schema.tickets.expectedResult, like),
+          ilike(schema.tickets.followUpNote, like),
+          ilike(schema.tickets.reporterName, like),
+          sql`exists (select 1 from ${schema.users} where ${schema.users.id} = ${schema.tickets.reporterId} and ${schema.users.name} ilike ${like})`,
+        ),
+      );
     }
   }
   const where = and(...conds.filter(Boolean));
@@ -177,10 +195,7 @@ export async function listTickets(v: Viewer, query: TicketQuery = {}) {
   let notFound: string[] = [];
   if (multi && tokens.length) {
     const found = query.all || rows.length === total ? rows : await db.select({ number: schema.tickets.number, legacyNumber: schema.tickets.legacyNumber }).from(schema.tickets).where(where);
-    notFound = tokens.filter((tk) => {
-      const T = tk.toUpperCase().replace(/^(C-\d{4})-/, "$1/");
-      return !found.some((r) => r.number === T || r.legacyNumber === tk || (/^\d+$/.test(tk) && r.number.endsWith(`/${tk.padStart(4, "0")}`)));
-    });
+    notFound = tokens.filter((tk) => !found.some((r) => tokenMatches(tk, r)));
   }
 
   const cal = team ? await loadCalendar() : null;

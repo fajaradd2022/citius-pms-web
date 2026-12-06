@@ -142,6 +142,26 @@ describe("Pencarian tabel (PRD §12.6, §16)", () => {
     const r = await m.query.listTickets(reza, { q: "C-2612/0002\nC-2612/0004" });
     assert.equal(r.total, 2);
   });
+
+  test("token multi 'mengandung': 2612/0031 & C-2612-0014 (format link WA) menemukan tiketnya", async () => {
+    const reza = await viewer("reza");
+    const r = await m.query.listTickets(reza, { q: "2612/0031;C-2612-0014" });
+    assert.deepEqual(r.rows.map((x) => x.number).sort(), ["C-2612/0014", "C-2612/0031"]);
+    assert.deepEqual(r.notFound, []);
+  });
+
+  test("cari tunggal mengandung: No. Tiket sebagian, Hasil yang Diharapkan, Pelapor (PRD §12.6d)", async () => {
+    const reza = await viewer("reza");
+    const all = await m.query.listTickets(reza, { view: "all", size: 100 });
+    const byNumber = await m.query.listTickets(reza, { q: "C-2612", view: "all", size: 100 });
+    assert.equal(byNumber.total, all.rows.filter((x) => x.number.includes("C-2612")).length);
+    assert.ok(byNumber.total > 0);
+    const t31 = all.rows.find((x) => x.number === "C-2612/0031")!;
+    const expected = t31.expectedResult!.split(/\s+/).slice(0, 3).join(" ");
+    assert.ok((await m.query.listTickets(reza, { q: expected, view: "all" })).rows.some((x) => x.number === "C-2612/0031"), "Hasil yang Diharapkan");
+    const byReporter = await m.query.listTickets(reza, { q: "dewi lest", view: "all", size: 100 });
+    assert.ok(byReporter.total > 0 && byReporter.rows.every((x) => x.reporterName === "Dewi Lestari" || /dewi lest/i.test(`${x.title} ${x.description} ${x.expectedResult} ${x.followUpNote}`)));
+  });
 });
 
 describe("MoU multi-CR & kredit (PRD §11.1–11.4, §16)", () => {

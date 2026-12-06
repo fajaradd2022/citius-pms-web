@@ -6,9 +6,20 @@
     "overdue": "Lewat {duration}",
     "remaining": "Sisa {duration}"
   },
-  "response": { "PENDING": "Belum Direspon", "ON_TIME": "Tepat Waktu", "LATE": "Terlambat" },
-  "cardLabel": { "question": "Pertanyaan", "terminated": "Dihentikan", "ticket": "Tiket", "internal": "Internal" },
-  "column": { "uat": "Siap UAT" },
+  "response": {
+    "PENDING": "Belum Direspon",
+    "ON_TIME": "Tepat Waktu",
+    "LATE": "Terlambat"
+  },
+  "cardLabel": {
+    "question": "Pertanyaan",
+    "terminated": "Dihentikan",
+    "ticket": "Tiket",
+    "internal": "Internal"
+  },
+  "column": {
+    "uat": "Siap UAT"
+  },
   "filter": {
     "button": "Filter",
     "module": "Modul",
@@ -116,8 +127,8 @@
     "choose": "Pilih file Excel",
     "ready": "baris siap",
     "errors": "baris error",
-    "row": "Baris {row}: {errors}",
-    "moreErrors": "+ {count} baris error lainnya",
+    "previewLabel": "Pratinjau baris import",
+    "deleteRow": "Hapus baris {row}",
     "createCards": "Buat kartu Kanban untuk tiket Bug yang masih dikerjakan",
     "cancel": "Batal",
     "submit": "Import {count} tiket",
@@ -143,6 +154,14 @@
     "cancelPlaceholder": "Mis. duplikat dengan tiket lain…",
     "cancelConfirm": "Batalkan Tiket",
     "cancelled": "Tiket dibatalkan",
+    "deleteIcon": "Hapus",
+    "deleteTitle": "Hapus tiket {number}?",
+    "deleteDesc": "Tiket disembunyikan dari semua daftar & laporan (soft delete) dan tercatat di Audit Log. Hanya untuk tiket duplikat / data uji yang belum masuk Kanban, MoU, atau Release.",
+    "deleteLabel": "Alasan penghapusan",
+    "deletePlaceholder": "Mis. duplikat dari C-2612/0031 / data uji coba…",
+    "deleteConfirm": "Hapus Tiket",
+    "deleted": "Tiket dihapus",
+    "deletedDesc": "Tercatat di Audit Log.",
     "mouCreated": "MoU {number} dibuat",
     "selected": "{count} tiket dipilih",
     "selectedCr": "{count} tiket CR dipilih",
@@ -183,11 +202,29 @@
   "tasks": {
     "label": "Tugas saya",
     "exportName": "Tugas Saya",
-    "kind": { "card": "Board", "ticket": "Tiket", "mou": "MoU" },
-    "state": { "breached": "Terlambat", "warn": "Mendekati batas", "ok": "Sesuai jadwal", "paused": "Dijeda", "none": "Tanpa tenggat" },
+    "kind": {
+      "card": "Board",
+      "ticket": "Tiket",
+      "mou": "MoU"
+    },
+    "state": {
+      "breached": "Terlambat",
+      "warn": "Mendekati batas",
+      "ok": "Sesuai jadwal",
+      "paused": "Dijeda",
+      "none": "Tanpa tenggat"
+    },
     "overdue": "Lewat {duration}",
     "today": "Hari ini",
-    "col": { "task": "Tugas", "reference": "Referensi", "title": "Judul", "source": "Sumber", "due": "Due / SLA", "status": "Status", "actions": "Aksi" },
+    "col": {
+      "task": "Tugas",
+      "reference": "Referensi",
+      "title": "Judul",
+      "source": "Sumber",
+      "due": "Due / SLA",
+      "status": "Status",
+      "actions": "Aksi"
+    },
     "noMatch": "Tidak ada tugas yang cocok.",
     "empty": "Tidak ada tugas untuk Anda saat ini. 🎉",
     "view": "Lihat",

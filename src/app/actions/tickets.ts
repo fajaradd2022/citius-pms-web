@@ -43,6 +43,11 @@ export async function cancelTicketAction(id: number, reason: string) {
   });
 }
 
+/** Hapus tiket (soft delete + alasan) - Super Admin / L4 (PRD §12.6). */
+export async function deleteTicketAction(id: number, reason: string) {
+  return run(async () => T.deleteTicket(await requireViewer(), id, reason));
+}
+
 export async function replyAction(id: number, body: string, opts: { internal?: boolean; attachmentIds?: number[]; mentionIds?: string[] } = {}) {
   return run(async () => {
     const m = await T.addMessage(await requireViewer(), id, { body, ...opts });

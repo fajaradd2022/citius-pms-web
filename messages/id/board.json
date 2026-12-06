@@ -37,7 +37,8 @@
       "due": "Due",
       "checklist": "Checklist",
       "sla": "SLA"
-    }
+    },
+    "exportName": "Board-Kanban"
   },
   "kanban": {
     "cardAria": "Kartu {title}",

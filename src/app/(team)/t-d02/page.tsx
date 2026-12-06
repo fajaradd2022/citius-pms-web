@@ -26,12 +26,12 @@ export default async function Page({ searchParams }: { searchParams: SearchParam
       chip={chip}
       counts={counts}
       modules={modules}
-      canCreate={can(v, "tickets", "create")}
       perms={{
         canExport: can(v, "tickets", "export"),
         canMou: can(v, "mou", "create"),
         canRelease: can(v, "release", "create"),
         canCancel: can(v, "tickets", "update"),
+        canDelete: can(v, "tickets", "delete"),
         canAnalysis: can(v, "classification", "update"),
         canImport: can(v, "ticket_import", "create"),
       }}

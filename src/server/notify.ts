@@ -50,7 +50,7 @@ export async function templatesFor(tx: Tx, event: NotifyEvent) {
 export async function notify(
   tx: Tx,
   event: NotifyEvent,
-  opts: { to: Recipient[]; vars?: Vars; link?: string; dedupeKey?: string; delayMinutes?: number },
+  opts: { to: Recipient[]; vars?: Vars; link?: string; dedupeKey?: string; delayMinutes?: number; /** Hanya notifikasi in-app, tanpa WA japri. */ inAppOnly?: boolean },
 ) {
   const def = NOTIFY_EVENTS[event] as TemplateDef;
   const tpl = await templatesFor(tx, event);
@@ -101,7 +101,7 @@ export async function notify(
       vars: Object.fromEntries(Object.entries(vars).map(([k, x]) => [k, x ?? null])),
       link: opts.link ?? null,
     });
-    if (!u.wa || !t.active || muted.has(u.id)) continue;
+    if (opts.inAppOnly || !u.wa || !t.active || muted.has(u.id)) continue;
     const dedupeKey = opts.dedupeKey ? `${opts.dedupeKey}:${u.id}` : null;
     if (dedupeKey) {
       // Balasan tiket digabung maks. 1 pesan per jendela waktu (PRD §10.2 no. 4).

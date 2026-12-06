@@ -165,7 +165,9 @@ export async function slaTick(now = new Date()) {
           await once("breach", async () => {
             const card = await db.select({ id: schema.cards.id }).from(schema.cards).where(eq(schema.cards.ticketId, ticket.id));
             const assignees = card[0] ? await db.select({ userId: schema.cardAssignees.userId }).from(schema.cardAssignees).where(eq(schema.cardAssignees.cardId, card[0].id)) : [];
-            await slaNotify(ticket.id, "fix", "terlewati – SPV wajib update PIC", [...assignees, ...(await teamByLevel(db, "L2"))]);
+            // Bug Kritis lewat → eskalasi L3 + SPV update PIC; Tinggi/Normal → SPV update PIC (PRD §7.5).
+            const l3 = ticket.priority === "CRITICAL" ? await teamByLevel(db, "L3") : [];
+            await slaNotify(ticket.id, "fix", "terlewati – SPV wajib update PIC", [...assignees, ...l3, ...(await teamByLevel(db, "L2"))]);
           });
         }
         break;

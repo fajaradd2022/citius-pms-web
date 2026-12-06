@@ -58,9 +58,10 @@ export async function rotateApiKey(v: Viewer, id: number) {
 export async function revokeApiKey(v: Viewer, id: number) {
   requirePermission(v, "settings", "update");
   await db.transaction(async (tx) => {
+    const [before] = await tx.select({ revokedAt: schema.apiKeys.revokedAt }).from(schema.apiKeys).where(eq(schema.apiKeys.id, id));
     const [row] = await tx.update(schema.apiKeys).set({ revokedAt: new Date() }).where(eq(schema.apiKeys.id, id)).returning();
     if (!row) throw new NotFoundError();
-    await audit(tx, actorOf(v), { module: "Pengaturan", entity: "api_key", entityId: row.name, action: "delete", newValue: { revoked: true } });
+    await audit(tx, actorOf(v), { module: "Pengaturan", entity: "api_key", entityId: row.name, action: "delete", oldValue: { status: before?.revokedAt ? "Dicabut" : "Aktif" }, newValue: { status: "Dicabut" } });
   });
 }
 

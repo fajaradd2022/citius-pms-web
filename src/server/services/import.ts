@@ -307,7 +307,8 @@ export async function commitImport(v: Viewer, input: { rows: ImportRow[]; audien
     if (customer || input.notifyGroup) {
       await notify(tx, "import_done", { to: [{ group: true }], vars: { jumlah: ok.length, pengimport: v.name }, link: "/tiket" });
     }
-    await notify(tx, "import_done", { to: [{ userId: v.id }], vars: { jumlah: ok.length, pengimport: v.name }, link: "/tiket" });
+    // Pengimport cukup notifikasi in-app (PRD §10.2 no. 21) - bukan WA japri.
+    await notify(tx, "import_done", { to: [{ userId: v.id }], vars: { jumlah: ok.length, pengimport: v.name }, link: "/tiket", inAppOnly: true });
     return { batchId: batch.id, success: ok.length, failed: failed.map((f) => ({ ...f.values, reason: Object.entries(f.errors).map(([k, m]) => `${k}: ${m}`).join("; ") })) };
   });
 }

@@ -74,7 +74,7 @@ const DEFAULT_COLS: Col[] = [
  * Pesan validasi per sel dari `validateRows` (src/server/services/import.ts) - teks server Bahasa Indonesia
  * → kunci `customer.import.val.<key>`. Pesan di luar daftar ini tampil apa adanya.
  */
-const VALIDATION_KEYS: Record<string, string> = {
+export const VALIDATION_KEYS: Record<string, string> = {
   "Wajib diisi": "required",
   "Modul tidak ada di master": "moduleUnknown",
   "Maks. 100 karakter": "titleMax",

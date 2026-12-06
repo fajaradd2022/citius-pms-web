@@ -101,7 +101,7 @@ export function ApiKeysTable({ keys, orgs, scopes, canUpdate }: { keys: ApiKeyRo
   const revoke = useAction(revokeApiKeyAction, { success: t("revokedToast"), description: t("revokedToastDesc") });
   return (
     <Card as="div" padded={false} className="h-fit shrink-0">
-      <TableToolbar searchWidth={200} exportName={t("exportName")} actions={canUpdate ? <CreateKeyDialog orgs={orgs} scopes={scopes} onCreated={setReveal} /> : undefined} />
+      <TableToolbar searchWidth={200} exportName={t("exportName")} exportTable={{ table: "api-keys" }} actions={canUpdate ? <CreateKeyDialog orgs={orgs} scopes={scopes} onCreated={setReveal} /> : undefined} />
       <div data-table-scroll className="w-full overflow-x-auto">
         <div className="w-full min-w-[1000px] h-[41px] shrink-0 flex items-start bg-canvas border-t border-b border-line -my-[0.5px]">
           <div className="flex-1 h-full flex px-[12px] items-center"><div className={HEAD}>{t("colName")}</div></div>

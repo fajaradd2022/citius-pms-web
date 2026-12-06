@@ -112,7 +112,7 @@ async function appendLedger(tx: Tx, e: LedgerInput, actor: Actor) {
       createdBy: actor.userId,
     })
     .returning();
-  await audit(tx, actor, { module: "Kredit", entity: "credit_ledger", entityId: row.id, action: "create", newValue: { kind: e.kind, mandays: signed, reference: e.reference, availableAfter } });
+  await audit(tx, actor, { module: "Kredit", entity: "credit_ledger", entityId: row.id, action: "create", oldValue: { available: num(r.total) }, newValue: { kind: e.kind, mandays: signed, reference: e.reference, availableAfter } });
   return row;
 }
 

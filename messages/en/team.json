@@ -6,9 +6,20 @@
     "overdue": "Overdue {duration}",
     "remaining": "{duration} left"
   },
-  "response": { "PENDING": "Not Responded", "ON_TIME": "On Time", "LATE": "Late" },
-  "cardLabel": { "question": "Question", "terminated": "Terminated", "ticket": "Ticket", "internal": "Internal" },
-  "column": { "uat": "Ready for UAT" },
+  "response": {
+    "PENDING": "Not Responded",
+    "ON_TIME": "On Time",
+    "LATE": "Late"
+  },
+  "cardLabel": {
+    "question": "Question",
+    "terminated": "Terminated",
+    "ticket": "Ticket",
+    "internal": "Internal"
+  },
+  "column": {
+    "uat": "Ready for UAT"
+  },
   "filter": {
     "button": "Filter",
     "module": "Module",
@@ -116,8 +127,8 @@
     "choose": "Choose Excel file",
     "ready": "rows ready",
     "errors": "rows with errors",
-    "row": "Row {row}: {errors}",
-    "moreErrors": "+ {count} more rows with errors",
+    "previewLabel": "Import row preview",
+    "deleteRow": "Remove row {row}",
     "createCards": "Create Kanban cards for Bug tickets still in progress",
     "cancel": "Cancel",
     "submit": "Import {count, plural, one {# ticket} other {# tickets}}",
@@ -143,6 +154,14 @@
     "cancelPlaceholder": "E.g. duplicate of another ticket…",
     "cancelConfirm": "Cancel Ticket",
     "cancelled": "Ticket cancelled",
+    "deleteIcon": "Delete",
+    "deleteTitle": "Delete ticket {number}?",
+    "deleteDesc": "The ticket is hidden from all lists & reports (soft delete) and recorded in the Audit Log. Only for duplicate / test tickets that are not yet in Kanban, an MoU or a Release.",
+    "deleteLabel": "Reason for deletion",
+    "deletePlaceholder": "E.g. duplicate of C-2612/0031 / test data…",
+    "deleteConfirm": "Delete Ticket",
+    "deleted": "Ticket deleted",
+    "deletedDesc": "Recorded in the Audit Log.",
     "mouCreated": "MoU {number} created",
     "selected": "{count, plural, one {# ticket} other {# tickets}} selected",
     "selectedCr": "{count, plural, one {# CR ticket} other {# CR tickets}} selected",
@@ -183,11 +202,29 @@
   "tasks": {
     "label": "My tasks",
     "exportName": "My Tasks",
-    "kind": { "card": "Board", "ticket": "Ticket", "mou": "MoU" },
-    "state": { "breached": "Overdue", "warn": "Due soon", "ok": "On schedule", "paused": "Paused", "none": "No deadline" },
+    "kind": {
+      "card": "Board",
+      "ticket": "Ticket",
+      "mou": "MoU"
+    },
+    "state": {
+      "breached": "Overdue",
+      "warn": "Due soon",
+      "ok": "On schedule",
+      "paused": "Paused",
+      "none": "No deadline"
+    },
     "overdue": "Overdue {duration}",
     "today": "Today",
-    "col": { "task": "Task", "reference": "Reference", "title": "Title", "source": "Source", "due": "Due / SLA", "status": "Status", "actions": "Actions" },
+    "col": {
+      "task": "Task",
+      "reference": "Reference",
+      "title": "Title",
+      "source": "Source",
+      "due": "Due / SLA",
+      "status": "Status",
+      "actions": "Actions"
+    },
     "noMatch": "No matching tasks.",
     "empty": "No tasks for you right now. 🎉",
     "view": "View",

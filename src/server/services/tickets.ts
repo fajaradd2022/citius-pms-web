@@ -192,6 +192,38 @@ export async function cancelByReporter(v: Viewer, id: number, reason: string) {
   });
 }
 
+/**
+ * Hapus tiket (PRD §12.6 kolom Aksi): soft delete + alasan, khusus izin Tiket → Hapus (bawaan Super Admin & L4),
+ * tercatat di Audit Log. Untuk tiket duplikat / data uji: tiket yang sudah punya kartu Kanban, MoU, atau Release
+ * diselesaikan lewat Batalkan / Tutup CR (§11.5) agar jejak kredit & rilis tetap utuh.
+ */
+export async function deleteTicket(v: Viewer, id: number, reason: string) {
+  requirePermission(v, "tickets", "delete");
+  if (isCustomer(v)) throw new ForbiddenError();
+  assert(reason.trim().length >= 10, "Alasan minimal 10 karakter.");
+  return db.transaction(async (tx) => {
+    const t = await loadVisible(tx, v, id);
+    const [[card], [mouItem], [releaseItem]] = await Promise.all([
+      tx.select({ id: schema.cards.id }).from(schema.cards).where(eq(schema.cards.ticketId, id)),
+      tx.select({ id: schema.mouItems.id }).from(schema.mouItems).where(and(eq(schema.mouItems.ticketId, id), isNull(schema.mouItems.removedAt))),
+      tx.select({ id: schema.releaseItems.id }).from(schema.releaseItems).where(eq(schema.releaseItems.ticketId, id)),
+    ]);
+    if (card || mouItem || releaseItem) throw new AppError("Tiket sudah masuk Kanban, MoU, atau Release - gunakan Batalkan / Tutup CR.", 409);
+    const now = new Date();
+    await completeTimers(tx, id, undefined, now);
+    await tx.update(schema.tickets).set({ deletedAt: now, updatedAt: now, updatedBy: v.id }).where(eq(schema.tickets.id, id));
+    await audit(tx, actorOf(v), {
+      module: "Tiket",
+      entity: "ticket",
+      entityId: t.number,
+      action: "delete",
+      oldValue: { status: t.status, title: t.title },
+      newValue: { deletedAt: now.toISOString(), reason: reason.trim() },
+    });
+    return { number: t.number };
+  });
+}
+
 /** Customer menyatakan jawaban Pertanyaan/Data Master sudah menyelesaikan masalah (PRD §7.4 TRIAGE → CLOSED). */
 export async function confirmResolved(v: Viewer, id: number) {
   return db.transaction(async (tx) => {
