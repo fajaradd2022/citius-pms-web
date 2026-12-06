@@ -1,5 +1,5 @@
 import { hashPassword, verifyPassword } from "better-auth/crypto";
-import { and, desc, eq, isNull, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import { db, schema } from "@/server/db";
 import { audit } from "@/server/audit";
 import { actorOf, type Viewer } from "@/server/access";
@@ -120,5 +120,5 @@ export async function markNotificationsRead(v: Viewer, ids?: number[]) {
   await db
     .update(schema.notifications)
     .set({ readAt: new Date() })
-    .where(and(eq(schema.notifications.userId, v.id), isNull(schema.notifications.readAt), ids?.length ? sql`${schema.notifications.id} = any(${ids})` : undefined));
+    .where(and(eq(schema.notifications.userId, v.id), isNull(schema.notifications.readAt), ids?.length ? inArray(schema.notifications.id, ids) : undefined));
 }

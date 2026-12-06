@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import {
+  AtSignIcon,
   BellIcon,
   CheckCheckIcon,
   CircleAlertIcon,
@@ -31,6 +32,7 @@ const ICON: Record<string, { icon: LucideIcon; box: string; fg: string }> = {
   ticket_uat: { icon: ClipboardCheckIcon, box: "bg-warning-tint", fg: "text-warning-dark" },
   uat_reminder: { icon: ClipboardCheckIcon, box: "bg-warning-tint", fg: "text-warning-dark" },
   ticket_reply: { icon: MessageSquareIcon, box: "bg-info-tint", fg: "text-info-dark" },
+  ticket_mention: { icon: AtSignIcon, box: "bg-primary-tint", fg: "text-primary-hover" },
   ticket_confirm: { icon: MessageSquareIcon, box: "bg-info-tint", fg: "text-info-dark" },
   release_published: { icon: RocketIcon, box: "bg-success-tint", fg: "text-success-dark" },
   ticket_closed: { icon: CircleCheckIcon, box: "bg-success-tint", fg: "text-success-dark" },
@@ -71,10 +73,12 @@ export function NotificationList({ rows, unread }: { rows: NotifRow[]; unread: n
   const left = Math.max(0, unread - rows.filter((r) => !r.read && readNow.has(r.id)).length);
   const shown = onlyUnread ? rows.filter((r) => !isRead(r)) : rows;
 
-  const open = (r: NotifRow) => {
+  // Tanda dibaca langsung (optimistis), lalu tunggu server menyimpan sebelum pindah halaman
+  // agar badge lonceng di layout ikut diperbarui (revalidate) dan status tidak kembali "belum dibaca".
+  const open = async (r: NotifRow) => {
     if (!isRead(r)) {
       setReadNow((s) => new Set(s).add(r.id));
-      markReadAction([r.id]).catch(() => {});
+      await markReadAction([r.id]).catch(() => {});
     }
     if (r.href) router.push(r.href);
     else router.refresh();

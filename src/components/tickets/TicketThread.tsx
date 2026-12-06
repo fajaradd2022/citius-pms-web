@@ -2,6 +2,7 @@ import { ArrowRightLeftIcon, FileTextIcon, ImageIcon, LockIcon, TicketIcon } fro
 import { useTranslations } from "next-intl";
 import { useLabels } from "@/i18n/labels";
 import { useSystemText } from "@/i18n/system-text";
+import { MentionText } from "./mentions";
 import { fmtDateTime } from "@/lib/labels";
 import { Badge } from "@/components/ui/badge";
 import type { TicketDetail } from "@/server/services/ticket-query";
@@ -99,7 +100,7 @@ export function TicketThread({ detail, audience, compact = false }: { detail: Ti
                 <span className="text-[12px] text-ink-3">{shortTime(m.createdAt)}</span>
               </div>
               <div className={`flex max-w-full flex-col gap-[8px] px-[14px] py-[12px] ${m.isInternal ? "bg-warning-tint/50" : m.mine && compact ? "bg-primary-tint" : "bg-canvas"} ${m.mine && compact ? "rounded-[12px_4px_12px_12px]" : "rounded-[4px_12px_12px_12px]"}`}>
-                {m.body && <p className="whitespace-pre-wrap break-words text-[14px] leading-[21px] text-ink">{m.kind === "uat_note" || m.kind === "follow_up" || m.author === "Sistem" ? sys(m.body) : m.body}</p>}
+                {m.body && <p className="whitespace-pre-wrap break-words text-[14px] leading-[21px] text-ink">{m.kind === "uat_note" || m.kind === "follow_up" || m.author === "Sistem" ? sys(m.body) : <MentionText body={m.body} mentions={m.mentions} />}</p>}
                 {files.map((f) => (
                   <a key={f.id} href={f.url} target="_blank" rel="noreferrer" className="flex w-fit items-center gap-[10px] rounded-[8px] bg-surface px-[10px] py-[8px] outline outline-offset-[-0.5px] outline-line hover:bg-canvas">
                     {f.mime.startsWith("image/") ? <ImageIcon className="size-[16px] text-ink-2" /> : <FileTextIcon className="size-[16px] text-ink-2" />}

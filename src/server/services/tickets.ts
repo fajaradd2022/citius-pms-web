@@ -1,4 +1,4 @@
-import { and, eq, inArray, isNull, lt } from "drizzle-orm";
+import { and, asc, eq, inArray, isNull, lt, ne } from "drizzle-orm";
 import { z } from "zod";
 import { db, schema, type Tx } from "@/server/db";
 import type { Classification, Priority, TicketStatus } from "@/server/db/schema";
@@ -267,7 +267,58 @@ export async function uatReject(v: Viewer, id: number, note: string) {
 // Diskusi (thread) - satu-satunya tempat komunikasi resmi (PRD §4.1 no. 5)
 // ---------------------------------------------------------------------------
 
-export async function addMessage(v: Viewer, id: number, input: { body: string; internal?: boolean; attachmentIds?: number[] }) {
+export type MentionCandidate = { id: string; name: string; detail: string; team: boolean };
+
+/**
+ * Siapa yang boleh di-mention (`@Nama`) di diskusi tiket: hanya orang yang bisa membaca pesannya.
+ * - Tim: seluruh anggota Tim Citius aktif + user organisasi pelapor (kecuali pesan internal → tim saja).
+ * - Customer: rekan seorganisasi + anggota tim yang sudah ikut membalas di tiket ini
+ *   (daftar seluruh tim internal tidak dibuka ke customer).
+ */
+async function mentionCandidatesFor(tx: Tx, v: Viewer, t: TicketRow, internal: boolean): Promise<MentionCandidate[]> {
+  const base = { id: schema.users.id, name: schema.users.name, jobTitle: schema.users.jobTitle, role: schema.roles.name, orgId: schema.users.orgId };
+  const active = and(eq(schema.users.isActive, true), ne(schema.users.id, v.id));
+  let team: { id: string; name: string; jobTitle: string; role: string }[];
+  if (isCustomer(v)) {
+    team = await tx
+      .selectDistinct({ id: schema.users.id, name: schema.users.name, jobTitle: schema.users.jobTitle, role: schema.roles.name })
+      .from(schema.ticketMessages)
+      .innerJoin(schema.users, eq(schema.users.id, schema.ticketMessages.authorId))
+      .innerJoin(schema.organizations, eq(schema.organizations.id, schema.users.orgId))
+      .innerJoin(schema.roles, eq(schema.roles.id, schema.users.roleId))
+      .where(and(eq(schema.ticketMessages.ticketId, t.id), eq(schema.ticketMessages.isInternal, false), eq(schema.organizations.type, "vendor"), active));
+  } else {
+    team = await tx
+      .select(base)
+      .from(schema.users)
+      .innerJoin(schema.organizations, eq(schema.organizations.id, schema.users.orgId))
+      .innerJoin(schema.roles, eq(schema.roles.id, schema.users.roleId))
+      .where(and(eq(schema.organizations.type, "vendor"), active))
+      .orderBy(asc(schema.users.name));
+  }
+  const customers = internal
+    ? []
+    : await tx
+        .select(base)
+        .from(schema.users)
+        .innerJoin(schema.roles, eq(schema.roles.id, schema.users.roleId))
+        .where(and(eq(schema.users.orgId, t.orgId), active))
+        .orderBy(asc(schema.users.name));
+  return [
+    ...customers.map((u) => ({ id: u.id, name: u.name, detail: u.jobTitle || u.role, team: false })),
+    ...team.map((u) => ({ id: u.id, name: u.name, detail: u.role, team: true })),
+  ];
+}
+
+/** Kandidat mention untuk kotak balasan (dimuat saat user mengetik `@`). */
+export async function mentionCandidates(v: Viewer, id: number, internal = false) {
+  if (internal && isCustomer(v)) throw new ForbiddenError();
+  return db.transaction(async (tx) => mentionCandidatesFor(tx, v, await loadVisible(tx, v, id), internal));
+}
+
+const excerpt = (s: string, n = 120) => (s.length > n ? `${s.slice(0, n - 1).trimEnd()}…` : s).replace(/\s+/g, " ");
+
+export async function addMessage(v: Viewer, id: number, input: { body: string; internal?: boolean; attachmentIds?: number[]; mentionIds?: string[] }) {
   const body = input.body.trim();
   assert(body.length > 0 || (input.attachmentIds?.length ?? 0) > 0, "Pesan kosong.");
   if (input.internal && isCustomer(v)) throw new ForbiddenError();
@@ -283,6 +334,23 @@ export async function addMessage(v: Viewer, id: number, input: { body: string; i
     }
     await tx.update(schema.tickets).set({ updatedAt: new Date(), updatedBy: v.id }).where(eq(schema.tickets.id, id));
 
+    // Mention: hanya kandidat sah yang namanya benar-benar tertulis "@Nama" di pesan.
+    let mentioned: string[] = [];
+    if (input.mentionIds?.length) {
+      const allowed = await mentionCandidatesFor(tx, v, t, input.internal ?? false);
+      mentioned = allowed.filter((c) => input.mentionIds!.includes(c.id) && body.includes(`@${c.name}`)).map((c) => c.id);
+      if (mentioned.length) {
+        await tx.insert(schema.ticketMessageMentions).values(mentioned.map((userId) => ({ messageId: msg.id, userId })));
+        await notify(tx, "ticket_mention", {
+          to: mentioned.map((userId) => ({ userId })),
+          vars: { pengirim: v.name, no_tiket: t.number, judul: t.title, cuplikan: excerpt(body) },
+          link: links.ticket(t.number),
+        });
+      }
+    }
+    // Yang sudah dapat notifikasi mention tidak dikirimi lagi "balasan baru".
+    const notMentioned = (to: Recipient[]) => to.filter((r) => !("userId" in r) || !mentioned.includes(r.userId));
+
     if (isCustomer(v)) {
       // Balasan customer saat "Butuh Info" mengembalikan status sebelumnya (PRD §7.4).
       if (t.status === "NEED_INFO") {
@@ -290,8 +358,8 @@ export async function addMessage(v: Viewer, id: number, input: { body: string; i
       }
       const to: Recipient[] = t.assigneeId ? [{ userId: t.assigneeId }] : await teamByLevel(tx, t.currentLevel === "L2" ? "L2" : "L1");
       const wa = await getSetting("whatsapp", tx);
-      await notify(tx, "ticket_reply", { to, vars: { no_tiket: t.number, judul: t.title, pengirim: v.name }, link: links.ticket(t.number), dedupeKey: `reply:${t.id}`, delayMinutes: wa.replyDigestMinutes });
-    } else if (!input.internal && t.reporterId) {
+      await notify(tx, "ticket_reply", { to: notMentioned(to), vars: { no_tiket: t.number, judul: t.title, pengirim: v.name }, link: links.ticket(t.number), dedupeKey: `reply:${t.id}`, delayMinutes: wa.replyDigestMinutes });
+    } else if (!input.internal && t.reporterId && !mentioned.includes(t.reporterId)) {
       const wa = await getSetting("whatsapp", tx);
       await notify(tx, "ticket_reply", { to: [{ userId: t.reporterId }], vars: { no_tiket: t.number, judul: t.title, pengirim: "Tim Citius" }, link: links.ticket(t.number), dedupeKey: `reply:${t.id}`, delayMinutes: wa.replyDigestMinutes });
     }

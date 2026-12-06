@@ -106,6 +106,7 @@
     "ticket_classified": "Tiket diklasifikasi",
     "need_info": "Tim butuh info",
     "ticket_reply": "Balasan baru di tiket",
+    "ticket_mention": "Disebut (mention) di diskusi tiket",
     "ticket_confirm": "Tiket dijawab, mohon konfirmasi",
     "escalate_l2": "Eskalasi ke L2",
     "mou_mandays_request": "Permintaan bobot mandays MoU",

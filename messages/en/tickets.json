@@ -34,7 +34,14 @@
     "sent": "Message sent",
     "sentInternal": "Internal comment saved",
     "removeFile": "Remove {name}",
-    "uploadFailed": "Failed to upload the attachment."
+    "uploadFailed": "Failed to upload the attachment.",
+    "mentionTitle": "Mention someone",
+    "mentionTeamOnly": "Mention a team member (internal comment)",
+    "mentionLoading": "Loading…",
+    "mentionEmpty": "No matching names",
+    "mentionTeam": "Citius team",
+    "mentionCustomer": "Customer",
+    "mentionHint": "Type @ to mention someone"
   },
   "action": {
     "region": "What you need to do",

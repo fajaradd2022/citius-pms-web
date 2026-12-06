@@ -383,6 +383,7 @@
     "card_comment": "Comment on a card",
     "card_due": "Card due tomorrow / overdue",
     "sla_warning": "SLA almost due / overdue",
-    "daily_digest": "Daily task summary (08:00)"
+    "daily_digest": "Daily task summary (08:00)",
+    "ticket_mention": "Mentioned in a ticket discussion"
   }
 }

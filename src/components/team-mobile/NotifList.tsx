@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import {
+  AtSignIcon,
   AlarmClockIcon,
   BellIcon,
   CheckCheckIcon,
@@ -31,6 +32,7 @@ const ICON: { test: RegExp; icon: LucideIcon; bg: string; fg: string }[] = [
   { test: /^(sla_|card_due|uat_reminder|mou_sign_reminder)/, icon: AlarmClockIcon, bg: "bg-warning-tint", fg: "text-warning-dark" },
   { test: /^(mou_|dispute)/, icon: FileCheckIcon, bg: "bg-info-tint", fg: "text-info-dark" },
   { test: /^(ticket_uat|ticket_confirm|ticket_closed)/, icon: ClipboardCheckIcon, bg: "bg-success-tint", fg: "text-success-dark" },
+  { test: /^ticket_mention$/, icon: AtSignIcon, bg: "bg-primary-tint", fg: "text-primary-hover" },
   { test: /^(ticket_reply|card_comment|need_info)/, icon: MessageSquareIcon, bg: "bg-[#FFEDD5]", fg: "text-[#9A3412]" },
   { test: /^(credit|cr_changed)/, icon: WalletIcon, bg: "bg-[#E0E7FF]", fg: "text-navy" },
   { test: /^release/, icon: RocketIcon, bg: "bg-success-tint", fg: "text-success-dark" },
@@ -81,10 +83,11 @@ export function NotifList({ rows, unread, now }: { rows: NotifRow[]; unread: num
   const shown = onlyUnread ? rows.filter(isUnread) : rows;
   const unreadNow = Math.max(0, unread - rows.filter((r) => !r.readAt && readIds.includes(r.id)).length);
 
-  const open = (r: NotifRow) => {
+  // Tanda dibaca langsung (optimistis), lalu tunggu server menyimpan sebelum pindah halaman.
+  const open = async (r: NotifRow) => {
     if (isUnread(r)) {
       setReadIds((x) => [...x, r.id]);
-      void mark.call([r.id]);
+      await mark.call([r.id]);
     }
     const href = teamMobileHref(r.link);
     if (href) router.push(href);

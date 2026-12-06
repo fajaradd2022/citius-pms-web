@@ -158,7 +158,8 @@
       "card_comment": "Komentar pada kartu",
       "card_due": "Due date kartu H-1 / lewat",
       "sla_warning": "SLA hampir/lewat",
-      "daily_digest": "Ringkasan harian tugas (08.00)"
+      "daily_digest": "Ringkasan harian tugas (08.00)",
+      "ticket_mention": "Disebut (mention) di diskusi tiket"
     },
     "languageSaved": "Bahasa disimpan",
     "language": "Bahasa",

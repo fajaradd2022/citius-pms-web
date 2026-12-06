@@ -7,6 +7,7 @@ import { replyAction } from "@/app/actions/tickets";
 import { useAction } from "@/components/app/use-action";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
+import { useMentions } from "./mentions";
 
 /** Unggah lampiran ke `/api/files` - dipakai kotak balas & halaman Buat Tiket. */
 export async function uploadFile(file: File, owner: "ticket" | "message" | "card" = "message") {
@@ -76,25 +77,32 @@ export function ReplyBox({ ticketId, team = false, placeholder, compact = false 
   const att = useAttachments("message");
   const fileRef = useRef<HTMLInputElement>(null);
   const camRef = useRef<HTMLInputElement>(null);
+  const areaRef = useRef<HTMLTextAreaElement>(null);
+  const mention = useMentions({ ticketId, internal, textareaRef: areaRef, text, setText });
   const { call, pending } = useAction(replyAction, {
     success: internal ? t("sentInternal") : t("sent"),
     onSuccess: () => {
       setText("");
       att.clear();
+      mention.reset();
     },
   });
   const canSend = (text.trim().length > 0 || att.files.length > 0) && !pending && !att.busy;
-  const send = () => canSend && call(ticketId, text, { internal, attachmentIds: att.files.map((f) => f.id) });
+  const send = () => canSend && call(ticketId, text, { internal, attachmentIds: att.files.map((f) => f.id), mentionIds: mention.mentionIds() });
 
   return (
-    <div className={`flex w-full flex-col items-start rounded-[12px] bg-surface outline outline-offset-[-0.5px] ${internal ? "outline-warning-dark" : "outline-line"}`}>
+    <div className={`relative flex w-full flex-col items-start rounded-[12px] bg-surface outline outline-offset-[-0.5px] ${internal ? "outline-warning-dark" : "outline-line"}`}>
+      {mention.popup}
       <div className="flex w-full flex-col gap-[8px] p-[14px]">
         <textarea
+          ref={areaRef}
           data-reply
           rows={compact ? 2 : 2}
           value={text}
-          onChange={(e) => setText(e.target.value)}
+          {...mention.textareaProps}
+          onChange={(e) => mention.onChange(e.target.value, e.target.selectionStart)}
           onKeyDown={(e) => {
+            if (mention.onKeyDown(e)) return;
             if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
               e.preventDefault();
               send();
@@ -126,7 +134,7 @@ export function ReplyBox({ ticketId, team = false, placeholder, compact = false 
           </button>
         )}
         <div className="flex-1" />
-        <span className="hidden text-[11px] text-ink-3 md:block">Ctrl + Enter</span>
+        <span className="hidden text-[11px] text-ink-3 md:block">{t("mentionHint")} · Ctrl + Enter</span>
         <Button size="sm" disabled={!canSend} onClick={send}>
           {t("send")}
           {pending ? <LoaderCircleIcon className="size-[16px] animate-spin" /> : <SendIcon className="size-[16px]" />}

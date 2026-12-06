@@ -135,6 +135,20 @@ export const ticketMessages = pgTable(
   (t) => [index().on(t.ticketId, t.createdAt)],
 );
 
+/** User yang di-mention (`@Nama`) di pesan diskusi - dasar sorotan di thread & notifikasi `ticket_mention`. */
+export const ticketMessageMentions = pgTable(
+  "ticket_message_mentions",
+  {
+    messageId: integer()
+      .notNull()
+      .references(() => ticketMessages.id, { onDelete: "cascade" }),
+    userId: text()
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+  },
+  (t) => [primaryKey({ columns: [t.messageId, t.userId] }), index().on(t.userId)],
+);
+
 /** Timeline & audit status tiket (PRD §14 `ticket_events`). */
 export const ticketEvents = pgTable(
   "ticket_events",

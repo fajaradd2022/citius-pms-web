@@ -64,6 +64,7 @@
       "ticket_classified": "Ticket classified",
       "need_info": "We need your input",
       "ticket_reply": "New reply from the Citius team",
+      "ticket_mention": "You were mentioned",
       "ticket_confirm": "Ticket answered – please confirm",
       "mou_ready_sign": "MoU awaiting approval",
       "mou_sign_reminder": "MoU approval reminder",
@@ -97,7 +98,8 @@
       "card_comment": "Comment on card",
       "card_due": "Card due tomorrow / overdue",
       "sla_warning": "SLA nearly due / overdue",
-      "daily_digest": "Daily task summary (08:00)"
+      "daily_digest": "Daily task summary (08:00)",
+      "ticket_mention": "Mentioned in a ticket discussion"
     },
     "password": "Change Password",
     "passwordChanged": "Password changed",

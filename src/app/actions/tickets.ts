@@ -43,11 +43,16 @@ export async function cancelTicketAction(id: number, reason: string) {
   });
 }
 
-export async function replyAction(id: number, body: string, opts: { internal?: boolean; attachmentIds?: number[] } = {}) {
+export async function replyAction(id: number, body: string, opts: { internal?: boolean; attachmentIds?: number[]; mentionIds?: string[] } = {}) {
   return run(async () => {
     const m = await T.addMessage(await requireViewer(), id, { body, ...opts });
     return { id: m.id };
   });
+}
+
+/** Daftar orang yang bisa di-mention di diskusi tiket (dimuat saat user mengetik "@"). */
+export async function mentionCandidatesAction(id: number, internal = false) {
+  return run(async () => T.mentionCandidates(await requireViewer(), id, internal), { revalidate: false });
 }
 
 export async function confirmResolvedAction(id: number) {

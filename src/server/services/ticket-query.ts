@@ -290,6 +290,14 @@ export async function getTicketDetail(v: Viewer, number: string) {
     t.replacesTicketId ? db.select({ number: schema.tickets.number }).from(schema.tickets).where(eq(schema.tickets.id, t.replacesTicketId)) : Promise.resolve([]),
     db.select({ number: schema.tickets.number }).from(schema.tickets).where(and(eq(schema.tickets.replacesTicketId, t.id), ne(schema.tickets.id, t.id))),
   ]);
+  // Mention per pesan (sorotan "@Nama" di thread).
+  const mentions = msgs.length
+    ? await db
+        .select({ messageId: schema.ticketMessageMentions.messageId, userId: schema.ticketMessageMentions.userId, name: schema.users.name })
+        .from(schema.ticketMessageMentions)
+        .innerJoin(schema.users, eq(schema.users.id, schema.ticketMessageMentions.userId))
+        .where(inArray(schema.ticketMessageMentions.messageId, msgs.map((m) => m.id)))
+    : [];
 
   const isReporter = t.reporterId === v.id;
   const isCR = t.classification === "CR";
@@ -365,6 +373,7 @@ export async function getTicketDetail(v: Viewer, number: string) {
     replaces: replaced[0]?.number ?? null,
     replacedBy: replacedBy[0]?.number ?? null,
     messages: msgs.map((m) => ({
+      mentions: mentions.filter((x) => x.messageId === m.id).map((x) => ({ id: x.userId, name: x.name, me: x.userId === v.id })),
       id: m.id,
       body: m.body,
       kind: m.kind,

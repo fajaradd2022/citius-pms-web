@@ -76,6 +76,7 @@ const { call, pending } = useAction(uatAcceptAction, { success: "Hasil UAT sesua
 | Kartu "Yang perlu Anda lakukan" + Ubah/Batalkan/Batalkan CR/Tutup CR/Ubah Permintaan/UAT | `components/tickets/CustomerActionCard.tsx` (`mobile` prop) |
 | Thread diskusi | `components/tickets/TicketThread.tsx` (`audience`, `compact`) |
 | Kotak balas + lampiran (+ Internal untuk tim) | `components/tickets/ReplyBox.tsx` |
+| Mention `@Nama` di diskusi (autocomplete, sorotan di thread) | `components/tickets/mentions.tsx` → `addMessage({ mentionIds })` memvalidasi kandidat (`mentionCandidates`), menyimpan `ticket_message_mentions`, kirim notifikasi `ticket_mention` |
 | Badge status | `components/TicketStatusBadge.tsx` |
 | Tombol, pill, kartu, input | `components/ui/{button,badge,card,field}.tsx` - `className` menimpa bawaan lewat `cn()` (tailwind-merge) |
 | Label & format (WIB, md, enum → teks) | `lib/labels.ts`, `lib/ticket-status.ts` |

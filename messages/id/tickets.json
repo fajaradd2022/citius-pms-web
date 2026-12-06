@@ -34,7 +34,14 @@
     "sent": "Pesan terkirim",
     "sentInternal": "Komentar internal tersimpan",
     "removeFile": "Hapus {name}",
-    "uploadFailed": "Gagal mengunggah lampiran."
+    "uploadFailed": "Gagal mengunggah lampiran.",
+    "mentionTitle": "Sebut seseorang",
+    "mentionTeamOnly": "Sebut anggota tim (komentar internal)",
+    "mentionLoading": "Memuat daftar…",
+    "mentionEmpty": "Tidak ada nama yang cocok",
+    "mentionTeam": "Tim Citius",
+    "mentionCustomer": "Customer",
+    "mentionHint": "Ketik @ untuk menyebut seseorang"
   },
   "action": {
     "region": "Yang perlu Anda lakukan",

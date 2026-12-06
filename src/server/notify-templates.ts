@@ -31,6 +31,12 @@ export const NOTIFY_EVENTS = {
     id: "💬 Ada balasan baru di tiket {no_tiket} – {judul} dari {pengirim}.\n\n{link}",
     en: "💬 New reply on ticket {no_tiket} – {judul} from {pengirim}.\n\n{link}",
   },
+  ticket_mention: {
+    name: "Disebut (mention) di diskusi tiket",
+    optional: true,
+    id: "📣 {pengirim} menyebut Anda di tiket {no_tiket}\n{judul}\n\"{cuplikan}\"\n\nBuka: {link}",
+    en: "📣 {pengirim} mentioned you on ticket {no_tiket}\n{judul}\n\"{cuplikan}\"\n\nOpen: {link}",
+  },
   ticket_confirm: {
     name: "Tiket dijawab, mohon konfirmasi",
     id: "Halo {nama},\nTiket {no_tiket} – {judul} sudah dijawab tim kami. Mohon konfirmasi apakah sudah selesai (otomatis ditutup dalam {batas_hari} hari kerja).\n\n{link}",

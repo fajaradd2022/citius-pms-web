@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { BellIcon, CircleCheckIcon, ClipboardCheckIcon, FilePenLineIcon, MessageSquareIcon, RocketIcon, SearchIcon, TriangleAlertIcon, type LucideIcon } from "lucide-react";
+import { AtSignIcon, BellIcon, CircleCheckIcon, ClipboardCheckIcon, FilePenLineIcon, MessageSquareIcon, RocketIcon, SearchIcon, TriangleAlertIcon, type LucideIcon } from "lucide-react";
 import { Popover } from "@/components/ui/controls";
 import { toast } from "@/components/ui/toast";
 import { useApp } from "@/components/app/app-context";
@@ -67,6 +67,7 @@ const EVENT_STYLE: Record<string, { icon: LucideIcon; tone: string }> = {
   ticket_uat: { icon: ClipboardCheckIcon, tone: "bg-warning-tint text-warning-dark" },
   uat_reminder: { icon: ClipboardCheckIcon, tone: "bg-warning-tint text-warning-dark" },
   ticket_reply: { icon: MessageSquareIcon, tone: "bg-info-tint text-info-dark" },
+  ticket_mention: { icon: AtSignIcon, tone: "bg-primary-tint text-primary-hover" },
   need_info: { icon: MessageSquareIcon, tone: "bg-warning-tint text-warning-dark" },
   release_published: { icon: RocketIcon, tone: "bg-success-tint text-success-dark" },
   sla_warning: { icon: TriangleAlertIcon, tone: "bg-primary-tint text-primary-hover" },
@@ -138,9 +139,17 @@ export function NotificationBell() {
                   <li key={n.id}>
                     <Link
                       href={n.link ?? "#"}
-                      onClick={() => {
+                      onClick={async (e) => {
+                        // Ctrl/⌘/klik tengah = tab baru: biarkan browser, tandai dibaca di latar.
+                        const newTab = e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0;
+                        if (!newTab) e.preventDefault();
                         close();
-                        if (!n.readAt) void markReadAction([n.id]);
+                        if (!n.readAt) {
+                          setUnread((u) => Math.max(0, u - 1));
+                          setRows((r) => r?.map((x) => (x.id === n.id ? { ...x, readAt: new Date() } : x)) ?? r);
+                          await markReadAction([n.id]);
+                        }
+                        if (!newTab && n.link) router.push(n.link);
                       }}
                       className="flex items-start gap-[10px] rounded-[8px] px-[10px] py-[9px] hover:bg-canvas"
                     >

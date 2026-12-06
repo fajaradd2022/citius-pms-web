@@ -1,13 +1,21 @@
 {
   "system": "Sistem",
-  "device": { "unknown": "Perangkat tidak dikenal", "androidApp": "Aplikasi Android PMS" },
-  "errors": { "remindDraftOnly": "Pengingat hanya untuk MoU draft." },
+  "device": {
+    "unknown": "Perangkat tidak dikenal",
+    "androidApp": "Aplikasi Android PMS"
+  },
+  "errors": {
+    "remindDraftOnly": "Pengingat hanya untuk MoU draft."
+  },
   "mou": {
     "md": "{value} md",
     "mdWaiting": "{value} md + (menunggu)",
     "mdMinus": "− {value} md",
     "range": "{from} – {to}",
-    "signerName": { "approver": "Approver {org}", "pic": "PIC {org}" },
+    "signerName": {
+      "approver": "Approver {org}",
+      "pic": "PIC {org}"
+    },
     "sendSuccess": "{number} dikirim ke customer",
     "sendSuccessDesc": "Total {md} md · ditandatangani {signer}. Link dikirim via WA.",
     "items": "Item CR ({count})",
@@ -86,9 +94,18 @@
     "waitingSign": "Menunggu tanda tangan {signer} customer. Tanpa jawaban sampai batas, tiket ditutup otomatis.",
     "waitingSignDue": "Menunggu tanda tangan {signer} customer · batas {date}. Tanpa jawaban sampai batas, tiket ditutup otomatis.",
     "outcomes": {
-      "resend": { "label": "Kirim ulang tanpa perubahan", "hint": "MoU dikirim lagi ke customer untuk ditandatangani." },
-      "revise": { "label": "Revisi MoU", "hint": "Kembali ke Draft; L2/L3 memperbaiki lalu mengirim ulang." },
-      "close": { "label": "Tutup (tidak dilanjutkan)", "hint": "Semua tiket CR di MoU ditutup." }
+      "resend": {
+        "label": "Kirim ulang tanpa perubahan",
+        "hint": "MoU dikirim lagi ke customer untuk ditandatangani."
+      },
+      "revise": {
+        "label": "Revisi MoU",
+        "hint": "Kembali ke Draft; L2/L3 memperbaiki lalu mengirim ulang."
+      },
+      "close": {
+        "label": "Tutup (tidak dilanjutkan)",
+        "hint": "Semua tiket CR di MoU ditutup."
+      }
     },
     "resolved": "Keputusan sengketa dicatat",
     "resolveButton": "Putuskan sengketa",
@@ -254,7 +271,8 @@
       "card_comment": "Komentar pada kartu",
       "card_due": "Due date kartu H-1 / lewat",
       "sla_warning": "SLA hampir/lewat",
-      "daily_digest": "Ringkasan harian tugas (08.00)"
+      "daily_digest": "Ringkasan harian tugas (08.00)",
+      "ticket_mention": "Disebut (mention) di diskusi tiket"
     },
     "contactTitle": "Akun & kontak",
     "wa": "Nomor WhatsApp",

@@ -282,3 +282,79 @@ describe("Bahasa notifikasi in-app (PRD §13.1)", () => {
     assert.ok(!en.rows.some((r) => / (Mei|Agu|Okt|Des) \d{4}/.test(r.body)), "tanggal di-lokalkan ke EN");
   });
 });
+
+describe("Mention di diskusi tiket", () => {
+  const userId = async (username: string) => (await viewer(username)).id;
+  const mentionNotifs = async (uid: string) =>
+    m.db.select().from(m.schema.notifications).where(m.eq(m.schema.notifications.userId, uid)).then((r) => r.filter((n) => n.event === "ticket_mention"));
+  /** Tiket organisasi Budi yang masih terbuka (tes lain bisa menutup tiket contoh). */
+  async function openTicket() {
+    const budi = await viewer("budi.s");
+    const rows = (await m.db.select().from(m.schema.tickets).where(m.eq(m.schema.tickets.orgId, budi.orgId))).sort((a, b) => a.id - b.id);
+    const t = rows.find((r) => !["CLOSED", "CANCELLED", "TERMINATED", "DRAFT"].includes(r.status));
+    assert.ok(t, "ada tiket terbuka");
+    return t!;
+  }
+
+  test("tim me-mention customer & rekan tim: tersimpan, keduanya dapat notifikasi, pengirim tidak", async () => {
+    const sari = await viewer("sari");
+    const t = await openTicket();
+    const [budi, dimas] = [await userId("budi.s"), await userId("dimas")];
+    const before = { budi: (await mentionNotifs(budi)).length, dimas: (await mentionNotifs(dimas)).length, sari: (await mentionNotifs(sari.id)).length };
+    const msg = await m.tickets.addMessage(sari, t.id, { body: "Mbak @Budi Santoso mohon cek, @Dimas Saputra tolong dibantu", mentionIds: [budi, dimas, sari.id] });
+    const rows = await m.db.select().from(m.schema.ticketMessageMentions).where(m.eq(m.schema.ticketMessageMentions.messageId, msg.id));
+    assert.deepEqual(rows.map((r) => r.userId).sort(), [budi, dimas].sort());
+    assert.equal((await mentionNotifs(budi)).length, before.budi + 1);
+    assert.equal((await mentionNotifs(dimas)).length, before.dimas + 1);
+    assert.equal((await mentionNotifs(sari.id)).length, before.sari, "tidak me-mention diri sendiri");
+    const [n] = (await mentionNotifs(dimas)).slice(-1);
+    assert.match(n.title, /Sari Wulandari/);
+    assert.match(n.body, /"Mbak @Budi Santoso mohon cek, @Dimas Saputra tolong dibantu"/, "cuplikan pesan utuh");
+    const detail = await m.query.getTicketDetail(await viewer("budi.s"), t.number);
+    const shown = detail.messages.find((x) => x.id === msg.id)!;
+    assert.deepEqual(shown.mentions.map((x) => x.name).sort(), ["Budi Santoso", "Dimas Saputra"]);
+  });
+
+  test("pesan internal tidak bisa me-mention customer; id tanpa @Nama di teks diabaikan", async () => {
+    const sari = await viewer("sari");
+    const t = await openTicket();
+    const [budi, dimas, hendra] = [await userId("budi.s"), await userId("dimas"), await userId("hendra")];
+    const msg = await m.tickets.addMessage(sari, t.id, { body: "Catatan internal @Budi Santoso @Dimas Saputra", internal: true, mentionIds: [budi, dimas, hendra] });
+    const rows = await m.db.select().from(m.schema.ticketMessageMentions).where(m.eq(m.schema.ticketMessageMentions.messageId, msg.id));
+    assert.deepEqual(rows.map((r) => r.userId), [dimas]);
+  });
+
+  test("customer hanya bisa me-mention rekan seorganisasi & tim yang sudah ikut membalas", async () => {
+    const budi = await viewer("budi.s");
+    const t = await openTicket();
+    const names = (await m.tickets.mentionCandidates(budi, t.id)).map((c) => c.name);
+    assert.ok(names.includes("Sari Wulandari"), "sari sudah membalas (non-internal) di tiket ini");
+    assert.ok(!names.includes("Dimas Saputra"), "dimas hanya disebut di pesan internal, belum membalas");
+    assert.ok(!names.includes("Hendra Gunawan"), "tim yang belum terlibat tidak terlihat");
+    assert.ok(!names.includes("Budi Santoso"), "tanpa diri sendiri");
+    assert.ok(names.includes("Andi Wijaya"), "rekan seorganisasi");
+    await assert.rejects(() => m.tickets.mentionCandidates(budi, t.id, true));
+  });
+});
+
+describe("Notifikasi dibaca", () => {
+  test("membuka satu notifikasi menandainya dibaca & mengurangi jumlah belum dibaca", async () => {
+    const { listNotifications, markNotificationsRead } = await import("@/server/services/account");
+    const budi = await viewer("budi.s");
+    const before = await listNotifications(budi, 50);
+    const target = before.rows.find((n) => !n.readAt)!;
+    assert.ok(target, "ada notifikasi belum dibaca");
+    await markNotificationsRead(budi, [target.id]);
+    const after = await listNotifications(budi, 50);
+    assert.ok(after.rows.find((n) => n.id === target.id)!.readAt, "readAt terisi");
+    assert.equal(after.unread, before.unread - 1);
+  });
+
+  test("tidak bisa menandai notifikasi milik user lain", async () => {
+    const { listNotifications, markNotificationsRead } = await import("@/server/services/account");
+    const [budi, andi] = [await viewer("budi.s"), await viewer("andi.w")];
+    const other = (await listNotifications(andi, 50)).rows.find((n) => !n.readAt)!;
+    await markNotificationsRead(budi, [other.id]);
+    assert.equal((await listNotifications(andi, 50)).rows.find((n) => n.id === other.id)!.readAt, null);
+  });
+});

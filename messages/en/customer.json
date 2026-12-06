@@ -158,7 +158,8 @@
       "card_comment": "Comment on card",
       "card_due": "Card due date D-1 / overdue",
       "sla_warning": "SLA near/overdue",
-      "daily_digest": "Daily task summary (08.00)"
+      "daily_digest": "Daily task summary (08.00)",
+      "ticket_mention": "Mentioned in a ticket discussion"
     },
     "languageSaved": "Language saved",
     "language": "Language",

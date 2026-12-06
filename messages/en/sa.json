@@ -106,6 +106,7 @@
     "ticket_classified": "Ticket classified",
     "need_info": "Team needs info",
     "ticket_reply": "New reply on a ticket",
+    "ticket_mention": "Mentioned in a ticket discussion",
     "ticket_confirm": "Ticket answered, please confirm",
     "escalate_l2": "Escalated to L2",
     "mou_mandays_request": "MoU mandays estimate request",
