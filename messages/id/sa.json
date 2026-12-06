@@ -1,0 +1,130 @@
+{
+  "settings": "Pengaturan",
+  "saveSettings": "Simpan pengaturan",
+  "settingSaved": "Pengaturan disimpan",
+  "auditNoted": "Tercatat di Audit Log.",
+  "invalidPositive": "Isi angka lebih dari 0.",
+  "timeOrder": "Jam selesai harus setelah jam mulai.",
+  "minChars": "Ketik minimal {min} karakter.",
+  "copied": "Disalin ke clipboard",
+  "copyFailed": "Gagal menyalin",
+  "active": "Aktif",
+  "inactive": "Nonaktif",
+  "orgType": {
+    "vendor": "Tim Citius",
+    "customer": "Customer (DSSP)"
+  },
+  "waTest": {
+    "button": "Tes",
+    "queued": "Pesan tes masuk antrean",
+    "queuedDesc": "Dikirim ke nomor WA akun Anda."
+  },
+  "waha": {
+    "connected": {
+      "title": "WAHA terhubung",
+      "short": "Terhubung"
+    },
+    "scan_qr": {
+      "title": "WAHA perlu scan QR",
+      "short": "Perlu scan QR"
+    },
+    "disconnected": {
+      "title": "WAHA terputus",
+      "short": "Terputus"
+    },
+    "error": {
+      "title": "WAHA tidak terjangkau",
+      "short": "Tidak terjangkau"
+    },
+    "dryRun": {
+      "title": "Mode uji (dry-run)",
+      "short": "Mode uji"
+    },
+    "dryRunDetail": "WAHA_URL belum diisi – pesan hanya dicatat (tidak dikirim)."
+  },
+  "role": {
+    "pic": {
+      "name": "PIC DSSP",
+      "description": "Pelapor: buat tiket, UAT, sign MoU ≤ batas mandays"
+    },
+    "approver": {
+      "name": "Approver DSSP",
+      "description": "Semua hak PIC + sign MoU > batas mandays, lihat kredit & laporan bulanan"
+    },
+    "l1": {
+      "name": "L1 – Operation",
+      "description": "Terima tiket, prioritas, klasifikasi awal, jawab pertanyaan"
+    },
+    "l2": {
+      "name": "L2 – Project Supervisor",
+      "description": "Analisis vs Baseline, Bug/CR, MoU, board, release"
+    },
+    "l3": {
+      "name": "L3 – Developer",
+      "description": "Kerjakan kartu, mandays & jadwal MoU"
+    },
+    "l4": {
+      "name": "L4 – Management",
+      "description": "Putuskan sengketa, lihat semua dashboard"
+    },
+    "super_admin": {
+      "name": "Super Admin",
+      "description": "Semua izin (terkunci)"
+    }
+  },
+  "featureHint": {
+    "classification": {
+      "approve": "Tetapkan klasifikasi final"
+    },
+    "mou": {
+      "approve": "Tanda tangan MoU"
+    },
+    "credit": {
+      "create": "Top-up manual"
+    },
+    "release": {
+      "approve": "Publish Rilis"
+    }
+  },
+  "auditModule": {
+    "Tiket": "Tiket",
+    "MoU": "MoU",
+    "Pengaturan": "Pengaturan",
+    "Master Data": "Master Data",
+    "Role & Hak Akses": "Role & Hak Akses",
+    "Kredit": "Kredit",
+    "Board": "Board",
+    "Release": "Release",
+    "Import": "Import",
+    "Auth": "Auth",
+    "Akun": "Akun",
+    "Klasifikasi": "Klasifikasi"
+  },
+  "event": {
+    "ticket_created": "Tiket dibuat (grup)",
+    "l1_queue": "Tiket baru masuk antrian L1",
+    "ticket_classified": "Tiket diklasifikasi",
+    "need_info": "Tim butuh info",
+    "ticket_reply": "Balasan baru di tiket",
+    "ticket_confirm": "Tiket dijawab, mohon konfirmasi",
+    "escalate_l2": "Eskalasi ke L2",
+    "mou_mandays_request": "Permintaan bobot mandays MoU",
+    "mou_ready_sign": "MoU siap ditandatangani",
+    "mou_sign_reminder": "Reminder tanda tangan MoU",
+    "mou_decided": "MoU ditandatangani / ditolak",
+    "dispute": "Sengketa ke L4",
+    "card_assigned": "Kartu di-assign ke developer",
+    "card_comment": "Komentar pada kartu",
+    "card_due": "Due date kartu H-1 / lewat",
+    "ticket_in_dev": "Tiket Under Development",
+    "ticket_uat": "Siap UAT",
+    "uat_reminder": "Reminder UAT",
+    "ticket_closed": "Tiket selesai di luar Release",
+    "sla_warning": "SLA hampir/lewat",
+    "daily_digest": "Ringkasan harian tugas (08.00)",
+    "release_published": "Release dipublish",
+    "import_done": "Import tiket selesai",
+    "cr_changed": "CR dibatalkan / dihentikan / diganti",
+    "wa_test": "Kirim tes nomor WA"
+  }
+}

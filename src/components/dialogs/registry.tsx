@@ -20,7 +20,7 @@ import {
   XIcon,
   type LucideIcon,
 } from "lucide-react";
-import { Checkbox, ChoiceGroup } from "@/components/ui/controls";
+import { ChoiceGroup } from "@/components/ui/controls";
 import { DialogClose } from "@/components/ui/dialog";
 import { toast } from "@/components/ui/toast";
 

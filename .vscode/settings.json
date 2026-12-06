@@ -2,5 +2,8 @@
   "typescript.tsdk": "node_modules/typescript/lib",
   "files.associations": { "*.css": "tailwindcss" },
   "editor.quickSuggestions": { "strings": "on" },
-  "tailwindCSS.classAttributes": ["class", "className", "activeClassName"]
+  "tailwindCSS.classAttributes": ["class", "className", "activeClassName"],
+  // Kelas hasil export mockup sengaja memakai nilai px persis (mis. gap-[24px]); saran kanonik dimatikan.
+  "tailwindCSS.lint.suggestCanonicalClasses": "ignore",
+  "python.terminal.useEnvFile": true
 }

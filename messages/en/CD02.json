@@ -1,0 +1,14 @@
+{
+  "breadcrumb": "Home / Create Ticket",
+  "breadcrumbReplace": "Tickets / Change Request",
+  "title": "Create Ticket",
+  "titleReplace": "Change Request {number}",
+  "done": "Done · Ticket sent",
+  "typeAnswer": "Type your answer…",
+  "typeAnswerLabel": "Type your answer",
+  "checkSummary": "Check the Summary Card above",
+  "success": "<b>Ticket {number} created.</b> Our team responds within 1 business hour.",
+  "replaced": "CR {number} has been stopped and replaced by this ticket.",
+  "viewTicket": "View Ticket",
+  "createAnother": "Create Another Ticket"
+}

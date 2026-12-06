@@ -1,0 +1,27 @@
+{
+  "title": "Release History",
+  "subtitle": "Published Version Release documents",
+  "empty": "No releases have been published yet.",
+  "listLabel": "Release list",
+  "row": {
+    "tickets": "{count, plural, one {# ticket} other {# tickets}}",
+    "cr": "{count} CR",
+    "bug": "{count, plural, one {# Bug} other {# Bugs}}"
+  },
+  "publishedAt": "Published {date} WIB",
+  "releaseDate": "Release date {date}",
+  "by": "by {name}",
+  "download": "Download Release Doc",
+  "stat": {
+    "tickets": "Tickets",
+    "bugfix": "Bug fixes",
+    "consumed": "Credit deducted"
+  },
+  "col": {
+    "ticket": "TICKET NO.",
+    "title": "TITLE",
+    "type": "TYPE",
+    "note": "CHANGE NOTE"
+  },
+  "noItems": "No tickets from your organization in this release."
+}

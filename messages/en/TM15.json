@@ -1,0 +1,14 @@
+{
+  "statusRevision": "{status} · revision {revision}",
+  "status": "Status",
+  "crCount": "CR count",
+  "totalMandays": "Total mandays",
+  "pending": "pending",
+  "signer": "Signer",
+  "available": "Available balance",
+  "after": "Balance after MoU",
+  "signDue": "Signature deadline",
+  "approvedBy": "Approved by {name}",
+  "rejectedBy": "Not approved by {name}",
+  "empty": "This MoU has no CRs yet."
+}

@@ -1,0 +1,17 @@
+{
+  "subtitle": "Cek hasil perbaikan / perubahan",
+  "filter": "Filter UAT",
+  "chipTodo": "Perlu dicek · {count}",
+  "chipDone": "Sudah dicek · {count}",
+  "readySince": "Siap dicek sejak {date}",
+  "daysLeft": "Sisa {count} HK · lalu dianggap OK",
+  "dueToday": "Batas hari ini · lalu dianggap OK",
+  "noResponseOk": "Tanpa respon dianggap OK",
+  "start": "Mulai UAT",
+  "emptyTodo": "Tidak ada yang perlu dicek",
+  "emptyTodoBody": "Kami akan mengabari via WhatsApp saat ada hasil pekerjaan yang siap Anda cek.",
+  "doneHeading": "Sudah dicek",
+  "ok": "Sesuai",
+  "notOk": "Belum sesuai",
+  "emptyDone": "Belum ada riwayat UAT"
+}

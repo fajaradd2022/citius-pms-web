@@ -1,0 +1,11 @@
+{
+  "title": "Cek Hasil Pekerjaan",
+  "ready": "Siap Anda cek",
+  "readyBody": "Mohon cek di server UAT, lalu beri tanda Sesuai / Belum Sesuai.",
+  "deadline": "Batas {days} HK (s.d. {date}); jika tidak dijawab dianggap OK.",
+  "noDeadline": "Jika tidak dijawab sampai batas waktu, hasil dianggap OK.",
+  "notWaiting": "Tiket ini tidak sedang menunggu UAT",
+  "viewDetail": "Lihat detail tiket",
+  "teamNote": "Catatan dari tim",
+  "openUat": "Buka server UAT"
+}

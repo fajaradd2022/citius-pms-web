@@ -1,0 +1,17 @@
+{
+  "title": "Master Data",
+  "subtitle": "Super Admin",
+  "users": { "title": "User & Peran", "desc": "{total} user ({active} aktif) · {roles} peran · reset password, cabut sesi" },
+  "roles": { "title": "Role & Hak Akses", "desc": "{count} role · atur izin per menu & fitur" },
+  "modules": { "title": "Modul & Kata Kunci", "desc": "{active} modul aktif", "descInactive": "{active} modul aktif · {inactive} nonaktif" },
+  "templates": { "title": "Template WA & Status WAHA", "desc": "{count} template · {waha}" },
+  "holidays": { "title": "Hari Libur", "desc": "{count} hari libur mendatang · ikut Pengaturan → Jam Kerja" },
+  "waha": {
+    "connected": "WAHA terhubung",
+    "scan_qr": "WAHA perlu scan QR",
+    "disconnected": "WAHA terputus",
+    "error": "WAHA tidak terjangkau",
+    "dryRun": "WAHA belum dikonfigurasi",
+    "unknown": "status WAHA"
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "title": "Dashboard",
+  "subtitleTime": "{date} · {time} WIB",
+  "myTasks": "{count, plural, one {# task} other {# tasks}} for you",
+  "kpi": {
+    "active": "Active tickets",
+    "activeNote": "+{count} this week",
+    "pending": "Not responded",
+    "pendingRisk": "{count} close to SLA breach",
+    "pendingOk": "All within SLA",
+    "breached": "SLA breached",
+    "none": "None",
+    "mouSign": "MoUs awaiting signature",
+    "mouDue": "{number} · due {date}",
+    "credit": "Available credit",
+    "creditNote": "of {total} · until {date}"
+  },
+  "flow": {
+    "title": "Active ticket flow",
+    "caption": "by internal status"
+  },
+  "sla": {
+    "title": "SLA needing attention",
+    "empty": "All tickets are within SLA."
+  },
+  "workload": {
+    "title": "Developer workload",
+    "empty": "No active assigned cards yet.",
+    "cards": "{count, plural, one {# active card} other {# active cards}}"
+  },
+  "intake": {
+    "title": "Tickets received in the last 14 days",
+    "other": "Bug / other",
+    "cr": "CR",
+    "tooltip": "{date}: {other} Bug/other, {cr} CR"
+  },
+  "activity": {
+    "title": "Recent activity",
+    "empty": "No activity yet.",
+    "created": "created ticket",
+    "changed": "changed"
+  }
+}

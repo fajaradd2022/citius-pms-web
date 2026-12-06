@@ -1,0 +1,20 @@
+{
+  "title": "WhatsApp",
+  "banner": "Message templates are managed in Master Data → WA Templates.",
+  "connection": "CONNECTION",
+  "wahaStatus": "WAHA status",
+  "groupId": "Support WA group ID",
+  "groupIdHint": "New tickets are sent to this group (format …@g.us)",
+  "groupIdInvalid": "The group ID must end with @g.us.",
+  "schedule": "SCHEDULE",
+  "reminderHours": "Reminder sending hours",
+  "reminderHoursHint": "Reminders are only sent within this time range (WIB)",
+  "reminderStart": "Reminder start",
+  "reminderEnd": "Reminder end",
+  "digest": "Combine ticket replies",
+  "digestHint": "Max. 1 reply message per ticket within this window",
+  "minutes": "minutes",
+  "rate": "Send rate limit",
+  "rateHint": "Delay between messages so the number isn't blocked",
+  "rateUnit": "sec/message"
+}

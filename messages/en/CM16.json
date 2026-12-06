@@ -1,0 +1,11 @@
+{
+  "title": "Release History",
+  "subtitle": "Changes already live in production",
+  "tickets": "{count, plural, one {# ticket} other {# tickets}}",
+  "showDetail": "{version} – show details",
+  "hideDetail": "{version} – hide details",
+  "released": "Released",
+  "noItems": "None of your organization's tickets are in this release.",
+  "emptyTitle": "No releases yet",
+  "emptyBody": "Releases that are live in production will appear here."
+}

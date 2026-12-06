@@ -1,0 +1,10 @@
+{
+  "title": "Tugas Saya",
+  "subtitle": "Semua tugas lintas tiket, MoU & board untuk {user}",
+  "stats": {
+    "late": "Terlambat",
+    "today": "Hari ini",
+    "week": "Minggu ini",
+    "doneWeek": "Selesai minggu ini"
+  }
+}

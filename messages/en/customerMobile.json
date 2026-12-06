@@ -1,0 +1,159 @@
+{
+  "retry": "Try Again",
+  "reportMonth": "Report month",
+  "header": {
+    "notifications": "Notifications",
+    "notificationsUnread": "Notifications ({count} unread)",
+    "more": "More options",
+    "menu": {
+      "account": "Account",
+      "notifications": "Notifications",
+      "releases": "Release History",
+      "reports": "Monthly Report",
+      "help": "Help",
+      "logout": "Sign out"
+    }
+  },
+  "help": {
+    "title": "Help",
+    "close": "Close",
+    "tip1": "<b>Having an issue or a question?</b> Create a ticket – just describe it in your own words. The Citius team replies in the ticket discussion and keeps you posted via WhatsApp.",
+    "tip2": "<b>Ticket status</b> can be tracked in the Tickets menu. Tickets that need your action (answer a question, approve an MoU, check UAT) are shown first.",
+    "tip3": "<b>Forgot your password?</b> Contact the Citius admin to reset it.",
+    "createTicket": "Create Ticket",
+    "myTickets": "My Tickets"
+  },
+  "cards": {
+    "actionsFor": "Actions for {number}"
+  },
+  "ticketActions": {
+    "more": "More options",
+    "sheetLabel": "Ticket actions",
+    "viewDetail": "View details",
+    "reply": "Reply / add info",
+    "viewMou": "View MoU",
+    "copyNumber": "Copy ticket number",
+    "numberCopied": "Ticket number copied",
+    "copyFailed": "Couldn't copy",
+    "share": "Share link",
+    "linkCopied": "Ticket link copied",
+    "linkCopyFailed": "Couldn't copy the link",
+    "cancel": "Cancel ticket"
+  },
+  "search": {
+    "placeholder": "Search ticket no., title… (use ; for several)",
+    "label": "Search tickets (min. 3 characters, separate numbers with ;)",
+    "clear": "Clear search",
+    "minChars": "Type at least 3 characters."
+  },
+  "refresh": {
+    "reloading": "Reloading…",
+    "release": "Release to refresh",
+    "pull": "Pull down to refresh"
+  },
+  "notifications": {
+    "markAllRead": "Mark all as read",
+    "markedAllRead": "All notifications marked as read",
+    "filter": "Filter notifications",
+    "all": "All",
+    "unreadChip": "Unread · {count}",
+    "unread": "Unread",
+    "allRead": "You're all caught up",
+    "empty": "No notifications yet",
+    "events": {
+      "ticket_classified": "Ticket classified",
+      "need_info": "We need your input",
+      "ticket_reply": "New reply from the Citius team",
+      "ticket_confirm": "Ticket answered – please confirm",
+      "mou_ready_sign": "MoU awaiting approval",
+      "mou_sign_reminder": "MoU approval reminder",
+      "mou_decided": "MoU decision",
+      "dispute": "MoU under management review",
+      "ticket_in_dev": "In development",
+      "ticket_uat": "Ready to check (UAT)",
+      "uat_reminder": "UAT reminder",
+      "ticket_closed": "Ticket completed",
+      "release_published": "New release published",
+      "import_done": "Ticket import finished",
+      "cr_changed": "CR changed"
+    }
+  },
+  "account": {
+    "wa": "WhatsApp Number",
+    "notSet": "Not set",
+    "waField": "WhatsApp number for notifications",
+    "waSaved": "WhatsApp number saved",
+    "waTestQueued": "Test message queued",
+    "waTestQueuedDesc": "The number is marked verified once the message is delivered.",
+    "waVerified": "Verified by test message · {date}",
+    "waNotVerified": "Not verified – send a test message to make sure the number is correct.",
+    "waSendTest": "Send test",
+    "notifWa": "WhatsApp Notifications",
+    "active": "On",
+    "notifSaved": "Notification settings saved",
+    "notifMandatory": "Important notifications (MoU awaiting approval, ready for UAT, team needs info) are always sent and can't be turned off.",
+    "notifyEvents": {
+      "card_assigned": "Card assigned to developer",
+      "card_comment": "Comment on card",
+      "card_due": "Card due tomorrow / overdue",
+      "sla_warning": "SLA nearly due / overdue",
+      "daily_digest": "Daily task summary (08:00)"
+    },
+    "password": "Change Password",
+    "passwordChanged": "Password changed",
+    "currentPassword": "Current password",
+    "newPassword": "New password",
+    "newPasswordPlaceholder": "New password (min. 8 characters)",
+    "repeatPassword": "Repeat new password",
+    "passwordTooShort": "New password must be at least 8 characters.",
+    "passwordMismatch": "Passwords don't match.",
+    "savePassword": "Save Password",
+    "sessions": "Active Sessions",
+    "sessionRevoked": "Session revoked",
+    "devices": "{count, plural, one {# device} other {# devices}}",
+    "thisDevice": "This device",
+    "lastActive": "Last active {date}",
+    "revoke": "Revoke"
+  },
+  "install": {
+    "step1": "Open the APK file you just downloaded (see the download notification).",
+    "step2": "If asked, allow “Install unknown apps” for this browser.",
+    "step3": "Open the Citius PMS app and log in just once.",
+    "install": "Install App",
+    "continueBrowser": "Continue in Browser",
+    "openInApp": "Already installed? Open in the app"
+  },
+  "uat": {
+    "result": "Check result",
+    "ok": "As Expected",
+    "notOk": "Not Yet",
+    "notOkLabel": "What isn't right yet",
+    "noteOptional": "Note (optional)",
+    "notOkPlaceholder": "e.g. the Submit button is still disabled when the Notes field is empty",
+    "okPlaceholder": "e.g. All good, thank you.",
+    "okToastDesc": "{number} joins the next release queue.",
+    "submit": "Submit Result"
+  },
+  "mou": {
+    "chipSign": "To sign · {count}",
+    "chipSigned": "Approved · {count}",
+    "chipAll": "All",
+    "search": "Search",
+    "searchPlaceholder": "Search MoU no. or ticket no.",
+    "closeSearch": "Close search",
+    "filter": "Filter MoUs",
+    "cardLabel": "MoU {number}",
+    "needsSign": "Needs signature",
+    "summary": "{count} CR · {mandays} mandays total",
+    "due": "Due {date}",
+    "waiting": "Awaiting approval",
+    "approvedBy": "Approved by {name} · {date}",
+    "approved": "Approved · {date}",
+    "created": "Created {date}",
+    "review": "Review & Approve",
+    "view": "View",
+    "notFound": "No MoU found",
+    "noneWaiting": "No MoUs awaiting signature",
+    "empty": "No MoUs yet"
+  }
+}

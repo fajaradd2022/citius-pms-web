@@ -1,0 +1,19 @@
+{
+  "title": "Akun",
+  "subtitle": "Profil, bahasa & sesi login",
+  "username": "Username",
+  "wa": "No. WhatsApp",
+  "fullName": "Nama lengkap",
+  "jobTitle": "Jabatan",
+  "managedBy": "Nama & jabatan diatur oleh Tim Citius (Master Data → User).",
+  "language": "Bahasa / Language",
+  "languageHint": "Berlaku untuk tampilan aplikasi dan pesan WhatsApp yang Anda terima.",
+  "notif": "Notifikasi WhatsApp",
+  "notifHint": "Notifikasi wajib (MoU, UAT) selalu dikirim dan tidak bisa dimatikan.",
+  "security": "Keamanan · Ubah password",
+  "sessions": "Sesi login aktif",
+  "sessionsHint": "Anda tetap masuk selama 90 hari selama aplikasi dipakai. Tidak perlu login berulang-ulang.",
+  "android": "Aplikasi Android",
+  "androidHint": "Link dari WhatsApp langsung terbuka di aplikasi. Versi {version}",
+  "downloadApk": "Unduh APK"
+}

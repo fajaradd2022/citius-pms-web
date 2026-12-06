@@ -1,0 +1,38 @@
+{
+  "title": "Mandays Credit",
+  "subtitle": "{org} credit ledger",
+  "period": "Period: {start} – {end} ({kind})",
+  "periodMonthly": "monthly",
+  "periodYearly": "yearly",
+  "rulesCarry": "Remaining credit at period end: carried over to the next period (max. {max} md) · Opening balance per period {initial} md (Settings)",
+  "rulesExpire": "Remaining credit at period end: expires · Opening balance per period {initial} md (Settings)",
+  "kpi": {
+    "total": "Opening balance / Total",
+    "totalNote": "Opening balance + top-ups + carry over − expired",
+    "used": "Used (CONSUMED)",
+    "usedNote": "{count, plural, one {# deduction} other {# deductions}} this period",
+    "usedNone": "No deductions yet",
+    "available": "Available",
+    "availableNote": "{pct}% of balance"
+  },
+  "allocated": "{allocated} md is allocated to ongoing MoUs (still counted as Available until consumed) · free balance for new MoUs {free} md.",
+  "cols": {
+    "date": "Date",
+    "kind": "Type",
+    "md": "Mandays",
+    "ref": "Reference",
+    "note": "Description",
+    "available": "Available Balance",
+    "by": "By",
+    "actions": "Actions"
+  },
+  "md": "{value} md",
+  "timeWib": "{time} WIB",
+  "neutralTitle": "{md} md recorded - Available balance unchanged",
+  "neutralNote": "{md} md (balance unchanged)",
+  "neutralNoteWith": "{note} · {md} md (balance unchanged)",
+  "viewRef": "View {ref}",
+  "pdf": "MoU PDF",
+  "tableLabel": "Credit ledger",
+  "empty": "No credit transactions yet."
+}

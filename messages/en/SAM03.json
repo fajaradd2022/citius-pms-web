@@ -1,0 +1,53 @@
+{
+  "titleEdit": "Edit User",
+  "titleNew": "Add User",
+  "subtitleNew": "New user",
+  "name": "Full name",
+  "username": "Username",
+  "usernameHint": "Used to sign in (no email/OTP). Lowercase letters, digits, dots, underscores.",
+  "org": "Organization",
+  "role": "Role",
+  "level": "Team level",
+  "noLevel": "No level",
+  "wa": "WhatsApp no.",
+  "waVerified": "Number verified.",
+  "waUnverified": "Not verified yet (test message not confirmed).",
+  "initialPassword": "Initial password",
+  "initialPasswordHint": "At least 8 characters. Note it down & share it with the user – it can't be viewed again.",
+  "randomPassword": "Generate random password",
+  "security": "SECURITY",
+  "sessions": "Active sessions · {count, plural, one {# device} other {# devices}}",
+  "noSessions": "No active sessions",
+  "lastActive": "Last active {time}",
+  "deviceUnknown": "Unknown device",
+  "deviceApp": "PMS Android app",
+  "browser": "Browser",
+  "revoke": {
+    "title": "Revoke all sessions of {name}?",
+    "description": "{count, plural, one {# device} other {# devices}} will be signed out and must sign in again.",
+    "confirm": "Revoke Sessions",
+    "button": "Revoke"
+  },
+  "deactivate": "Deactivate user",
+  "deactivateSelf": "You can't deactivate your own account.",
+  "deactivateHint": "Can't sign in; all sessions are revoked on save.",
+  "create": "Create user",
+  "toast": {
+    "created": "User created",
+    "createdDesc": "Share the username & initial password with the user.",
+    "updated": "User changes saved",
+    "revoked": "All sessions revoked",
+    "revokedDesc": "The user must sign in again on every device."
+  },
+  "reset": {
+    "title": "Reset password",
+    "hint": "Set a temporary password · sessions revoked",
+    "finish": "Done",
+    "newPassword": "New password (shown once):",
+    "copy": "Copy password",
+    "temp": "Temporary password",
+    "tempHint": "At least 8 characters. All of the user's sessions will be revoked.",
+    "done": "Password reset",
+    "doneDesc": "All of the user's sessions were revoked."
+  }
+}

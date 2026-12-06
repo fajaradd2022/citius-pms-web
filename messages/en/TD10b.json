@@ -1,0 +1,7 @@
+{
+  "title": "Master Data",
+  "subtitle": "Managed by Super Admin",
+  "summary": "Showing {count, plural, one {# module} other {# modules}} · {active} active",
+  "typeKeywords": "Request type keywords (Settings → Tickets)",
+  "editInSettings": "Edit in Settings"
+}

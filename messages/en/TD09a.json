@@ -1,0 +1,38 @@
+{
+  "title": "Release",
+  "subtitle": "Version Release documents for production",
+  "kpi": {
+    "ready": "Tickets awaiting release",
+    "readyNote": "UAT OK · ready to include",
+    "none": "None yet",
+    "drafts": "Draft releases",
+    "publishedMonth": "Published this month",
+    "publishedNote": "{version} · {count, plural, one {# ticket} other {# tickets}}",
+    "consumed": "Credit deducted (CONSUMED)",
+    "consumedNote": "from this month's releases"
+  },
+  "filterLabel": "Status filter",
+  "chip": "{label} · {count}",
+  "chips": { "all": "All" },
+  "create": "New Release",
+  "cols": {
+    "version": "Version",
+    "date": "Release date",
+    "summary": "Summary",
+    "tickets": "Tickets",
+    "md": "Mandays",
+    "by": "Created by",
+    "status": "Status",
+    "actions": "Actions"
+  },
+  "mix": { "bug": "{count, plural, one {# Bug} other {# Bugs}}", "cr": "{count} CR", "other": "{count} other" },
+  "planned": "Planned release",
+  "publishedBy": "Published by {name}",
+  "ticketCount": "{count, plural, one {# ticket} other {# tickets}}",
+  "md": "{value} md",
+  "view": "View",
+  "edit": "Edit",
+  "pdf": "Release Doc PDF",
+  "tableLabel": "Release list",
+  "empty": "No releases match this filter."
+}

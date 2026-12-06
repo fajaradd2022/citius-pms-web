@@ -1,0 +1,22 @@
+{
+  "title": "Laporan",
+  "subtitle": "{period} · khusus Tim Citius",
+  "prev": "Periode sebelumnya",
+  "next": "Periode berikutnya",
+  "prevPeriod": "periode lalu",
+  "deltaNone": "— dari {prev}",
+  "delta": "{value} dari {prev}",
+  "minUnit": "mnt",
+  "noData": "Belum ada data",
+  "onTime": "Respon awal tepat waktu",
+  "ofTickets": "{onTime}/{total} tiket",
+  "noResponse": "Belum ada respon",
+  "avg": "Rata-rata respon",
+  "incoming": "Tiket masuk",
+  "closed": "Selesai",
+  "compliance": "Kepatuhan SLA",
+  "bugFix": "Bug {priority}",
+  "perMember": "Respon per anggota",
+  "memberOnTime": "{onTime}/{count} tepat",
+  "export": "Export Excel"
+}

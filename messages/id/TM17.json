@@ -1,0 +1,17 @@
+{
+  "subtitle": "Inbox Tiket · {module}",
+  "askWa": "Tanya via WA",
+  "actions": "Tindakan tiket",
+  "pic": "PIC {name}",
+  "summary": "Ringkasan tiket",
+  "problem": "Masalah",
+  "expected": "Harapan",
+  "baseline": "Baseline",
+  "followUp": "Tindak lanjut",
+  "mou": "MoU",
+  "card": "Kartu",
+  "release": "Rilis",
+  "replyToCustomer": "Balas ke customer",
+  "closed": "Tiket sudah ditutup",
+  "replyPlaceholder": "Balas ke customer…"
+}

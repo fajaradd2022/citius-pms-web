@@ -1,0 +1,43 @@
+{
+  "title": "Dashboard",
+  "subtitleTime": "{date} · {time} WIB",
+  "myTasks": "{count} tugas untuk Anda",
+  "kpi": {
+    "active": "Tiket aktif",
+    "activeNote": "+{count} minggu ini",
+    "pending": "Belum direspon",
+    "pendingRisk": "{count} hampir lewat SLA",
+    "pendingOk": "Semua dalam SLA",
+    "breached": "SLA terlewat",
+    "none": "Tidak ada",
+    "mouSign": "MoU menunggu sign",
+    "mouDue": "{number} · batas {date}",
+    "credit": "Kredit tersedia",
+    "creditNote": "dari {total} · s.d. {date}"
+  },
+  "flow": {
+    "title": "Alur tiket aktif",
+    "caption": "per status internal"
+  },
+  "sla": {
+    "title": "SLA perlu perhatian",
+    "empty": "Semua tiket masih dalam batas SLA."
+  },
+  "workload": {
+    "title": "Beban developer",
+    "empty": "Belum ada kartu aktif yang di-assign.",
+    "cards": "{count} kartu aktif"
+  },
+  "intake": {
+    "title": "Tiket masuk 14 hari terakhir",
+    "other": "Bug / lainnya",
+    "cr": "CR",
+    "tooltip": "{date}: {other} Bug/lainnya, {cr} CR"
+  },
+  "activity": {
+    "title": "Aktivitas terbaru",
+    "empty": "Belum ada aktivitas.",
+    "created": "membuat tiket",
+    "changed": "mengubah"
+  }
+}

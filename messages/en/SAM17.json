@@ -1,0 +1,26 @@
+{
+  "title": "Roles & Permissions",
+  "subtitle": "{count, plural, one {# role} other {# roles}}",
+  "banner": "Each role has per-menu permissions you can change. Menus without View access are hidden.",
+  "groupVendor": "CITIUS TEAM",
+  "groupCustomer": "CUSTOMER (DSSP)",
+  "stats": "{users, plural, one {# user} other {# users}} · {granted}/{total} permissions",
+  "locked": "Locked",
+  "custom": "Custom",
+  "create": {
+    "button": "Create new role",
+    "subtitle": "Permissions can be set after the role is created",
+    "submit": "Create role",
+    "name": "Role name",
+    "namePlaceholder": "DSSP Auditor",
+    "description": "Description",
+    "descriptionLabel": "Role description",
+    "descriptionPlaceholder": "View & export only",
+    "party": "Party",
+    "copyFrom": "Copy permissions from…",
+    "copyFromLabel": "Copy permissions from",
+    "empty": "Start empty",
+    "toast": "Role created",
+    "toastDesc": "Set its permissions now."
+  }
+}

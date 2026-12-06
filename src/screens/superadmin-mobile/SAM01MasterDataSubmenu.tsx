@@ -1,86 +1,57 @@
 import Link from "next/link";
-import { ArrowLeftIcon, CalendarOffIcon, ChevronRightIcon, LayersIcon, MessageSquareTextIcon, ShieldCheckIcon, UsersIcon } from "lucide-react";
-import { BackButton } from "@/components/BackButton";
+import { useTranslations } from "next-intl";
+import { CalendarOffIcon, ChevronRightIcon, LayersIcon, MessageSquareTextIcon, ShieldCheckIcon, UsersIcon, type LucideIcon } from "lucide-react";
 import { StatusBar } from "@/components/layout/StatusBar";
+import { Card } from "@/components/ui/card";
+import { SAHeader, SCREEN_CLASS } from "@/components/sa/SAHeader";
 
 /**
- * SA-M01 · Master Data (submenu)
- * Sumber: design-mockup-dssp.pen › 04b Mobile Super Admin (node sbbN0), 390x844 px.
- * Dihasilkan otomatis dari export pen.dev - bebas direfactor (pecah jadi komponen, sambungkan ke data/API).
+ * SA-M01 · Master Data (submenu) - PRD §12.3: User & Peran, Role & Hak Akses, Modul & Kata Kunci,
+ * Template WA & Status WAHA, Hari Libur (→ Pengaturan › Jam Kerja). Jumlah dari database.
  */
-export default function SAM01MasterDataSubmenu() {
+export type MasterDataSummary = {
+  users?: { total: number; active: number; roles: number };
+  roles?: number;
+  modules?: { total: number; active: number };
+  /** `waha` = status sesi WAHA (null bila tanpa izin Pengaturan). */
+  templates?: { total: number; waha: "connected" | "scan_qr" | "disconnected" | "error" | "dry-run" | null };
+  holidays?: number;
+};
+
+type Entry = { href: string; title: string; desc: string; icon: LucideIcon; tint: string; color: string };
+
+export default function SAM01MasterDataSubmenu({ summary: s }: { summary: MasterDataSummary }) {
+  const t = useTranslations("SAM01");
+  const entries: Entry[] = [];
+  if (s.users)
+    entries.push({ href: "/sa-m02", title: t("users.title"), desc: t("users.desc", { total: s.users.total, active: s.users.active, roles: s.users.roles }), icon: UsersIcon, tint: "bg-info-tint", color: "text-[#1D4ED8]" });
+  if (s.roles != null) entries.push({ href: "/sa-m17", title: t("roles.title"), desc: t("roles.desc", { count: s.roles }), icon: ShieldCheckIcon, tint: "bg-info-tint", color: "text-[#1D4ED8]" });
+  if (s.modules) entries.push({ href: "/sa-m04", title: t("modules.title"), desc: s.modules.total > s.modules.active ? t("modules.descInactive", { active: s.modules.active, inactive: s.modules.total - s.modules.active }) : t("modules.desc", { active: s.modules.active }), icon: LayersIcon, tint: "bg-purple-tint", color: "text-[#6D28D9]" });
+  if (s.templates) entries.push({ href: "/sa-m05", title: t("templates.title"), desc: t("templates.desc", { count: s.templates.total, waha: t(`waha.${s.templates.waha === "dry-run" ? "dryRun" : (s.templates.waha ?? "unknown")}`) }), icon: MessageSquareTextIcon, tint: "bg-success-tint", color: "text-[#15803D]" });
+  if (s.holidays != null) entries.push({ href: "/sa-m08", title: t("holidays.title"), desc: t("holidays.desc", { count: s.holidays }), icon: CalendarOffIcon, tint: "bg-warning-tint", color: "text-[#A16207]" });
+
   return (
-    <div className="w-full min-h-full h-fit flex flex-col items-start bg-canvas overflow-clip relative">
+    <div className={SCREEN_CLASS}>
       <StatusBar />
-      {/* App Header */}
-      <div className="sticky top-[var(--statusbar-h)] z-20 bg-canvas/90 backdrop-blur-md w-full h-fit shrink-0 flex gap-[12px] pt-[8px] px-[16px] pb-[12px] items-center">
-        {/* Icon Button arrow-left */}
-        <BackButton aria-label="Kembali" className="size-[40px] shrink-0 flex justify-center items-center bg-surface outline outline-line outline-offset-[-0.5px] rounded-full text-left">
-          <ArrowLeftIcon className="size-[18px] shrink-0 text-ink" />
-        </BackButton>
-        {/* Header Text */}
-        <div className="flex-1 h-fit flex flex-col gap-[2px] items-start min-w-0">
-          <div className="text-[18px] text-ink font-bold whitespace-nowrap">Master Data</div>
-          <div className="text-[12px] text-ink-2 font-normal whitespace-nowrap">Super Admin</div>
-        </div>
-      </div>
-      {/* Content */}
+      <SAHeader title={t("title")} subtitle={t("subtitle")} back="/sa-m00" />
       <div className="w-full h-fit shrink-0 flex flex-col gap-[12px] pt-[4px] px-[16px] pb-[24px] items-start">
-        {/* Group  */}
-        <div className="w-full h-fit shrink-0 flex flex-col gap-[8px] items-start">
-          <div className="w-full h-fit shrink-0 flex flex-col items-start bg-surface outline outline-line outline-offset-[-0.5px] rounded-[12px] overflow-hidden">
-            <Link href="/sa-m02" className="w-full h-[75.5px] shrink-0 flex gap-[12px] py-[12px] px-[14px] items-center border-b border-line-2 -mb-[0.5px]">
-              <div className="size-[34px] shrink-0 flex justify-center items-center bg-info-tint rounded-[9px]">
-                <UsersIcon className="size-[17px] shrink-0 text-[#1D4ED8]" />
-              </div>
-              <div className="flex-1 h-fit flex flex-col gap-[2px] items-start min-w-0">
-                <div className="text-[14px] text-ink font-semibold whitespace-nowrap">{"User & Peran"}</div>
-                <div className="text-[12px] leading-[16px] w-full text-ink-2 font-normal">24 user · 7 peran · reset password, cabut sesi</div>
-              </div>
-              <ChevronRightIcon className="size-[16px] shrink-0 text-ink-3" />
-            </Link>
-            <Link href="/sa-m17" className="w-full h-[59.5px] shrink-0 flex gap-[12px] py-[12px] px-[14px] items-center border-b border-line-2 -mb-[0.5px]">
-              <div className="size-[34px] shrink-0 flex justify-center items-center bg-info-tint rounded-[9px]">
-                <ShieldCheckIcon className="size-[17px] shrink-0 text-[#1D4ED8]" />
-              </div>
-              <div className="flex-1 h-fit flex flex-col gap-[2px] items-start min-w-0">
-                <div className="text-[14px] text-ink font-semibold whitespace-nowrap">{"Role & Hak Akses"}</div>
-                <div className="text-[12px] leading-[16px] w-full text-ink-2 font-normal">{"8 role · atur izin per menu & fitur"}</div>
-              </div>
-              <ChevronRightIcon className="size-[16px] shrink-0 text-ink-3" />
-            </Link>
-            <Link href="/sa-m04" className="w-full h-[59.5px] shrink-0 flex gap-[12px] py-[12px] px-[14px] items-center border-b border-line-2 -mb-[0.5px]">
-              <div className="size-[34px] shrink-0 flex justify-center items-center bg-purple-tint rounded-[9px]">
-                <LayersIcon className="size-[17px] shrink-0 text-[#6D28D9]" />
-              </div>
-              <div className="flex-1 h-fit flex flex-col gap-[2px] items-start min-w-0">
-                <div className="text-[14px] text-ink font-semibold whitespace-nowrap">{"Modul & Kata Kunci"}</div>
-                <div className="text-[12px] leading-[16px] w-full text-ink-2 font-normal">18 modul aktif</div>
-              </div>
-              <ChevronRightIcon className="size-[16px] shrink-0 text-ink-3" />
-            </Link>
-            <Link href="/sa-m05" className="w-full h-[59.5px] shrink-0 flex gap-[12px] py-[12px] px-[14px] items-center border-b border-line-2 -mb-[0.5px]">
-              <div className="size-[34px] shrink-0 flex justify-center items-center bg-success-tint rounded-[9px]">
-                <MessageSquareTextIcon className="size-[17px] shrink-0 text-[#15803D]" />
-              </div>
-              <div className="flex-1 h-fit flex flex-col gap-[2px] items-start min-w-0">
-                <div className="text-[14px] text-ink font-semibold whitespace-nowrap">{"Template WA & Status WAHA"}</div>
-                <div className="text-[12px] leading-[16px] w-full text-ink-2 font-normal">22 template · WAHA online</div>
-              </div>
-              <ChevronRightIcon className="size-[16px] shrink-0 text-ink-3" />
-            </Link>
-            <Link href="/sa-m08" className="w-full h-fit shrink-0 flex gap-[12px] py-[12px] px-[14px] items-center">
-              <div className="size-[34px] shrink-0 flex justify-center items-center bg-warning-tint rounded-[9px]">
-                <CalendarOffIcon className="size-[17px] shrink-0 text-[#A16207]" />
-              </div>
-              <div className="flex-1 h-fit flex flex-col gap-[2px] items-start min-w-0">
-                <div className="text-[14px] text-ink font-semibold whitespace-nowrap">Hari Libur</div>
-                <div className="text-[12px] leading-[16px] w-full text-ink-2 font-normal">Ikut Pengaturan → Jam Kerja</div>
-              </div>
-              <ChevronRightIcon className="size-[16px] shrink-0 text-ink-3" />
-            </Link>
-          </div>
-        </div>
+        <Card as="div" padded={false} className="h-fit shrink-0">
+          {entries.map((e, i) => {
+            const Icon = e.icon;
+            return (
+              <Link key={e.href} href={e.href} className={`w-full h-fit shrink-0 flex gap-[12px] py-[12px] px-[14px] items-center hover:bg-canvas ${i < entries.length - 1 ? "border-b border-line-2" : ""}`}>
+                <div className={`size-[34px] shrink-0 flex justify-center items-center rounded-[9px] ${e.tint}`}>
+                  <Icon className={`size-[17px] shrink-0 ${e.color}`} />
+                </div>
+                <div className="flex-1 h-fit flex flex-col gap-[2px] items-start min-w-0">
+                  <div className="text-[14px] text-ink font-semibold whitespace-nowrap">{e.title}</div>
+                  <div className="text-[12px] leading-[16px] w-full text-ink-2 font-normal">{e.desc}</div>
+                </div>
+                <ChevronRightIcon className="size-[16px] shrink-0 text-ink-3" />
+              </Link>
+            );
+          })}
+        </Card>
       </div>
     </div>
   );

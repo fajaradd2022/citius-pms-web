@@ -1,325 +1,198 @@
-import { CalendarIcon, ChevronDownIcon, CircleCheckIcon, Clock3Icon, FileSpreadsheetIcon, LayersIcon, LockIcon, TicketIcon, TimerIcon, UsersIcon, WalletIcon } from "lucide-react";
-import { TimSidebar } from "@/components/layout/TimSidebar";
+import { CircleCheckIcon, Clock3Icon, LockIcon, TicketIcon, TimerIcon, WalletIcon } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { DesktopTopbar } from "@/components/layout/DesktopTopbar";
-import { ToastButton } from "@/components/ui/toast";
+import { Badge } from "@/components/ui/badge";
+import { Card } from "@/components/ui/card";
+import { ReportFilters } from "@/components/docs/ReportFilters";
+import { Avatar, KpiCard, Pill, useDocText } from "@/components/docs/ui";
+import { useLabels } from "@/i18n/labels";
+import { useFmt } from "@/i18n/format";
+import type { developerLoad, ticketTrendByType } from "@/server/services/docs-extra";
+import type { teamSlaReport } from "@/server/services/reports";
 
 /**
- * T-D12 · Laporan Tim (SLA & Respon)
+ * T-D12 · Laporan Tim (SLA & Respon) - khusus Tim Citius (PRD §7.5).
  * Sumber: design-mockup-dssp.pen › 02 Desktop Tim (node kmBw6), 1440x927 px.
- * Dihasilkan otomatis dari export pen.dev - bebas direfactor (pecah jadi komponen, sambungkan ke data/API).
+ * Data: `teamSlaReport` (periode berjalan & pembanding), tren tiket per jenis, beban L3, saldo kredit.
  */
-export default function TD12LaporanTimSLARespon() {
+type Report = Awaited<ReturnType<typeof teamSlaReport>>;
+
+export type TD12Props = {
+  report: Report;
+  previous: Report["kpi"];
+  /** Pembanding: bulan sebelumnya (YYYY-MM) atau rentang sepanjang sama sebelum rentang khusus. */
+  compare: { kind: "month"; month: string } | { kind: "days"; days: number };
+  trend: Awaited<ReturnType<typeof ticketTrendByType>>;
+  load: Awaited<ReturnType<typeof developerLoad>>;
+  available: number | null;
+  filters: React.ComponentProps<typeof ReportFilters>;
+};
+
+type T = ReturnType<typeof useTranslations>;
+/** Nama bulan singkat ("Des" / "Dec") untuk "2026-12". */
+const shortMonth = (ym: string, locale: string) => new Intl.DateTimeFormat(locale === "id" ? "id-ID" : "en-US", { month: "short", timeZone: "UTC" }).format(new Date(`${ym}-01T00:00:00Z`));
+const toneOf = (pct: number | null) => (pct == null ? { bar: "bg-line-strong", text: "text-ink-2" } : pct >= 90 ? { bar: "bg-success", text: "text-success-dark" } : pct >= 70 ? { bar: "bg-warning", text: "text-warning-dark" } : { bar: "bg-primary", text: "text-danger-dark" });
+
+function diff(t: T, now: number | null, before: number | null, fmt: (n: number) => string, label: string, lowerIsBetter = false) {
+  if (now == null || before == null) return { text: t("diff.none", { label }), tone: "text-ink-2" };
+  const d = now - before;
+  if (d === 0) return { text: t("diff.same", { label }), tone: "text-ink-2" };
+  const good = lowerIsBetter ? d < 0 : d > 0;
+  return { text: t("diff.change", { sign: d > 0 ? "+" : "−", value: fmt(Math.abs(d)), label }), tone: good ? "text-success" : "text-warning-dark" };
+}
+
+function Bar({ label, total, onTime, pct, noData }: { label: string; total: number; onTime: number; pct: number | null; noData: string }) {
+  const t = toneOf(pct);
   return (
-    <div className="w-full h-fit flex items-start bg-canvas overflow-clip min-h-screen">
-      <TimSidebar active="Laporan" />
-      {/* Main */}
-      <div className="flex-1 min-w-0 h-fit flex flex-col items-start">
-        <DesktopTopbar title="Laporan" subtitle="Kinerja layanan M&E · khusus Tim Citius" />
-        {/* Content */}
-        <div className="w-full h-fit shrink-0 flex flex-col gap-[24px] p-[32px] items-start">
-          <div className="w-full h-fit shrink-0 flex gap-[12px] items-center flex-wrap">
-            <div className="w-[200px] shrink-0 h-fit flex flex-col gap-[6px] items-start">
-              <div className="w-full h-[44px] shrink-0 flex gap-[8px] px-[12px] items-center bg-surface outline outline-line outline-offset-[-0.5px] rounded-[10px] flex-wrap">
-                <CalendarIcon className="size-[16px] shrink-0 text-ink-3" />
-                <div className="text-[14px] text-ink font-normal whitespace-nowrap">Desember 2026</div>
-                <div className="flex-1 h-[1px] flex items-start" />
-                <ChevronDownIcon className="size-[16px] shrink-0 text-ink-3" />
-              </div>
-            </div>
-            <div className="w-[200px] shrink-0 h-fit flex flex-col gap-[6px] items-start">
-              <div className="w-full h-[44px] shrink-0 flex gap-[8px] px-[12px] items-center bg-surface outline outline-line outline-offset-[-0.5px] rounded-[10px] flex-wrap">
-                <LayersIcon className="size-[16px] shrink-0 text-ink-3" />
-                <div className="text-[14px] text-ink font-normal whitespace-nowrap">Semua modul</div>
-                <div className="flex-1 h-[1px] flex items-start" />
-                <ChevronDownIcon className="size-[16px] shrink-0 text-ink-3" />
-              </div>
-            </div>
-            <div className="w-[220px] shrink-0 h-fit flex flex-col gap-[6px] items-start">
-              <div className="w-full h-[44px] shrink-0 flex gap-[8px] px-[12px] items-center bg-surface outline outline-line outline-offset-[-0.5px] rounded-[10px] flex-wrap">
-                <UsersIcon className="size-[16px] shrink-0 text-ink-3" />
-                <div className="text-[14px] text-ink font-normal whitespace-nowrap">Semua layer (L1–L4)</div>
-                <div className="flex-1 h-[1px] flex items-start" />
-                <ChevronDownIcon className="size-[16px] shrink-0 text-ink-3" />
-              </div>
-            </div>
-            <div className="flex-1 h-[1px] flex items-start" />
-            <ToastButton message={"Export Excel dimulai"} className="w-fit shrink-0 h-fit flex gap-[8px] py-[10px] px-[16px] justify-center items-center bg-success rounded-[10px] text-left">
-              <FileSpreadsheetIcon className="size-[16px] shrink-0 text-white" />
-              <div className="text-[14px] text-white font-semibold whitespace-nowrap">Export Excel</div>
-            </ToastButton>
-          </div>
-          <div className="w-full h-fit shrink-0 flex gap-[16px] items-start flex-wrap">
-            <div className="flex-1 h-fit flex flex-col gap-[8px] p-[18px] items-start bg-surface outline outline-line outline-offset-[-0.5px] rounded-[12px]">
-              <div className="w-full h-fit shrink-0 flex gap-[8px] items-center">
-                <TicketIcon className="size-[16px] shrink-0 text-ink-3" />
-                <div className="text-[12px] text-ink-2 font-semibold whitespace-nowrap">Tiket masuk</div>
-              </div>
-              <div className="text-[26px] text-ink font-bold tracking-[-0.5px] whitespace-nowrap">23</div>
-              <div className="text-[12px] text-success font-medium whitespace-nowrap">+4 dari Nov</div>
-            </div>
-            <div className="flex-1 h-fit flex flex-col gap-[8px] p-[18px] items-start bg-surface outline outline-line outline-offset-[-0.5px] rounded-[12px]">
-              <div className="w-full h-fit shrink-0 flex gap-[8px] items-center">
-                <CircleCheckIcon className="size-[16px] shrink-0 text-ink-3" />
-                <div className="text-[12px] text-ink-2 font-semibold whitespace-nowrap">Selesai</div>
-              </div>
-              <div className="text-[26px] text-ink font-bold tracking-[-0.5px] whitespace-nowrap">14</div>
-              <div className="text-[12px] text-success font-medium whitespace-nowrap">61% dari tiket masuk</div>
-            </div>
-            <div className="flex-1 h-fit flex flex-col gap-[8px] p-[18px] items-start bg-surface outline outline-line outline-offset-[-0.5px] rounded-[12px]">
-              <div className="w-full h-fit shrink-0 flex gap-[8px] items-center">
-                <TimerIcon className="size-[16px] shrink-0 text-ink-3" />
-                <div className="text-[12px] text-ink-2 font-semibold whitespace-nowrap">Respon awal tepat waktu</div>
-              </div>
-              <div className="text-[26px] text-ink font-bold tracking-[-0.5px] whitespace-nowrap">96%</div>
-              <div className="text-[12px] text-success font-medium whitespace-nowrap">22/23 · target ≤ 1 jam kerja</div>
-            </div>
-            <div className="flex-1 h-fit flex flex-col gap-[8px] p-[18px] items-start bg-surface outline outline-line outline-offset-[-0.5px] rounded-[12px]">
-              <div className="w-full h-fit shrink-0 flex gap-[8px] items-center">
-                <Clock3Icon className="size-[16px] shrink-0 text-ink-3" />
-                <div className="text-[12px] text-ink-2 font-semibold whitespace-nowrap">Rata-rata respon awal</div>
-              </div>
-              <div className="text-[26px] text-ink font-bold tracking-[-0.5px] whitespace-nowrap">18 mnt</div>
-              <div className="text-[12px] text-success font-medium whitespace-nowrap">−6 mnt dari Nov</div>
-            </div>
-            <div className="flex-1 h-fit flex flex-col gap-[8px] p-[18px] items-start bg-surface outline outline-line outline-offset-[-0.5px] rounded-[12px]">
-              <div className="w-full h-fit shrink-0 flex gap-[8px] items-center">
-                <WalletIcon className="size-[16px] shrink-0 text-ink-3" />
-                <div className="text-[12px] text-ink-2 font-semibold whitespace-nowrap">Kredit terpakai</div>
-              </div>
-              <div className="text-[26px] text-ink font-bold tracking-[-0.5px] whitespace-nowrap">12 md</div>
-              <div className="text-[12px] text-ink-2 font-medium whitespace-nowrap">28 md tersedia</div>
-            </div>
-          </div>
-          <div className="w-full h-fit shrink-0 flex gap-[16px] items-start max-xl:flex-col">
-            <div className="flex-1 h-fit flex flex-col gap-[14px] p-[20px] items-start bg-surface outline outline-line outline-offset-[-0.5px] rounded-[12px] max-xl:w-full min-w-0">
-              <div className="w-full h-fit shrink-0 flex gap-[12px] items-center">
-                <div className="text-[16px] text-ink font-bold whitespace-nowrap">Kepatuhan SLA</div>
-                <div className="flex-1 h-[1px] flex items-start" />
-                <div className="w-fit shrink-0 h-fit flex gap-[6px] py-[2px] px-[8px] items-center bg-line-2 rounded-full">
-                  <LockIcon className="size-[12px] shrink-0 text-ink-soft" />
-                  <div className="text-[11px] text-ink-soft font-semibold whitespace-nowrap">Hanya Tim Citius</div>
-                </div>
-              </div>
-              <div className="w-full h-fit shrink-0 flex flex-col gap-[6px] items-start">
-                <div className="w-full h-fit shrink-0 flex items-center">
-                  <div className="text-[13px] text-ink font-normal whitespace-nowrap">Respon awal (≤ 1 jam kerja)</div>
-                  <div className="flex-1 h-[1px] flex items-start" />
-                  <div className="text-[12px] text-success-dark font-bold whitespace-nowrap">22/23 · 96%</div>
-                </div>
-                <div className="w-full h-[8px] shrink-0 flex items-start bg-line-2 rounded-full">
-                  <div className="w-[614px] shrink-0 h-[8px] bg-success rounded-full max-w-full" />
-                </div>
-              </div>
-              <div className="w-full h-fit shrink-0 flex flex-col gap-[6px] items-start">
-                <div className="w-full h-fit shrink-0 flex items-center">
-                  <div className="text-[13px] text-ink font-normal whitespace-nowrap">Klasifikasi (≤ 1 HK)</div>
-                  <div className="flex-1 h-[1px] flex items-start" />
-                  <div className="text-[12px] text-success-dark font-bold whitespace-nowrap">21/23 · 91%</div>
-                </div>
-                <div className="w-full h-[8px] shrink-0 flex items-start bg-line-2 rounded-full">
-                  <div className="w-[582px] shrink-0 h-[8px] bg-success rounded-full max-w-full" />
-                </div>
-              </div>
-              <div className="w-full h-fit shrink-0 flex flex-col gap-[6px] items-start">
-                <div className="w-full h-fit shrink-0 flex items-center">
-                  <div className="text-[13px] text-ink font-normal whitespace-nowrap">Penyusunan MoU (≤ 3 HK)</div>
-                  <div className="flex-1 h-[1px] flex items-start" />
-                  <div className="text-[12px] text-success-dark font-bold whitespace-nowrap">3/3 · 100%</div>
-                </div>
-                <div className="w-full h-[8px] shrink-0 flex items-start bg-line-2 rounded-full">
-                  <div className="w-[640px] shrink-0 h-[8px] bg-success rounded-full max-w-full" />
-                </div>
-              </div>
-              <div className="w-full h-fit shrink-0 flex flex-col gap-[6px] items-start">
-                <div className="w-full h-fit shrink-0 flex items-center">
-                  <div className="text-[13px] text-ink font-normal whitespace-nowrap">Perbaikan Bug Kritis</div>
-                  <div className="flex-1 h-[1px] flex items-start" />
-                  <div className="text-[12px] text-success-dark font-bold whitespace-nowrap">2/2 · 100%</div>
-                </div>
-                <div className="w-full h-[8px] shrink-0 flex items-start bg-line-2 rounded-full">
-                  <div className="w-[640px] shrink-0 h-[8px] bg-success rounded-full max-w-full" />
-                </div>
-              </div>
-              <div className="w-full h-fit shrink-0 flex flex-col gap-[6px] items-start">
-                <div className="w-full h-fit shrink-0 flex items-center">
-                  <div className="text-[13px] text-ink font-normal whitespace-nowrap">Perbaikan Bug Tinggi</div>
-                  <div className="flex-1 h-[1px] flex items-start" />
-                  <div className="text-[12px] text-warning-dark font-bold whitespace-nowrap">3/4 · 75%</div>
-                </div>
-                <div className="w-full h-[8px] shrink-0 flex items-start bg-line-2 rounded-full">
-                  <div className="w-[480px] shrink-0 h-[8px] bg-warning rounded-full max-w-full" />
-                </div>
-              </div>
-              <div className="w-full h-fit shrink-0 flex flex-col gap-[6px] items-start">
-                <div className="w-full h-fit shrink-0 flex items-center">
-                  <div className="text-[13px] text-ink font-normal whitespace-nowrap">Perbaikan Bug Normal</div>
-                  <div className="flex-1 h-[1px] flex items-start" />
-                  <div className="text-[12px] text-warning-dark font-bold whitespace-nowrap">6/7 · 86%</div>
-                </div>
-                <div className="w-full h-[8px] shrink-0 flex items-start bg-line-2 rounded-full">
-                  <div className="w-[550px] shrink-0 h-[8px] bg-warning rounded-full max-w-full" />
-                </div>
-              </div>
-            </div>
-            <div className="w-[420px] shrink-0 h-fit flex flex-col gap-[12px] p-[20px] items-start bg-surface outline outline-line outline-offset-[-0.5px] rounded-[12px] max-xl:w-full max-w-full">
-              <div className="w-full h-fit shrink-0 flex gap-[12px] items-center">
-                <div className="text-[16px] text-ink font-bold whitespace-nowrap">Respon awal per L1</div>
-                <div className="flex-1 h-[1px] flex items-start" />
-              </div>
-              <div className="w-[380px] h-[49.5px] shrink-0 flex gap-[10px] py-[8px] items-center border-b border-line-2 -mb-[0.5px] max-w-full">
-                <div className="size-[30px] shrink-0 flex justify-center items-center bg-[#0891B2] rounded-full">
-                  <div className="text-[11px] text-white font-semibold whitespace-nowrap">RZ</div>
-                </div>
-                <div className="flex-1 h-fit flex flex-col gap-[2px] items-start">
-                  <div className="text-[13px] text-ink font-semibold whitespace-nowrap">Reza (L1)</div>
-                  <div className="text-[12px] text-ink-2 font-normal whitespace-nowrap">12 tiket · rata-rata 14 mnt</div>
-                </div>
-                <div className="w-fit shrink-0 h-fit flex gap-[6px] py-[2px] px-[8px] items-center bg-success-tint rounded-full">
-                  <div className="size-[6px] shrink-0 bg-success-dark rounded-[50%]" />
-                  <div className="text-[11px] text-success-dark font-semibold whitespace-nowrap">100%</div>
-                </div>
-              </div>
-              <div className="w-[380px] h-[49.5px] shrink-0 flex gap-[10px] py-[8px] items-center border-b border-line-2 -mb-[0.5px] max-w-full">
-                <div className="size-[30px] shrink-0 flex justify-center items-center bg-purple rounded-full">
-                  <div className="text-[11px] text-white font-semibold whitespace-nowrap">MN</div>
-                </div>
-                <div className="flex-1 h-fit flex flex-col gap-[2px] items-start">
-                  <div className="text-[13px] text-ink font-semibold whitespace-nowrap">Maya (L1)</div>
-                  <div className="text-[12px] text-ink-2 font-normal whitespace-nowrap">9 tiket · rata-rata 21 mnt</div>
-                </div>
-                <div className="w-fit shrink-0 h-fit flex gap-[6px] py-[2px] px-[8px] items-center bg-success-tint rounded-full">
-                  <div className="size-[6px] shrink-0 bg-success-dark rounded-[50%]" />
-                  <div className="text-[11px] text-success-dark font-semibold whitespace-nowrap">100%</div>
-                </div>
-              </div>
-              <div className="w-[380px] h-[49.5px] shrink-0 flex gap-[10px] py-[8px] items-center border-b border-line-2 -mb-[0.5px] max-w-full">
-                <div className="size-[30px] shrink-0 flex justify-center items-center bg-primary rounded-full">
-                  <div className="text-[11px] text-white font-semibold whitespace-nowrap">SR</div>
-                </div>
-                <div className="flex-1 h-fit flex flex-col gap-[2px] items-start">
-                  <div className="text-[13px] text-ink font-semibold whitespace-nowrap">Sari (L2)</div>
-                  <div className="text-[12px] text-ink-2 font-normal whitespace-nowrap">2 tiket · rata-rata 48 mnt</div>
-                </div>
-                <div className="w-fit shrink-0 h-fit flex gap-[6px] py-[2px] px-[8px] items-center bg-warning-tint rounded-full">
-                  <div className="size-[6px] shrink-0 bg-warning-dark rounded-[50%]" />
-                  <div className="text-[11px] text-warning-dark font-semibold whitespace-nowrap">50%</div>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div className="w-full h-fit shrink-0 flex gap-[16px] items-start max-xl:flex-col">
-            <div className="flex-1 h-fit flex flex-col gap-[12px] p-[20px] items-start bg-surface outline outline-line outline-offset-[-0.5px] rounded-[12px] max-xl:w-full min-w-0">
-              <div className="w-full h-fit shrink-0 flex gap-[12px] items-center">
-                <div className="text-[16px] text-ink font-bold whitespace-nowrap">Tiket per bulan</div>
-                <div className="flex-1 h-[1px] flex items-start" />
-                <div className="w-fit shrink-0 h-fit flex gap-[16px] items-start">
-                  <div className="w-fit shrink-0 h-fit flex gap-[6px] items-center">
-                    <div className="size-[10px] shrink-0 bg-primary rounded-[3px]" />
-                    <div className="text-[12px] text-ink-2 font-normal whitespace-nowrap">{"Bug & lainnya"}</div>
-                  </div>
-                  <div className="w-fit shrink-0 h-fit flex gap-[6px] items-center">
-                    <div className="size-[10px] shrink-0 bg-[#FCA5A5] rounded-[3px]" />
-                    <div className="text-[12px] text-ink-2 font-normal whitespace-nowrap">CR</div>
-                  </div>
-                </div>
-              </div>
-              <div className="w-full h-fit shrink-0 flex flex-col gap-[8px] items-start">
-                <div className="w-[652px] h-[150.5px] shrink-0 flex gap-[14px] items-end border-b border-line -mb-[0.5px] flex-wrap max-w-full">
-                  <div className="flex-1 h-fit flex flex-col gap-[4px] items-center">
-                    <div className="text-[11px] text-ink-2 font-semibold whitespace-nowrap">11</div>
-                    <div className="w-[28px] h-fit shrink-0 flex flex-col items-start">
-                      <div className="w-full h-[21px] shrink-0 bg-[#FCA5A5] rounded-[4px_4px_0px_0px]" />
-                      <div className="w-full h-[37px] shrink-0 bg-primary" />
-                    </div>
-                  </div>
-                  <div className="flex-1 h-fit flex flex-col gap-[4px] items-center">
-                    <div className="text-[11px] text-ink-2 font-semibold whitespace-nowrap">15</div>
-                    <div className="w-[28px] h-fit shrink-0 flex flex-col items-start">
-                      <div className="w-full h-[26px] shrink-0 bg-[#FCA5A5] rounded-[4px_4px_0px_0px]" />
-                      <div className="w-full h-[52px] shrink-0 bg-primary" />
-                    </div>
-                  </div>
-                  <div className="flex-1 h-fit flex flex-col gap-[4px] items-center">
-                    <div className="text-[11px] text-ink-2 font-semibold whitespace-nowrap">15</div>
-                    <div className="w-[28px] h-fit shrink-0 flex flex-col items-start">
-                      <div className="w-full h-[31px] shrink-0 bg-[#FCA5A5] rounded-[4px_4px_0px_0px]" />
-                      <div className="w-full h-[47px] shrink-0 bg-primary" />
-                    </div>
-                  </div>
-                  <div className="flex-1 h-fit flex flex-col gap-[4px] items-center">
-                    <div className="text-[11px] text-ink-2 font-semibold whitespace-nowrap">19</div>
-                    <div className="w-[28px] h-fit shrink-0 flex flex-col items-start">
-                      <div className="w-full h-[31px] shrink-0 bg-[#FCA5A5] rounded-[4px_4px_0px_0px]" />
-                      <div className="w-full h-[68px] shrink-0 bg-primary" />
-                    </div>
-                  </div>
-                  <div className="flex-1 h-fit flex flex-col gap-[4px] items-center">
-                    <div className="text-[11px] text-ink-2 font-semibold whitespace-nowrap">19</div>
-                    <div className="w-[28px] h-fit shrink-0 flex flex-col items-start">
-                      <div className="w-full h-[37px] shrink-0 bg-[#FCA5A5] rounded-[4px_4px_0px_0px]" />
-                      <div className="w-full h-[63px] shrink-0 bg-primary" />
-                    </div>
-                  </div>
-                  <div className="flex-1 h-fit flex flex-col gap-[4px] items-center">
-                    <div className="text-[11px] text-ink-2 font-semibold whitespace-nowrap">23</div>
-                    <div className="w-[28px] h-fit shrink-0 flex flex-col items-start">
-                      <div className="w-full h-[42px] shrink-0 bg-[#FCA5A5] rounded-[4px_4px_0px_0px]" />
-                      <div className="w-full h-[78px] shrink-0 bg-primary" />
-                    </div>
-                  </div>
-                </div>
-                <div className="w-full h-fit shrink-0 flex gap-[14px] items-start">
-                  <div className="text-[11px] flex-1 text-ink-3 font-normal text-center">Jul</div>
-                  <div className="text-[11px] flex-1 text-ink-3 font-normal text-center">Agu</div>
-                  <div className="text-[11px] flex-1 text-ink-3 font-normal text-center">Sep</div>
-                  <div className="text-[11px] flex-1 text-ink-3 font-normal text-center">Okt</div>
-                  <div className="text-[11px] flex-1 text-ink-3 font-normal text-center">Nov</div>
-                  <div className="text-[11px] flex-1 text-ink-3 font-normal text-center">Des</div>
-                </div>
-              </div>
-            </div>
-            <div className="w-[420px] shrink-0 h-fit flex flex-col gap-[10px] p-[20px] items-start bg-surface outline outline-line outline-offset-[-0.5px] rounded-[12px] max-xl:w-full max-w-full">
-              <div className="w-full h-fit shrink-0 flex gap-[12px] items-center">
-                <div className="text-[16px] text-ink font-bold whitespace-nowrap">Beban developer (L3)</div>
-                <div className="flex-1 h-[1px] flex items-start" />
-              </div>
-              <div className="w-full h-fit shrink-0 flex gap-[10px] py-[6px] items-center">
-                <div className="size-[30px] shrink-0 flex justify-center items-center bg-purple rounded-full">
-                  <div className="text-[11px] text-white font-semibold whitespace-nowrap">DM</div>
-                </div>
-                <div className="text-[13px] w-[70px] shrink-0 text-ink font-semibold">Dimas</div>
-                <div className="flex-1 h-[8px] flex items-start bg-line-2 rounded-full">
-                  <div className="w-[150px] shrink-0 h-[8px] bg-info rounded-full" />
-                </div>
-                <div className="text-[12px] text-ink-2 font-normal whitespace-nowrap">5 kartu · 6 md</div>
-              </div>
-              <div className="w-full h-fit shrink-0 flex gap-[10px] py-[6px] items-center">
-                <div className="size-[30px] shrink-0 flex justify-center items-center bg-[#0891B2] rounded-full">
-                  <div className="text-[11px] text-white font-semibold whitespace-nowrap">FJ</div>
-                </div>
-                <div className="text-[13px] w-[70px] shrink-0 text-ink font-semibold">Fajar</div>
-                <div className="flex-1 h-[8px] flex items-start bg-line-2 rounded-full">
-                  <div className="w-[120px] shrink-0 h-[8px] bg-info rounded-full" />
-                </div>
-                <div className="text-[12px] text-ink-2 font-normal whitespace-nowrap">4 kartu · 4 md</div>
-                <div className="w-fit shrink-0 h-fit flex gap-[6px] py-[2px] px-[8px] items-center bg-primary-tint rounded-full">
-                  <div className="text-[11px] text-danger-dark font-semibold whitespace-nowrap">1 lewat</div>
-                </div>
-              </div>
-              <div className="w-full h-fit shrink-0 flex gap-[10px] py-[6px] items-center">
-                <div className="size-[30px] shrink-0 flex justify-center items-center bg-[#D97706] rounded-full">
-                  <div className="text-[11px] text-white font-semibold whitespace-nowrap">NN</div>
-                </div>
-                <div className="text-[13px] w-[70px] shrink-0 text-ink font-semibold">Nanda</div>
-                <div className="flex-1 h-[8px] flex items-start bg-line-2 rounded-full">
-                  <div className="w-[90px] shrink-0 h-[8px] bg-info rounded-full" />
-                </div>
-                <div className="text-[12px] text-ink-2 font-normal whitespace-nowrap">3 kartu · 2 md</div>
-              </div>
-            </div>
-          </div>
-        </div>
+    <div className="w-full h-fit shrink-0 flex flex-col gap-[6px] items-start">
+      <div className="w-full h-fit shrink-0 flex items-center gap-[8px]">
+        <div className="text-[13px] text-ink font-normal">{label}</div>
+        <div className="flex-1 h-[1px] flex items-start" />
+        <div className={`text-[12px] font-bold whitespace-nowrap ${t.text}`}>{total ? `${onTime}/${total} · ${pct}%` : noData}</div>
+      </div>
+      <div className="w-full h-[8px] shrink-0 flex items-start bg-line-2 rounded-full overflow-hidden">
+        <div style={{ width: `${pct ?? 0}%` }} className={`h-[8px] shrink-0 rounded-full ${t.bar}`} />
       </div>
     </div>
+  );
+}
+
+export default function TD12LaporanTimSLARespon(p: TD12Props) {
+  const t = useTranslations("TD12");
+  const L = useLabels();
+  const f = useFmt();
+  const d = useDocText();
+  const fmtNum = d.num;
+  const { kpi } = p.report;
+  const prevLabel = p.compare.kind === "days" ? t("prevDays", { days: p.compare.days }) : shortMonth(p.compare.month, f.locale);
+  const masuk = diff(t, kpi.masuk, p.previous.masuk, (n) => fmtNum(n), prevLabel);
+  const avg = diff(t, kpi.avgResponseMinutes, p.previous.avgResponseMinutes, (n) => f.minutes(n), prevLabel, true);
+  const resp = p.report.compliance.find((c) => c.kind === "response");
+  const bars = [
+    ...p.report.compliance.filter((c) => c.kind !== "fix").map((c) => ({ key: c.kind, label: L.slaKind(c.kind), total: c.total, onTime: c.onTime, pct: c.pct })),
+    ...p.report.fixByPriority.map((x) => ({ key: x.priority, label: t("fixPriority", { priority: L.priority(x.priority) }), total: x.total, onTime: x.onTime, pct: x.pct })),
+  ];
+  const members = p.report.perMember.filter((m) => m.count > 0 || m.level === "L1");
+  const maxTrend = Math.max(1, ...p.trend.map((t) => t.cr + t.other));
+  const maxLoad = Math.max(1, ...p.load.map((l) => l.cards));
+  return (
+    <>
+      <DesktopTopbar title={t("title")} subtitle={t("subtitle")} />
+      {/* Content */}
+      <div className="w-full h-fit shrink-0 flex flex-col gap-[24px] p-[32px] items-start max-md:p-[16px]">
+        <ReportFilters {...p.filters} />
+        <div className="w-full h-fit shrink-0 flex gap-[16px] items-start flex-wrap">
+          <KpiCard icon={TicketIcon} label={t("kpi.in")} value={kpi.masuk} note={masuk.text} noteTone={masuk.tone} />
+          <KpiCard icon={CircleCheckIcon} label={t("kpi.done")} value={kpi.selesai} note={kpi.masuk ? t("kpi.doneNote", { pct: Math.round((kpi.selesai / kpi.masuk) * 100) }) : "—"} noteTone="text-success" />
+          <KpiCard
+            icon={TimerIcon}
+            label={t("kpi.onTime")}
+            value={kpi.onTimePct == null ? "—" : `${kpi.onTimePct}%`}
+            note={resp?.total ? t("kpi.onTimeNote", { onTime: resp.onTime, total: resp.total }) : t("kpi.onTimeNone")}
+            noteTone={toneOf(kpi.onTimePct).text}
+          />
+          <KpiCard icon={Clock3Icon} label={t("kpi.avg")} value={kpi.avgResponseMinutes == null ? "—" : f.minutes(kpi.avgResponseMinutes)} note={avg.text} noteTone={avg.tone} />
+          <KpiCard icon={WalletIcon} label={t("kpi.credit")} value={t("md", { value: fmtNum(kpi.creditUsed) })} note={p.available == null ? t("kpi.creditPeriod") : t("kpi.creditAvailable", { md: fmtNum(p.available) })} />
+        </div>
+        <div className="w-full h-fit shrink-0 flex gap-[16px] items-start max-xl:flex-col">
+          <Card className="flex-1 h-fit max-xl:w-full min-w-0">
+            <div className="w-full h-fit shrink-0 flex gap-[12px] items-center">
+              <h2 className="text-[16px] text-ink font-bold whitespace-nowrap">{t("sla.title")}</h2>
+              <div className="flex-1 h-[1px] flex items-start" />
+              <Badge size="sm">
+                <LockIcon className="size-[12px] shrink-0" />
+                {t("sla.teamOnly")}
+              </Badge>
+            </div>
+            {bars.map((b) => (
+              <Bar key={b.key} label={b.label} total={b.total} onTime={b.onTime} pct={b.pct} noData={t("sla.noData")} />
+            ))}
+          </Card>
+          <Card className="max-w-[420px] shrink-0 h-fit gap-[12px] max-xl:w-full">
+            <h2 className="text-[16px] text-ink font-bold whitespace-nowrap">{t("members.title")}</h2>
+            {members.length === 0 && <p className="text-[13px] text-ink-2">{t("members.none")}</p>}
+            {members.map((m) => {
+              const pct = m.count ? Math.round((m.onTime / m.count) * 100) : null;
+              return (
+                <div key={m.name} className="w-full h-fit shrink-0 flex gap-[10px] py-[8px] items-center border-b border-line-2 last:border-b-0 max-w-full">
+                  <Avatar name={m.name} size={30} />
+                  <div className="flex-1 min-w-0 h-fit flex flex-col gap-[2px] items-start">
+                    <div className="truncate text-[13px] text-ink font-semibold">
+                      {t("members.nameLevel", { name: m.name, level: m.level ?? "—" })}
+                    </div>
+                    <div className="text-[12px] text-ink-2 font-normal">{m.count ? t("members.stat", { count: m.count, avg: m.avgMinutes == null ? "—" : f.minutes(m.avgMinutes) }) : t("members.noTickets")}</div>
+                  </div>
+                  {pct != null && <Pill tone={pct >= 90 ? "success" : pct >= 70 ? "warning" : "danger"}>{pct}%</Pill>}
+                </div>
+              );
+            })}
+          </Card>
+        </div>
+        <div className="w-full h-fit shrink-0 flex gap-[16px] items-start max-xl:flex-col">
+          <Card className="flex-1 h-fit gap-[12px] max-xl:w-full min-w-0">
+            <div className="w-full h-fit shrink-0 flex gap-[12px] items-center flex-wrap">
+              <h2 className="text-[16px] text-ink font-bold whitespace-nowrap">{t("trend.title")}</h2>
+              <div className="flex-1 h-[1px] flex items-start" />
+              <div className="w-fit shrink-0 h-fit flex gap-[16px] items-start">
+                <div className="w-fit shrink-0 h-fit flex gap-[6px] items-center">
+                  <div className="size-[10px] shrink-0 bg-primary rounded-[3px]" />
+                  <div className="text-[12px] text-ink-2 font-normal whitespace-nowrap">{t("trend.other")}</div>
+                </div>
+                <div className="w-fit shrink-0 h-fit flex gap-[6px] items-center">
+                  <div className="size-[10px] shrink-0 bg-[#FCA5A5] rounded-[3px]" />
+                  <div className="text-[12px] text-ink-2 font-normal whitespace-nowrap">{t("trend.cr")}</div>
+                </div>
+              </div>
+            </div>
+            <div className="w-full h-fit shrink-0 flex flex-col gap-[8px] items-start">
+              <div role="img" aria-label={t("trend.aria")} className="w-full h-[150.5px] shrink-0 flex gap-[14px] items-end border-b border-line -mb-[0.5px] max-w-full">
+                {p.trend.map((x) => {
+                  const total = x.cr + x.other;
+                  return (
+                    <div key={x.month} className="flex-1 h-fit flex flex-col gap-[4px] items-center" title={t("trend.barTitle", { month: f.monthName(x.month), other: x.other, cr: x.cr })}>
+                      <div className="text-[11px] text-ink-2 font-semibold whitespace-nowrap">{total}</div>
+                      <div className="w-[28px] h-fit shrink-0 flex flex-col items-start overflow-hidden rounded-[4px_4px_0px_0px]">
+                        <div style={{ height: Math.round((x.cr / maxTrend) * 120) }} className="w-full shrink-0 bg-[#FCA5A5]" />
+                        <div style={{ height: Math.round((x.other / maxTrend) * 120) }} className="w-full shrink-0 bg-primary" />
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+              <div className="w-full h-fit shrink-0 flex gap-[14px] items-start">
+                {p.trend.map((x) => (
+                  <div key={x.month} className="text-[11px] flex-1 text-ink-3 font-normal text-center">
+                    {shortMonth(x.month, f.locale)}
+                  </div>
+                ))}
+              </div>
+            </div>
+          </Card>
+          <Card className="max-w-[420px] shrink-0 h-fit gap-[10px] max-xl:w-full">
+            <h2 className="text-[16px] text-ink font-bold whitespace-nowrap">{t("load.title")}</h2>
+            {p.load.length === 0 && <p className="text-[13px] text-ink-2">{t("load.none")}</p>}
+            {p.load.map((d) => (
+              <div key={d.name} className="w-full h-fit shrink-0 flex gap-[10px] py-[6px] items-center">
+                <Avatar name={d.name} size={30} />
+                <div className="text-[13px] w-[70px] shrink-0 truncate text-ink font-semibold" title={d.name}>
+                  {d.name.split(" ")[0]}
+                </div>
+                <div className="flex-1 h-[8px] flex items-start bg-line-2 rounded-full overflow-hidden">
+                  <div style={{ width: `${(d.cards / maxLoad) * 100}%` }} className="h-[8px] shrink-0 bg-info rounded-full" />
+                </div>
+                <div className="text-[12px] text-ink-2 font-normal whitespace-nowrap">
+                  {t("load.stat", { cards: d.cards, md: fmtNum(d.mandays) })}
+                </div>
+                {d.overdue > 0 && (
+                  <Badge tone="red" size="sm" className="text-danger-dark">
+                    {t("load.overdue", { count: d.overdue })}
+                  </Badge>
+                )}
+              </div>
+            ))}
+          </Card>
+        </div>
+      </div>
+    </>
   );
 }

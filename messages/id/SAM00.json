@@ -1,0 +1,19 @@
+{
+  "hello": "Halo, {name}",
+  "more": "Menu lainnya",
+  "navLabel": "Menu Super Admin",
+  "adminSection": "SUPER ADMIN",
+  "roleFallback": "Super Admin",
+  "hint": "Kelola Master Data, Pengaturan, dan Audit Log lewat menu ⋮ di kanan atas.",
+  "menu": {
+    "account": "Akun",
+    "mou": "MoU",
+    "credit": "Kredit Mandays",
+    "release": "Release",
+    "reports": "Laporan",
+    "masterData": "Master Data",
+    "settings": "Pengaturan",
+    "auditLog": "Audit Log"
+  },
+  "tiles": { "tasks": "Tugas saya", "inbox": "Tiket baru", "mou": "MoU proses" }
+}

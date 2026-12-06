@@ -1,0 +1,18 @@
+{
+  "title": "Umum",
+  "language": "BAHASA",
+  "defaultLanguage": "Bahasa default",
+  "defaultLanguageHint": "Untuk user baru; tiap user bisa mengganti di Akun",
+  "lang": {
+    "id": "Indonesia",
+    "en": "English"
+  },
+  "android": "APLIKASI ANDROID",
+  "apkVersion": "Versi APK terbaru",
+  "apkUrl": "Link unduh APK",
+  "copy": "Salin",
+  "session": "LOGIN & SESI",
+  "sessionLength": "Masa sesi (bergulir)",
+  "sessionHint": "Diatur sistem (Better Auth) – diperpanjang saat aplikasi dipakai",
+  "sessionDays": "{count} hari"
+}

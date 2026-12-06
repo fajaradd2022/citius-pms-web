@@ -1,0 +1,4 @@
+{
+  "title": "Board · {name}",
+  "subtitle": "{total, plural, one {# card} other {# cards}} · {linked} synced with tickets"
+}

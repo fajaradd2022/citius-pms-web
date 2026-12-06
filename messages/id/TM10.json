@@ -1,0 +1,11 @@
+{
+  "title": "Kredit Mandays",
+  "monthly": "bulanan",
+  "yearly": "tahunan",
+  "available": "Saldo tersedia",
+  "usedLabel": "Kredit terpakai",
+  "used": "Terpakai {used} md dari total {total} md",
+  "allocated": "Teralokasi MoU {allocated} md · bebas {free} md",
+  "history": "Riwayat transaksi",
+  "empty": "Belum ada transaksi."
+}

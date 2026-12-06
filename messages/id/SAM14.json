@@ -1,0 +1,11 @@
+{
+  "title": "AI (opsional)",
+  "banner": "Tanpa AI, Buat Tiket tetap memakai alur pertanyaan & kata kunci.",
+  "group": "AI INTAKE",
+  "enable": "Aktifkan AI intake",
+  "enableHint": "Membantu merapikan isian Buat Tiket",
+  "model": "Provider & model",
+  "modelLabel": "Model",
+  "apiKey": "API key",
+  "apiKeyHint": "Disimpan di server (variabel lingkungan), tidak ditampilkan di aplikasi"
+}

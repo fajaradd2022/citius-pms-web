@@ -1,0 +1,35 @@
+{
+  "title": "Laporan",
+  "subtitle": "Ringkasan layanan M&E Intraweb DSSP",
+  "exportExcel": "Export Excel",
+  "ticketsIn": "Tiket masuk",
+  "sameAs": "Sama dengan {month}",
+  "deltaFrom": "{delta} dari {month}",
+  "done": "Selesai",
+  "donePct": "{pct}% dari tiket masuk",
+  "needAction": "Perlu tindakan Anda",
+  "awaiting": {
+    "mou": "{count} MoU",
+    "uat": "{count} UAT",
+    "info": "{count} Butuh info"
+  },
+  "none": "Tidak ada",
+  "creditUsed": "Kredit terpakai",
+  "available": "{value} tersedia",
+  "perMonth": "Tiket per bulan",
+  "bugOther": "Bug & lainnya",
+  "chartLabel": "Tiket per bulan: {list}",
+  "byType": "Tiket menurut jenis",
+  "tickets": "tiket",
+  "unclassified": "Belum diklasifikasi",
+  "byModule": "Tiket per modul · {month}",
+  "noTickets": "Belum ada tiket di bulan ini.",
+  "others": "Lainnya",
+  "closedOf": "{closed}/{total} selesai",
+  "creditUsage": "Pemakaian kredit · {month}",
+  "col": {
+    "date": "TANGGAL",
+    "txn": "TRANSAKSI"
+  },
+  "noTxn": "Tidak ada transaksi kredit di bulan ini."
+}

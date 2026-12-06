@@ -1,0 +1,86 @@
+{
+  "title": "API",
+  "banner": "Key hanya tampil sekali saat dibuat. Data customer hanya dari organisasi pemilik key.",
+  "keysGroup": "API KEY · {count} AKTIF",
+  "noKeys": "Belum ada API key.",
+  "usedAt": "dipakai {time}",
+  "neverUsed": "belum dipakai",
+  "until": "s.d. {date}",
+  "status": {
+    "active": "Aktif",
+    "expired": "Kedaluwarsa",
+    "revoked": "Dicabut"
+  },
+  "createKey": "Buat API Key",
+  "copy": "Salin",
+  "webhook": "WEBHOOK",
+  "sendEvents": "Kirim event",
+  "sendEventsHint": "Dikirim lewat antrean (retry 3x), header X-PMS-Signature (HMAC-SHA256)",
+  "url": "URL endpoint",
+  "urlInvalid": "URL harus diawali http:// atau https://",
+  "events": "Event",
+  "eventsHint": "Ketuk untuk memilih",
+  "signingSecret": "Signing secret",
+  "signingSecretHint": "Disimpan terenkripsi · diperbarui {time}",
+  "signingSecretAuto": "Dibuat otomatis saat webhook pertama kali disimpan",
+  "regen": {
+    "title": "Buat ulang signing secret?",
+    "description": "Secret lama langsung tidak berlaku. Perbarui juga di sistem penerima.",
+    "confirm": "Buat ulang"
+  },
+  "limits": "BATAS & DOKUMENTASI",
+  "rate": "Batas permintaan API",
+  "rateHint": "Per API key",
+  "rateUnit": "req/menit",
+  "rateInvalid": "Isi bilangan bulat lebih dari 0.",
+  "docs": "Dokumentasi API (OpenAPI)",
+  "keyLabel": "API key",
+  "create": {
+    "title": "Buat API key",
+    "submit": "Buat key",
+    "name": "Nama",
+    "nameLabel": "Nama key",
+    "description": "Keterangan",
+    "descriptionLabel": "Keterangan key",
+    "org": "Organisasi pemilik",
+    "scope": "Akses (scope)",
+    "expires": "Kedaluwarsa (opsional)",
+    "expiresLabel": "Tanggal kedaluwarsa"
+  },
+  "detail": {
+    "scopes": "Akses: {scopes}",
+    "created": "Dibuat: {time}",
+    "lastUsed": "Terakhir dipakai: {time}",
+    "never": "belum pernah",
+    "expires": "Kedaluwarsa: {date}",
+    "noExpiry": "tidak ada",
+    "revoked": "Dicabut {time}"
+  },
+  "rotate": {
+    "title": "Putar ulang {name}?",
+    "description": "Key baru ditampilkan sekali; key lama langsung tidak berlaku.",
+    "confirm": "Putar ulang"
+  },
+  "revoke": {
+    "title": "Cabut {name}?",
+    "description": "Permintaan dengan key ini langsung ditolak (401). Tidak bisa dibatalkan.",
+    "confirm": "Cabut key",
+    "button": "Cabut"
+  },
+  "secret": {
+    "once": "Hanya ditampilkan sekali – simpan sekarang.",
+    "saved": "Sudah saya simpan",
+    "hashOnly": "Sistem hanya menyimpan hash. Jika hilang, putar ulang untuk membuat yang baru.",
+    "newKey": "API key baru",
+    "rotatedKey": "API key baru (hasil putar ulang)",
+    "webhook": "Signing secret webhook"
+  },
+  "toast": {
+    "created": "API key dibuat",
+    "rotated": "API key diputar ulang",
+    "rotatedDesc": "Key lama langsung tidak berlaku.",
+    "revoked": "API key dicabut",
+    "regenerated": "Signing secret dibuat ulang",
+    "saved": "Pengaturan API disimpan"
+  }
+}

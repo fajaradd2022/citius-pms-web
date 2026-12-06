@@ -1,0 +1,49 @@
+{
+  "title": "Reports",
+  "subtitle": "M&E service performance · Citius Team only",
+  "prevDays": "previous {days} days",
+  "diff": {
+    "none": "Compared with {label}: —",
+    "same": "Same as {label}",
+    "change": "{sign}{value} vs {label}"
+  },
+  "md": "{value} md",
+  "kpi": {
+    "in": "Incoming tickets",
+    "done": "Completed",
+    "doneNote": "{pct}% of incoming tickets",
+    "onTime": "First response on time",
+    "onTimeNote": "{onTime}/{total} · target per SLA",
+    "onTimeNone": "No responses yet",
+    "avg": "Average first response",
+    "credit": "Credit used",
+    "creditPeriod": "report period",
+    "creditAvailable": "{md} md available"
+  },
+  "fixPriority": "Bug fix – {priority}",
+  "sla": {
+    "title": "SLA compliance",
+    "teamOnly": "Citius Team only",
+    "noData": "No data yet"
+  },
+  "members": {
+    "title": "First response by assignee",
+    "none": "No responses in this period.",
+    "nameLevel": "{name} ({level})",
+    "stat": "{count, plural, one {# ticket} other {# tickets}} · avg {avg}",
+    "noTickets": "No tickets yet"
+  },
+  "trend": {
+    "title": "Tickets per month",
+    "other": "Bugs & other",
+    "cr": "CR",
+    "aria": "Chart of incoming tickets per month",
+    "barTitle": "{month}: {other} Bugs & other, {cr} CR"
+  },
+  "load": {
+    "title": "Developer workload (L3)",
+    "none": "No active L3 developers.",
+    "stat": "{cards, plural, one {# card} other {# cards}} · {md} md",
+    "overdue": "{count} overdue"
+  }
+}

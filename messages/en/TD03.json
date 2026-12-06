@@ -1,0 +1,38 @@
+{
+  "breadcrumb": "Ticket Inbox / Details",
+  "askWa": "Ask via WhatsApp",
+  "waMessage": "Hello {name}, regarding ticket {number} – {title}, we need some additional information: ",
+  "priority": "Priority {priority} · {level}",
+  "replaces": "Replaces {number}",
+  "replacedBy": "Replaced by {number}",
+  "urgency": "Urgency {urgency}",
+  "summary": "Ticket Summary",
+  "description": "Problem Description",
+  "expected": "Expected Result",
+  "sla": {
+    "title": "SLA",
+    "titleTimer": "SLA {label} (target {target})",
+    "paused": "Paused",
+    "remaining": "{duration} left",
+    "done": "Closed",
+    "none": "No active timer",
+    "other": "{label}: {state}",
+    "responsePending": "First response: not responded yet",
+    "responseOnTime": "First response: {duration} ✓ on time",
+    "responseLate": "First response: {duration} · late"
+  },
+  "links": {
+    "title": "Links",
+    "card": "Kanban card",
+    "noCard": "— (none yet)",
+    "mou": "MoU No.",
+    "release": "Release",
+    "baseline": "Baseline Reference",
+    "legacy": "Legacy Ticket No."
+  },
+  "audit": {
+    "title": "Audit",
+    "created": "Ticket created ({status})",
+    "changed": "Change"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "title": "User & Peran",
+  "add": "Tambah user",
+  "search": "Cari nama / username / no. WA…",
+  "filterLabel": "Filter pihak",
+  "chips": { "all": "Semua · {count}", "customer": "Customer · {count}", "vendor": "Tim · {count}" },
+  "noMatch": "Tidak ada user yang cocok",
+  "empty": "Belum ada user",
+  "tryOther": "Coba kata kunci lain."
+}

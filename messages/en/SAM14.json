@@ -1,0 +1,11 @@
+{
+  "title": "AI (optional)",
+  "banner": "Without AI, Create Ticket still uses the question flow & keywords.",
+  "group": "AI INTAKE",
+  "enable": "Enable AI intake",
+  "enableHint": "Helps tidy up the Create Ticket input",
+  "model": "Provider & model",
+  "modelLabel": "Model",
+  "apiKey": "API key",
+  "apiKeyHint": "Stored on the server (environment variable), never shown in the app"
+}

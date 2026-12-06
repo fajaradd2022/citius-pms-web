@@ -1,0 +1,8 @@
+{
+  "newTitle": "Buat Release",
+  "newDraft": "Draft baru",
+  "breadcrumb": "Release / {status}",
+  "pdf": "PDF",
+  "published": "Dipublish {time} – semua tiket sudah Selesai dan kredit CR sudah dipotong. Release yang sudah dipublish tidak bisa diubah.",
+  "publishedBy": "Dipublish {time} oleh {by} – semua tiket sudah Selesai dan kredit CR sudah dipotong. Release yang sudah dipublish tidak bisa diubah."
+}

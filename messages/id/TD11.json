@@ -1,0 +1,29 @@
+{
+  "sla": {
+    "info": "Perubahan SLA berlaku untuk tiket/tahap yang dimulai setelah disimpan. Tiket yang sedang berjalan tetap memakai nilai lama."
+  },
+  "workHours": {
+    "info": "Jam kerja & hari libur dipakai untuk menghitung semua SLA (jam kerja / HK). Perubahan berlaku untuk tahap yang dimulai setelah disimpan."
+  },
+  "mou": {
+    "info": "Aturan penandatangan memakai TOTAL mandays MoU (semua item CR)."
+  },
+  "credit": {
+    "info": "Saldo kredit dicek terhadap total MoU. Mandays MoU tetap terhitung di saldo tersedia sampai rilis dipublish."
+  },
+  "ticket": {
+    "info": "Kata kunci dipakai untuk menebak Jenis permintaan di halaman Buat Tiket. Customer tetap bisa mengubahnya di Kartu Ringkasan."
+  },
+  "whatsapp": {
+    "info": "Template pesan (ID/EN) dikelola di Master Data → Template WA & Status WAHA."
+  },
+  "general": {
+    "info": "Bahasa default dipakai untuk user baru dan pesan WA grup. Link APK tampil di layar tawaran install & menu Akun."
+  },
+  "ai": {
+    "info": "Tanpa AI, halaman Buat Tiket tetap berjalan dengan pertanyaan berurutan + kata kunci (tab Tiket)."
+  },
+  "api": {
+    "info": "API key dipakai sistem lain (mis. Intraweb DSSP) untuk membuat tiket & membaca status. Key hanya ditampilkan sekali saat dibuat."
+  }
+}

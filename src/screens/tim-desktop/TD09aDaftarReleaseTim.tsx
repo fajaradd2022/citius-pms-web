@@ -1,270 +1,162 @@
 import Link from "next/link";
-import { ArrowUpDownIcon, EyeIcon, FilePenLineIcon, FileTextIcon, PackageIcon, PencilIcon, PlusIcon, RocketIcon, Trash2Icon, WalletIcon } from "lucide-react";
-import { TimSidebar } from "@/components/layout/TimSidebar";
+import { EyeIcon, FilePenLineIcon, FileTextIcon, PackageIcon, PencilIcon, PlusIcon, RocketIcon, WalletIcon } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { DesktopTopbar } from "@/components/layout/DesktopTopbar";
-import { TableToolbar } from "@/components/data-table/TableToolbar";
-import { TablePagination } from "@/components/data-table/TablePagination";
-import { ChoiceGroup } from "@/components/ui/controls";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { DocTable, type DocColumn, type DocRow } from "@/components/docs/DocTable";
+import { DeleteReleaseButton } from "@/components/docs/ReleaseEditor";
+import { ActionIcon, Avatar, FilterChip, ICON_TONE, KpiCard, Pill, useDocText } from "@/components/docs/ui";
+import { useLabels } from "@/i18n/labels";
+import { useFmt } from "@/i18n/format";
+import type { releaseKpis, releaseListTeam } from "@/server/services/docs-extra";
 
 /**
  * T-D09a · Daftar Release (Tim)
  * Sumber: design-mockup-dssp.pen › 02 Desktop Tim (node NvaLR), 1440x729 px.
- * Dihasilkan otomatis dari export pen.dev - bebas direfactor (pecah jadi komponen, sambungkan ke data/API).
+ * Data: `listReleases` (+ pembuat/penerbit), tabel standar §12.6, `?v=` menyorot versi dari link WA.
  */
-export default function TD09aDaftarReleaseTim() {
+type ReleaseRow = Awaited<ReturnType<typeof releaseListTeam>>[number];
+
+export type TD09aProps = {
+  rows: ReleaseRow[];
+  total: number;
+  page: number;
+  size: number;
+  pageCount: number;
+  notFound: string[];
+  status: "draft" | "published" | null;
+  counts: { all: number; draft: number; published: number };
+  kpi: Awaited<ReturnType<typeof releaseKpis>>;
+  highlight: string | null;
+  canCreate: boolean;
+  canEdit: boolean;
+  canDelete: boolean;
+  canExport: boolean;
+};
+
+
+export default function TD09aDaftarReleaseTim(p: TD09aProps) {
+  const t = useTranslations("TD09a");
+  const tt = useTranslations("table");
+  const L = useLabels();
+  const f = useFmt();
+  const d = useDocText();
+  const columns: DocColumn[] = [
+    { key: "version", label: t("cols.version"), width: 150, sort: "version", exportKey: "version" },
+    { key: "date", label: t("cols.date"), width: 124, sort: "releaseDate", exportKey: "date" },
+    { key: "summary", label: t("cols.summary"), exportKey: "summary" },
+    { key: "tickets", label: t("cols.tickets"), width: 120, exportKey: "ticketCount" },
+    { key: "md", label: t("cols.md"), width: 90, sort: "mandays", exportKey: "mandays" },
+    { key: "by", label: t("cols.by"), width: 120 },
+    { key: "status", label: t("cols.status"), width: 120, exportKey: "status" },
+    { key: "aksi", label: t("cols.actions"), width: 140, fixed: true },
+  ];
+  const from = p.total === 0 ? 0 : (p.page - 1) * p.size + 1;
+  const to = Math.min(p.page * p.size, p.total);
+  const rows: DocRow[] = p.rows.map((r) => {
+    const href = `/t-d09?id=${r.id}`;
+    const other = r.ticketCount - r.crCount - r.bugCount;
+    const mix = [r.bugCount ? t("mix.bug", { count: r.bugCount }) : "", r.crCount ? t("mix.cr", { count: r.crCount }) : "", other > 0 ? t("mix.other", { count: other }) : ""].filter(Boolean).join(" · ");
+    const draft = r.status === "draft";
+    const by = d.actor(r.createdByName);
+    return {
+      key: r.id,
+      href,
+      highlight: p.highlight === r.version,
+      cells: {
+        version: (
+          <Link href={href} className="text-[13px] font-semibold leading-[17px] text-primary hover:underline">
+            {r.version}
+          </Link>
+        ),
+        date: <span className="text-[13px] leading-[18px] text-ink">{r.releaseDate ? f.date(r.releaseDate) : "—"}</span>,
+        summary: (
+          <>
+            <span className="w-full truncate text-[13px] font-medium leading-[17px] text-ink" title={r.summary}>
+              {r.summary || "—"}
+            </span>
+            <span className="w-full truncate text-[11px] leading-[14px] text-ink-2">{draft ? t("planned") : r.publishedByName ? t("publishedBy", { name: r.publishedByName.split(" ")[0] }) : L.releaseStatus("published")}</span>
+          </>
+        ),
+        tickets: (
+          <>
+            <span className="text-[13px] font-medium leading-[17px] text-ink">{t("ticketCount", { count: r.ticketCount })}</span>
+            <span className="text-[11px] leading-[14px] text-ink-2">{mix || "—"}</span>
+          </>
+        ),
+        md: <span className="text-[13px] leading-[18px] text-ink">{r.mandays ? t("md", { value: d.num(r.mandays) }) : "—"}</span>,
+        by: (
+          <span className="flex items-center gap-[6px]">
+            <Avatar name={by} />
+            <span className="truncate text-[13px] text-ink">{by.split(" ")[0]}</span>
+          </span>
+        ),
+        status: <Pill tone={draft ? "neutral" : "success"}>{L.releaseStatus(r.status)}</Pill>,
+        aksi: (
+          <span className="flex items-center gap-[4px]">
+            <ActionIcon href={href} label={t("view")} icon={EyeIcon} className={ICON_TONE.view} />
+            {draft && p.canEdit && <ActionIcon href={href} label={t("edit")} icon={PencilIcon} className={ICON_TONE.edit} />}
+            {draft && p.canDelete && <DeleteReleaseButton id={r.id} version={r.version} />}
+            <ActionIcon href={`/api/releases/${r.id}/pdf`} label={t("pdf")} icon={FileTextIcon} className={ICON_TONE.doc} external />
+          </span>
+        ),
+      },
+    };
+  });
+
   return (
-    <div className="w-full h-fit flex items-start bg-canvas overflow-clip min-h-screen">
-      <TimSidebar active="Release" />
-      {/* Main */}
-      <div className="flex-1 min-w-0 h-fit flex flex-col items-start">
-        <DesktopTopbar title="Release" subtitle="Dokumen Version Release ke production" />
-        {/* Content */}
-        <div className="w-full h-fit shrink-0 flex flex-col gap-[24px] p-[32px] items-start">
-          <div className="w-full h-fit shrink-0 flex gap-[16px] items-start flex-wrap">
-            <div className="flex-1 h-fit flex flex-col gap-[8px] p-[18px] items-start bg-surface outline outline-line outline-offset-[-0.5px] rounded-[12px]">
-              <div className="w-full h-fit shrink-0 flex gap-[8px] items-center">
-                <PackageIcon className="size-[16px] shrink-0 text-ink-3" />
-                <div className="text-[12px] text-ink-2 font-semibold whitespace-nowrap">Tiket menunggu rilis</div>
-              </div>
-              <div className="text-[26px] text-ink font-bold tracking-[-0.5px] whitespace-nowrap">4</div>
-              <div className="text-[12px] text-warning-dark font-medium whitespace-nowrap">UAT OK · siap dimasukkan</div>
-            </div>
-            <div className="flex-1 h-fit flex flex-col gap-[8px] p-[18px] items-start bg-surface outline outline-line outline-offset-[-0.5px] rounded-[12px]">
-              <div className="w-full h-fit shrink-0 flex gap-[8px] items-center">
-                <FilePenLineIcon className="size-[16px] shrink-0 text-ink-3" />
-                <div className="text-[12px] text-ink-2 font-semibold whitespace-nowrap">Release draft</div>
-              </div>
-              <div className="text-[26px] text-ink font-bold tracking-[-0.5px] whitespace-nowrap">1</div>
-              <div className="text-[12px] text-ink-2 font-medium whitespace-nowrap">Baseline v1.2</div>
-            </div>
-            <div className="flex-1 h-fit flex flex-col gap-[8px] p-[18px] items-start bg-surface outline outline-line outline-offset-[-0.5px] rounded-[12px]">
-              <div className="w-full h-fit shrink-0 flex gap-[8px] items-center">
-                <RocketIcon className="size-[16px] shrink-0 text-ink-3" />
-                <div className="text-[12px] text-ink-2 font-semibold whitespace-nowrap">Dipublish bulan ini</div>
-              </div>
-              <div className="text-[26px] text-ink font-bold tracking-[-0.5px] whitespace-nowrap">1</div>
-              <div className="text-[12px] text-success font-medium whitespace-nowrap">Baseline v1.1 · 3 tiket</div>
-            </div>
-            <div className="flex-1 h-fit flex flex-col gap-[8px] p-[18px] items-start bg-surface outline outline-line outline-offset-[-0.5px] rounded-[12px]">
-              <div className="w-full h-fit shrink-0 flex gap-[8px] items-center">
-                <WalletIcon className="size-[16px] shrink-0 text-ink-3" />
-                <div className="text-[12px] text-ink-2 font-semibold whitespace-nowrap">Kredit dipotong (CONSUME)</div>
-              </div>
-              <div className="text-[26px] text-ink font-bold tracking-[-0.5px] whitespace-nowrap">8 md</div>
-              <div className="text-[12px] text-ink-2 font-medium whitespace-nowrap">dari rilis bulan ini</div>
-            </div>
-          </div>
-          <ChoiceGroup defaultIndex={0} className="w-full h-fit shrink-0 flex gap-[8px] items-center overflow-x-auto no-scrollbar max-w-full min-w-0 flex-wrap">
-            <button type="button" data-choice className="w-fit shrink-0 h-fit flex gap-[6px] py-[8px] px-[14px] items-center bg-surface outline outline-line outline-offset-[-0.5px] rounded-full text-left aria-pressed:bg-primary-tint aria-pressed:outline-primary group">
-              <div className="text-[13px] text-ink font-medium whitespace-nowrap group-aria-pressed:text-primary-hover">Semua · 6</div>
-            </button>
-            <button type="button" data-choice className="w-fit shrink-0 h-fit flex gap-[6px] py-[8px] px-[14px] items-center bg-surface outline outline-line outline-offset-[-0.5px] rounded-full text-left aria-pressed:bg-primary-tint aria-pressed:outline-primary group">
-              <div className="text-[13px] text-ink font-medium whitespace-nowrap group-aria-pressed:text-primary-hover">Draft · 1</div>
-            </button>
-            <button type="button" data-choice className="w-fit shrink-0 h-fit flex gap-[6px] py-[8px] px-[14px] items-center bg-surface outline outline-line outline-offset-[-0.5px] rounded-full text-left aria-pressed:bg-primary-tint aria-pressed:outline-primary group">
-              <div className="text-[13px] text-ink font-medium whitespace-nowrap group-aria-pressed:text-primary-hover">Dipublish · 5</div>
-            </button>
-            <div className="flex-1 h-[1px] flex items-start" />
-            <Link href="/t-d09" className="w-fit shrink-0 h-fit flex gap-[8px] py-[10px] px-[16px] justify-center items-center bg-primary rounded-[10px]">
-              <PlusIcon className="size-[16px] shrink-0 text-white" />
-              <div className="text-[14px] text-white font-semibold whitespace-nowrap">Buat Release</div>
-            </Link>
-          </ChoiceGroup>
-          <div className="w-full h-fit shrink-0 flex flex-col items-start bg-surface outline outline-line outline-offset-[-0.5px] rounded-[12px] overflow-hidden">
-            <TableToolbar />
-            <div data-table-scroll className="w-full overflow-x-auto">
-            <div className="w-full min-w-[1128px] h-[41px] shrink-0 flex items-start bg-canvas border-t border-b border-line -my-[0.5px]">
-              <div className="w-[150px] shrink-0 h-full flex gap-[4px] px-[12px] items-center">
-                <div className="text-[11px] text-ink-2 font-bold tracking-[0.4px] whitespace-nowrap">VERSI</div>
-                <ArrowUpDownIcon className="size-[11px] shrink-0 text-ink-3" />
-              </div>
-              <div className="w-[120px] shrink-0 h-full flex gap-[4px] px-[12px] items-center">
-                <div className="text-[11px] text-ink-2 font-bold tracking-[0.4px] whitespace-nowrap">TANGGAL RILIS</div>
-                <ArrowUpDownIcon className="size-[11px] shrink-0 text-ink-3" />
-              </div>
-              <div className="flex-1 h-full flex gap-[4px] px-[12px] items-center">
-                <div className="text-[11px] text-ink-2 font-bold tracking-[0.4px] whitespace-nowrap">RINGKASAN</div>
-              </div>
-              <div className="w-[110px] shrink-0 h-full flex gap-[4px] px-[12px] items-center">
-                <div className="text-[11px] text-ink-2 font-bold tracking-[0.4px] whitespace-nowrap">TIKET</div>
-              </div>
-              <div className="w-[90px] shrink-0 h-full flex gap-[4px] px-[12px] items-center">
-                <div className="text-[11px] text-ink-2 font-bold tracking-[0.4px] whitespace-nowrap">MANDAYS</div>
-              </div>
-              <div className="w-[110px] shrink-0 h-full flex gap-[4px] px-[12px] items-center">
-                <div className="text-[11px] text-ink-2 font-bold tracking-[0.4px] whitespace-nowrap">DIBUAT</div>
-              </div>
-              <div className="w-[130px] shrink-0 h-full flex gap-[4px] px-[12px] items-center">
-                <div className="text-[11px] text-ink-2 font-bold tracking-[0.4px] whitespace-nowrap">STATUS</div>
-              </div>
-              <div className="w-[150px] shrink-0 h-full flex gap-[4px] px-[12px] items-center">
-                <div className="text-[11px] text-ink-2 font-bold tracking-[0.4px] whitespace-nowrap">AKSI</div>
-              </div>
-            </div>
-            <Link href="/t-d09" className="w-full min-w-[1128px] h-[60.5px] shrink-0 flex items-start bg-surface border-b border-line-2 -mb-[0.5px]">
-              <div className="w-[150px] shrink-0 h-full flex gap-[6px] px-[12px] items-center">
-                <div className="text-[13px] leading-[17px] flex-1 text-primary font-semibold">Baseline v1.2</div>
-              </div>
-              <div className="w-[120px] shrink-0 h-full flex gap-[6px] px-[12px] items-center">
-                <div className="text-[13px] leading-[18px] flex-1 text-ink font-normal">12-12-2026</div>
-              </div>
-              <div className="flex-1 h-full flex flex-col gap-[2px] px-[12px] justify-center items-start">
-                <div className="text-[13px] leading-[17px] w-full text-ink font-medium">{"Perbaikan Helpdesk IT, Car Request & halaman HR"}</div>
-                <div className="text-[11px] leading-[14px] w-full text-ink-2 font-normal">Rencana rilis</div>
-              </div>
-              <div className="w-[110px] shrink-0 h-full flex flex-col gap-[2px] px-[12px] justify-center items-start">
-                <div className="text-[13px] leading-[17px] w-full text-ink font-medium">3 tiket</div>
-                <div className="text-[11px] leading-[14px] w-full text-ink-2 font-normal">2 Bug · 1 CR</div>
-              </div>
-              <div className="w-[90px] shrink-0 h-full flex gap-[6px] px-[12px] items-center">
-                <div className="text-[13px] leading-[18px] flex-1 text-ink font-normal">2 md</div>
-              </div>
-              <div className="w-[110px] shrink-0 h-full flex gap-[6px] px-[12px] items-center">
-                <div className="size-[24px] shrink-0 flex justify-center items-center bg-primary rounded-full">
-                  <div className="text-[9px] text-white font-semibold whitespace-nowrap">SR</div>
-                </div>
-                <div className="text-[13px] text-ink font-normal whitespace-nowrap">Sari</div>
-              </div>
-              <div className="w-[130px] shrink-0 h-full flex gap-[6px] px-[12px] items-center">
-                <div className="w-fit shrink-0 h-fit flex gap-[6px] py-[2px] px-[8px] items-center bg-line-2 rounded-full">
-                  <div className="size-[6px] shrink-0 bg-ink-soft rounded-[50%]" />
-                  <div className="text-[11px] text-ink-soft font-semibold whitespace-nowrap">Draft</div>
-                </div>
-              </div>
-              <div className="w-[150px] shrink-0 h-full flex gap-[4px] px-[12px] items-center">
-                <div className="size-[28px] shrink-0 flex justify-center items-center bg-success-tint rounded-[6px]">
-                  <EyeIcon className="size-[14px] shrink-0 text-[#15803D]" />
-                </div>
-                <div className="size-[28px] shrink-0 flex justify-center items-center bg-info-tint rounded-[6px]">
-                  <PencilIcon className="size-[14px] shrink-0 text-[#1D4ED8]" />
-                </div>
-                <div className="size-[28px] shrink-0 flex justify-center items-center bg-primary-tint rounded-[6px]">
-                  <Trash2Icon className="size-[14px] shrink-0 text-primary-hover" />
-                </div>
-              </div>
-            </Link>
-            <Link href="/t-d09" className="w-full min-w-[1128px] h-[60.5px] shrink-0 flex items-start bg-[#FCFCFD] border-b border-line-2 -mb-[0.5px]">
-              <div className="w-[150px] shrink-0 h-full flex gap-[6px] px-[12px] items-center">
-                <div className="text-[13px] leading-[17px] flex-1 text-primary font-semibold">Baseline v1.1</div>
-              </div>
-              <div className="w-[120px] shrink-0 h-full flex gap-[6px] px-[12px] items-center">
-                <div className="text-[13px] leading-[18px] flex-1 text-ink font-normal">28-11-2026</div>
-              </div>
-              <div className="flex-1 h-full flex flex-col gap-[2px] px-[12px] justify-center items-start">
-                <div className="text-[13px] leading-[17px] w-full text-ink font-medium">{"Perbaikan Helpdesk IT, Overtime & Website"}</div>
-                <div className="text-[11px] leading-[14px] w-full text-ink-2 font-normal">Dipublish oleh Sari</div>
-              </div>
-              <div className="w-[110px] shrink-0 h-full flex flex-col gap-[2px] px-[12px] justify-center items-start">
-                <div className="text-[13px] leading-[17px] w-full text-ink font-medium">3 tiket</div>
-                <div className="text-[11px] leading-[14px] w-full text-ink-2 font-normal">1 Bug · 2 CR</div>
-              </div>
-              <div className="w-[90px] shrink-0 h-full flex gap-[6px] px-[12px] items-center">
-                <div className="text-[13px] leading-[18px] flex-1 text-ink font-normal">8 md</div>
-              </div>
-              <div className="w-[110px] shrink-0 h-full flex gap-[6px] px-[12px] items-center">
-                <div className="size-[24px] shrink-0 flex justify-center items-center bg-primary rounded-full">
-                  <div className="text-[9px] text-white font-semibold whitespace-nowrap">SR</div>
-                </div>
-                <div className="text-[13px] text-ink font-normal whitespace-nowrap">Sari</div>
-              </div>
-              <div className="w-[130px] shrink-0 h-full flex gap-[6px] px-[12px] items-center">
-                <div className="w-fit shrink-0 h-fit flex gap-[6px] py-[2px] px-[8px] items-center bg-success-tint rounded-full">
-                  <div className="size-[6px] shrink-0 bg-success-dark rounded-[50%]" />
-                  <div className="text-[11px] text-success-dark font-semibold whitespace-nowrap">Dipublish</div>
-                </div>
-              </div>
-              <div className="w-[150px] shrink-0 h-full flex gap-[4px] px-[12px] items-center">
-                <div className="size-[28px] shrink-0 flex justify-center items-center bg-success-tint rounded-[6px]">
-                  <EyeIcon className="size-[14px] shrink-0 text-[#15803D]" />
-                </div>
-                <div className="size-[28px] shrink-0 flex justify-center items-center bg-line-2 rounded-[6px]">
-                  <FileTextIcon className="size-[14px] shrink-0 text-ink-soft" />
-                </div>
-              </div>
-            </Link>
-            <Link href="/t-d09" className="w-full min-w-[1128px] h-[60.5px] shrink-0 flex items-start bg-surface border-b border-line-2 -mb-[0.5px]">
-              <div className="w-[150px] shrink-0 h-full flex gap-[6px] px-[12px] items-center">
-                <div className="text-[13px] leading-[17px] flex-1 text-primary font-semibold">Baseline v1.0.3</div>
-              </div>
-              <div className="w-[120px] shrink-0 h-full flex gap-[6px] px-[12px] items-center">
-                <div className="text-[13px] leading-[18px] flex-1 text-ink font-normal">14-11-2026</div>
-              </div>
-              <div className="flex-1 h-full flex flex-col gap-[2px] px-[12px] justify-center items-start">
-                <div className="text-[13px] leading-[17px] w-full text-ink font-medium">Hotfix approval Leave Permit</div>
-                <div className="text-[11px] leading-[14px] w-full text-ink-2 font-normal">Dipublish oleh Sari</div>
-              </div>
-              <div className="w-[110px] shrink-0 h-full flex flex-col gap-[2px] px-[12px] justify-center items-start">
-                <div className="text-[13px] leading-[17px] w-full text-ink font-medium">1 tiket</div>
-                <div className="text-[11px] leading-[14px] w-full text-ink-2 font-normal">1 Bug</div>
-              </div>
-              <div className="w-[90px] shrink-0 h-full flex gap-[6px] px-[12px] items-center">
-                <div className="text-[13px] leading-[18px] flex-1 text-ink font-normal">—</div>
-              </div>
-              <div className="w-[110px] shrink-0 h-full flex gap-[6px] px-[12px] items-center">
-                <div className="size-[24px] shrink-0 flex justify-center items-center bg-primary rounded-full">
-                  <div className="text-[9px] text-white font-semibold whitespace-nowrap">SR</div>
-                </div>
-                <div className="text-[13px] text-ink font-normal whitespace-nowrap">Sari</div>
-              </div>
-              <div className="w-[130px] shrink-0 h-full flex gap-[6px] px-[12px] items-center">
-                <div className="w-fit shrink-0 h-fit flex gap-[6px] py-[2px] px-[8px] items-center bg-success-tint rounded-full">
-                  <div className="size-[6px] shrink-0 bg-success-dark rounded-[50%]" />
-                  <div className="text-[11px] text-success-dark font-semibold whitespace-nowrap">Dipublish</div>
-                </div>
-              </div>
-              <div className="w-[150px] shrink-0 h-full flex gap-[4px] px-[12px] items-center">
-                <div className="size-[28px] shrink-0 flex justify-center items-center bg-success-tint rounded-[6px]">
-                  <EyeIcon className="size-[14px] shrink-0 text-[#15803D]" />
-                </div>
-                <div className="size-[28px] shrink-0 flex justify-center items-center bg-line-2 rounded-[6px]">
-                  <FileTextIcon className="size-[14px] shrink-0 text-ink-soft" />
-                </div>
-              </div>
-            </Link>
-            <Link href="/t-d09" className="w-full min-w-[1128px] h-[60.5px] shrink-0 flex items-start bg-[#FCFCFD] border-b border-line-2 -mb-[0.5px]">
-              <div className="w-[150px] shrink-0 h-full flex gap-[6px] px-[12px] items-center">
-                <div className="text-[13px] leading-[17px] flex-1 text-primary font-semibold">Baseline v1.0.2</div>
-              </div>
-              <div className="w-[120px] shrink-0 h-full flex gap-[6px] px-[12px] items-center">
-                <div className="text-[13px] leading-[18px] flex-1 text-ink font-normal">01-11-2026</div>
-              </div>
-              <div className="flex-1 h-full flex flex-col gap-[2px] px-[12px] justify-center items-start">
-                <div className="text-[13px] leading-[17px] w-full text-ink font-medium">Tambah laporan Training per divisi</div>
-                <div className="text-[11px] leading-[14px] w-full text-ink-2 font-normal">Dipublish oleh Sari</div>
-              </div>
-              <div className="w-[110px] shrink-0 h-full flex flex-col gap-[2px] px-[12px] justify-center items-start">
-                <div className="text-[13px] leading-[17px] w-full text-ink font-medium">2 tiket</div>
-                <div className="text-[11px] leading-[14px] w-full text-ink-2 font-normal">2 CR</div>
-              </div>
-              <div className="w-[90px] shrink-0 h-full flex gap-[6px] px-[12px] items-center">
-                <div className="text-[13px] leading-[18px] flex-1 text-ink font-normal">5 md</div>
-              </div>
-              <div className="w-[110px] shrink-0 h-full flex gap-[6px] px-[12px] items-center">
-                <div className="size-[24px] shrink-0 flex justify-center items-center bg-primary rounded-full">
-                  <div className="text-[9px] text-white font-semibold whitespace-nowrap">SR</div>
-                </div>
-                <div className="text-[13px] text-ink font-normal whitespace-nowrap">Sari</div>
-              </div>
-              <div className="w-[130px] shrink-0 h-full flex gap-[6px] px-[12px] items-center">
-                <div className="w-fit shrink-0 h-fit flex gap-[6px] py-[2px] px-[8px] items-center bg-success-tint rounded-full">
-                  <div className="size-[6px] shrink-0 bg-success-dark rounded-[50%]" />
-                  <div className="text-[11px] text-success-dark font-semibold whitespace-nowrap">Dipublish</div>
-                </div>
-              </div>
-              <div className="w-[150px] shrink-0 h-full flex gap-[4px] px-[12px] items-center">
-                <div className="size-[28px] shrink-0 flex justify-center items-center bg-success-tint rounded-[6px]">
-                  <EyeIcon className="size-[14px] shrink-0 text-[#15803D]" />
-                </div>
-                <div className="size-[28px] shrink-0 flex justify-center items-center bg-line-2 rounded-[6px]">
-                  <FileTextIcon className="size-[14px] shrink-0 text-ink-soft" />
-                </div>
-              </div>
-            </Link>
-            </div>
-            <TablePagination summary="Menampilkan 1–4 dari 6 data" pageCount={2} />
-          </div>
+    <>
+      <DesktopTopbar title={t("title")} subtitle={t("subtitle")} />
+      {/* Content */}
+      <div className="w-full h-fit shrink-0 flex flex-col gap-[24px] p-[32px] items-start max-md:p-[16px]">
+        <div className="w-full h-fit shrink-0 flex gap-[16px] items-start flex-wrap">
+          <KpiCard icon={PackageIcon} label={t("kpi.ready")} value={p.kpi.ready} note={p.kpi.ready ? t("kpi.readyNote") : t("kpi.none")} noteTone={p.kpi.ready ? "text-warning-dark" : "text-ink-2"} />
+          <KpiCard icon={FilePenLineIcon} label={t("kpi.drafts")} value={p.kpi.drafts} note={p.kpi.latestDraft ?? "—"} />
+          <KpiCard
+            icon={RocketIcon}
+            label={t("kpi.publishedMonth")}
+            value={p.kpi.publishedMonth}
+            note={p.kpi.latestPublished ? t("kpi.publishedNote", { version: p.kpi.latestPublished, count: p.kpi.publishedMonthTickets }) : t("kpi.none")}
+            noteTone={p.kpi.publishedMonth ? "text-success" : "text-ink-2"}
+          />
+          <KpiCard icon={WalletIcon} label={t("kpi.consumed")} value={t("md", { value: d.num(p.kpi.consumedMonth) })} note={t("kpi.consumedNote")} />
         </div>
+        <nav aria-label={t("filterLabel")} className="w-full h-fit shrink-0 flex gap-[8px] items-center overflow-x-auto no-scrollbar max-w-full min-w-0 flex-wrap">
+          <FilterChip href="/t-d09a" active={p.status === null}>
+            {t("chip", { label: t("chips.all"), count: p.counts.all })}
+          </FilterChip>
+          <FilterChip href="/t-d09a?status=draft" active={p.status === "draft"}>
+            {t("chip", { label: L.releaseStatus("draft"), count: p.counts.draft })}
+          </FilterChip>
+          <FilterChip href="/t-d09a?status=published" active={p.status === "published"}>
+            {t("chip", { label: L.releaseStatus("published"), count: p.counts.published })}
+          </FilterChip>
+          <div className="flex-1 h-[1px] flex items-start" />
+          {p.canCreate && (
+            <Button href="/t-d09" icon={PlusIcon}>
+              {t("create")}
+            </Button>
+          )}
+        </nav>
+        <Card as="div" padded={false} className="h-fit shrink-0">
+          <DocTable
+            updatedAt={tt("updatedAt", { time: f.time(new Date()) })}
+            label={t("tableLabel")}
+            columns={columns}
+            rows={rows}
+            minWidth={1128}
+            table="releases"
+            total={p.total}
+            notFound={p.notFound}
+            canExport={p.canExport}
+            exportName="Release"
+            summary={tt("summary", { from, to, total: p.total })}
+            pageCount={p.pageCount}
+            emptyText={t("empty")}
+          />
+        </Card>
       </div>
-    </div>
+    </>
   );
 }

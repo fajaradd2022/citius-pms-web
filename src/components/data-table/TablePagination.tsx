@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useTranslations } from "next-intl";
 
 /**
  * Bagian bawah tabel standar (PRD §12.6e): ringkasan "Menampilkan x–y dari n data" di kiri,
@@ -11,6 +13,8 @@ type TablePaginationProps = {
   pageCount: number;
   page?: number;
   onPageChange?: (page: number) => void;
+  /** Mode server: halaman disimpan di URL `?page=` (Refresh tidak mengubah halaman aktif). */
+  urlState?: boolean;
 };
 
 function pageItems(page: number, pageCount: number): (number | "gap")[] {
@@ -23,13 +27,23 @@ function pageItems(page: number, pageCount: number): (number | "gap")[] {
 const CELL = "flex size-[30px] shrink-0 items-center justify-center rounded-[7px] text-[12px] font-semibold";
 const IDLE = `${CELL} text-ink-2 outline outline-offset-[-0.5px] outline-line hover:bg-canvas disabled:opacity-40 disabled:hover:bg-transparent`;
 
-export function TablePagination({ summary, pageCount, page: controlled, onPageChange }: TablePaginationProps) {
+export function TablePagination({ summary, pageCount, page: controlled, onPageChange, urlState }: TablePaginationProps) {
+  const t = useTranslations("table");
+  const router = useRouter();
+  const pathname = usePathname();
+  const params = useSearchParams();
   const [own, setOwn] = useState(1);
-  const page = controlled ?? own;
+  const page = controlled ?? (urlState ? Number(params.get("page") ?? 1) : own);
   const go = (p: number) => {
     const next = Math.min(Math.max(1, p), pageCount);
     setOwn(next);
     onPageChange?.(next);
+    if (urlState) {
+      const q = new URLSearchParams(params);
+      if (next === 1) q.delete("page");
+      else q.set("page", String(next));
+      router.replace(`${pathname}${q.size ? `?${q}` : ""}`, { scroll: false });
+    }
   };
   const nav = (label: string, aria: string, target: number, disabled: boolean) => (
     <button type="button" aria-label={aria} disabled={disabled} onClick={() => go(target)} className={IDLE}>
@@ -40,9 +54,9 @@ export function TablePagination({ summary, pageCount, page: controlled, onPageCh
     <div data-pagination className="flex w-full shrink-0 items-center px-[16px] py-[12px] print:hidden">
       <div className="whitespace-nowrap text-[12px] text-ink-2">{summary}</div>
       <div className="flex-1" />
-      <nav aria-label="Paginasi" className="flex shrink-0 items-center gap-[4px]">
-        {nav("«", "Halaman pertama", 1, page === 1)}
-        {nav("‹", "Halaman sebelumnya", page - 1, page === 1)}
+      <nav aria-label={t("pagination")} className="flex shrink-0 items-center gap-[4px]">
+        {nav("«", t("firstPage"), 1, page === 1)}
+        {nav("‹", t("prevPage"), page - 1, page === 1)}
         {pageItems(page, pageCount).map((p, i) =>
           p === "gap" ? (
             <span key={`gap-${i}`} className={`${CELL} text-ink-3`}>
@@ -60,8 +74,8 @@ export function TablePagination({ summary, pageCount, page: controlled, onPageCh
             </button>
           ),
         )}
-        {nav("›", "Halaman berikutnya", page + 1, page === pageCount)}
-        {nav("»", "Halaman terakhir", pageCount, page === pageCount)}
+        {nav("›", t("nextPage"), page + 1, page === pageCount)}
+        {nav("»", t("lastPage"), pageCount, page === pageCount)}
       </nav>
     </div>
   );

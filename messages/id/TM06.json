@@ -1,0 +1,12 @@
+{
+  "received": "Masuk {age} lalu",
+  "actions": "Tindakan tiket",
+  "suggested": "Saran: {type}",
+  "urgency": "Urgensi {urgency}",
+  "legacy": "No. lama {number}",
+  "askWa": "Tanya via WA",
+  "discussion": "Diskusi",
+  "problem": "Masalah",
+  "expected": "Harapan",
+  "followUp": "Catatan tindak lanjut (tampil ke customer)"
+}

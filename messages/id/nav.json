@@ -1,0 +1,41 @@
+{
+  "appSubtitleCustomer": "Intraweb DSSP",
+  "appSubtitleTeam": "Tim Citius · Console",
+  "mainMenu": "Menu utama",
+  "createTicket": "Buat Tiket",
+  "collapse": "Ciutkan / lebarkan sidebar (Ctrl+B)",
+  "openMenu": "Buka menu",
+  "closeMenu": "Tutup menu",
+  "accountOf": "{name} · Akun",
+  "customer": {
+    "Beranda": "Beranda",
+    "Tiket": "Tiket",
+    "MoU": "MoU",
+    "UAT": "UAT",
+    "Rilis": "Rilis",
+    "Laporan": "Laporan",
+    "Akun": "Akun"
+  },
+  "team": {
+    "Dashboard": "Dashboard",
+    "Tugas Saya": "Tugas Saya",
+    "Inbox Tiket": "Inbox Tiket",
+    "Board": "Board",
+    "MoU": "MoU",
+    "Kredit": "Kredit",
+    "Release": "Release",
+    "Laporan": "Laporan",
+    "Master Data": "Master Data",
+    "Pengaturan": "Pengaturan",
+    "Audit Log": "Audit Log"
+  },
+  "tabs": {
+    "Beranda": "Beranda",
+    "Tiket": "Tiket",
+    "MoU": "MoU",
+    "UAT": "UAT",
+    "Dashboard": "Dashboard",
+    "Tugas": "Tugas",
+    "Board": "Board"
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "title": "Working Hours",
+  "banner": "Used to calculate every SLA (working hours & days, WIB time zone).",
+  "workdays": "WORKING DAYS",
+  "monFri": "Monday – Friday",
+  "partial": "Some days active",
+  "start": "Start time",
+  "end": "End time",
+  "sat": "Saturday",
+  "sun": "Sunday",
+  "holiday": {
+    "group": "HOLIDAYS · {count} UPCOMING",
+    "hidePast": "Hide past",
+    "showPast": "Show {count} past",
+    "empty": "No upcoming holidays yet.",
+    "collective": "Collective leave",
+    "holiday": "Holiday",
+    "deleteTitle": "Delete holiday {date}?",
+    "deleteDesc": "{name} will no longer count as a holiday.",
+    "deleteLabel": "Delete {name}",
+    "add": "Add holiday",
+    "addTitle": "Add holiday",
+    "addHint": "An existing date gets its name updated",
+    "date": "Date",
+    "name": "Description",
+    "namePlaceholder": "Christmas Day / Collective leave",
+    "saved": "Holiday saved",
+    "deleted": "Holiday deleted"
+  }
+}

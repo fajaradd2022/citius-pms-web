@@ -1,0 +1,13 @@
+{
+  "justNow": "now",
+  "minutesAgo": "{n} min",
+  "hoursAgo": "{n} h",
+  "yesterday": "Yesterday",
+  "daysAgo": "{n} days",
+  "durMinutes": "{m} min",
+  "durHours": "{h} h",
+  "durHoursMinutes": "{h} h {m} min",
+  "durDaysHours": "{d} d {h} h",
+  "overdue": "{duration} overdue",
+  "wib": "WIB"
+}

@@ -1,0 +1,38 @@
+{
+  "title": "Release",
+  "subtitle": "Dokumen Version Release ke production",
+  "kpi": {
+    "ready": "Tiket menunggu rilis",
+    "readyNote": "UAT OK · siap dimasukkan",
+    "none": "Belum ada",
+    "drafts": "Release draft",
+    "publishedMonth": "Dipublish bulan ini",
+    "publishedNote": "{version} · {count} tiket",
+    "consumed": "Kredit dipotong (POTONG)",
+    "consumedNote": "dari rilis bulan ini"
+  },
+  "filterLabel": "Filter status",
+  "chip": "{label} · {count}",
+  "chips": { "all": "Semua" },
+  "create": "Buat Release",
+  "cols": {
+    "version": "Versi",
+    "date": "Tanggal rilis",
+    "summary": "Ringkasan",
+    "tickets": "Tiket",
+    "md": "Mandays",
+    "by": "Dibuat",
+    "status": "Status",
+    "actions": "Aksi"
+  },
+  "mix": { "bug": "{count} Bug", "cr": "{count} CR", "other": "{count} lainnya" },
+  "planned": "Rencana rilis",
+  "publishedBy": "Dipublish oleh {name}",
+  "ticketCount": "{count} tiket",
+  "md": "{value} md",
+  "view": "Lihat",
+  "edit": "Ubah",
+  "pdf": "PDF Release Doc",
+  "tableLabel": "Daftar Release",
+  "empty": "Belum ada Release pada filter ini."
+}

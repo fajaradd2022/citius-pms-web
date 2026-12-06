@@ -1,0 +1,12 @@
+{
+  "title": "MoU",
+  "banner": "The signer is determined by the MoU's TOTAL mandays.",
+  "signer": "SIGNER",
+  "picMax": "PIC mandays limit",
+  "picMaxHint": "MoU total ≤ limit → DSSP PIC; above the limit → DSSP Approver",
+  "document": "DOCUMENT",
+  "numberFormat": "MoU number format",
+  "numberFormatHint": "Automatic, doesn't reset monthly",
+  "terms": "MoU terms",
+  "termsHint": "Printed in the Terms section of the MoU document (PDF)"
+}

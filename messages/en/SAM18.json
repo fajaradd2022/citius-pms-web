@@ -1,0 +1,54 @@
+{
+  "title": "Edit Permissions",
+  "more": "More menu",
+  "menu": {
+    "editInfo": "Edit name & description",
+    "duplicate": "Duplicate role",
+    "delete": "Delete role",
+    "deleteBlocked": "Delete ({count, plural, one {# user} other {# users}} left)"
+  },
+  "customer": "Customer",
+  "stats": "{party} · {users, plural, one {# user} other {# users}} · {granted}/{total} permissions",
+  "editName": "Edit role name",
+  "locked": "Locked",
+  "copyFrom": "Copy from…",
+  "reset": {
+    "title": "Reset {name} to default?",
+    "description": "All of this role's permissions go back to the PRD defaults. Unsaved changes are lost too.",
+    "confirm": "Reset to default"
+  },
+  "lockedBanner": "The Super Admin role is locked – it always has every permission so the system never loses its admin.",
+  "customerBanner": "Customer roles are limited to the \"Own organization\" scope and can never use internal team menus, even if ticked.",
+  "groupStats": "{menus, plural, one {# menu} other {# menus}} · {granted}/{total} permissions",
+  "superAdminOnly": "Super Admin only",
+  "notForCustomer": "Not for customers",
+  "notApplicable": "Not applicable to this menu",
+  "scope": "Data scope",
+  "scopeLabel": "{feature} data scope",
+  "save": "Save permissions",
+  "noChanges": "No changes",
+  "copy": {
+    "label": "Copy permissions from another role",
+    "subtitle": "The selected role's permissions replace the current ticks (not saved yet)",
+    "done": "Permissions copied from {name}",
+    "doneDesc": "Review, then tap Save permissions."
+  },
+  "info": {
+    "title": "Edit role",
+    "name": "Role name",
+    "description": "Description",
+    "descriptionLabel": "Role description"
+  },
+  "del": {
+    "title": "Delete role {name}?",
+    "description": "A custom role with no users is deleted permanently. Recorded in the Audit Log."
+  },
+  "toast": {
+    "saved": "Permissions saved · {count, plural, one {# menu} other {# menus}} changed",
+    "savedDesc": "Takes effect when users open/refresh the app.",
+    "reset": "Permissions reset to default",
+    "duplicated": "Role duplicated",
+    "deleted": "Role deleted",
+    "infoSaved": "Role name saved"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "tickets": "{count} tiket",
+  "create": "Buat Release",
+  "ready": "{count} tiket UAT OK menunggu dimasukkan ke Release",
+  "empty": "Belum ada Release.",
+  "continue": "Lanjutkan"
+}

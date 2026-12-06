@@ -1,0 +1,15 @@
+{
+  "downloadPdf": "Unduh PDF",
+  "totalEstimate": "Total estimasi",
+  "mandaysValue": "{value} mandays",
+  "availableAfter": "Tersedia → setelah rilis",
+  "scheduleLine": "Jadwal {range}",
+  "workDays": "{days} HK",
+  "crInMou": "{count} Change Request dalam MoU ini",
+  "showScope": "Lihat rincian ruang lingkup",
+  "hideScope": "Sembunyikan rincian",
+  "scope": "Ruang lingkup",
+  "outOfScope": "Di luar lingkup",
+  "schedule": "Jadwal",
+  "signNote": "Dengan menyetujui, {value} mandays dialokasikan ke MoU ini dan pengerjaan dimulai. Kredit baru dipotong saat rilis."
+}

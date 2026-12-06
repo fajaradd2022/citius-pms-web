@@ -1,0 +1,18 @@
+{
+  "hello": "Halo, {name}",
+  "needAction": "Perlu tindakan Anda",
+  "kind": {
+    "mou": "MoU siap ditandatangani",
+    "info": "Butuh info Anda",
+    "uat": "Siap dicek (UAT)"
+  },
+  "cta": {
+    "mou": "Tanda Tangani",
+    "info": "Jawab",
+    "uat": "Mulai UAT"
+  },
+  "view": "Lihat",
+  "mouTitle": "{count} CR · total {mandays} mandays",
+  "noAction": "Tidak ada yang perlu Anda lakukan.",
+  "activeTickets": "Tiket aktif"
+}

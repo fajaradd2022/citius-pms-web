@@ -1,0 +1,22 @@
+{
+  "title": "WhatsApp",
+  "subtitle": "Templates & WAHA status",
+  "session": "session {session}",
+  "queue": "queued {queued} · failed {failed}",
+  "log": "RECENT MESSAGE LOG",
+  "group": "WA group",
+  "attempts": "{count, plural, one {# attempt} other {# attempts}}",
+  "status": { "queued": "Queued", "sent": "Sent", "failed": "Failed" },
+  "langLabel": "Template language",
+  "lang": { "id": "Indonesian", "en": "English" },
+  "templates": "MESSAGE TEMPLATES · {count}",
+  "builtIn": "Default",
+  "editLabel": "Edit template",
+  "body": "Template body",
+  "save": "Save template",
+  "varsHelp": "Variables are written in curly braces, e.g. <code>no_tiket</code>, <code>judul</code>, <code>link</code>. The first line becomes the in-app notification title.",
+  "send": "Send this message",
+  "sendHint": "Off = this event doesn't send a WA message.",
+  "activeLabel": "Template active",
+  "toast": { "saved": "Template saved" }
+}

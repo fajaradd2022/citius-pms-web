@@ -1,0 +1,41 @@
+{
+  "appSubtitleCustomer": "Intraweb DSSP",
+  "appSubtitleTeam": "Citius Team · Console",
+  "mainMenu": "Main menu",
+  "createTicket": "New Ticket",
+  "collapse": "Collapse / expand sidebar (Ctrl+B)",
+  "openMenu": "Open menu",
+  "closeMenu": "Close menu",
+  "accountOf": "{name} · Account",
+  "customer": {
+    "Beranda": "Home",
+    "Tiket": "Tickets",
+    "MoU": "MoU",
+    "UAT": "UAT",
+    "Rilis": "Releases",
+    "Laporan": "Reports",
+    "Akun": "Account"
+  },
+  "team": {
+    "Dashboard": "Dashboard",
+    "Tugas Saya": "My Tasks",
+    "Inbox Tiket": "Ticket Inbox",
+    "Board": "Board",
+    "MoU": "MoU",
+    "Kredit": "Credit",
+    "Release": "Release",
+    "Laporan": "Reports",
+    "Master Data": "Master Data",
+    "Pengaturan": "Settings",
+    "Audit Log": "Audit Log"
+  },
+  "tabs": {
+    "Beranda": "Home",
+    "Tiket": "Tickets",
+    "MoU": "MoU",
+    "UAT": "UAT",
+    "Dashboard": "Dashboard",
+    "Tugas": "Tasks",
+    "Board": "Board"
+  }
+}

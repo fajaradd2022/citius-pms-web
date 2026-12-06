@@ -1,0 +1,77 @@
+# Citius PMS - layanan (PRD §13.1).
+# Dev   : `docker compose up -d postgres`                   (cukup database; app & worker jalan via npm)
+#         `docker compose --profile wa up -d`               (+ WAHA untuk kirim WhatsApp sungguhan)
+# Prod  : `docker compose --profile prod --profile wa up -d --build`
+#         (app + worker + migrasi otomatis; pasang reverse proxy HTTPS (Nginx/Caddy) ke port 3000)
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: pms
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-pms}
+      POSTGRES_DB: pms
+      TZ: Asia/Jakarta
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pms -d pms"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  migrate:
+    build: .
+    profiles: ["prod"]
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://pms:${POSTGRES_PASSWORD:-pms}@postgres:5432/pms
+    command: ["npx", "tsx", "src/server/db/migrate.ts"]
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  app:
+    build: .
+    profiles: ["prod"]
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://pms:${POSTGRES_PASSWORD:-pms}@postgres:5432/pms
+      STORAGE_DIR: /data/storage
+    ports:
+      - "3000:3000"
+    volumes:
+      - storage:/data/storage
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+
+  worker:
+    build: .
+    profiles: ["prod"]
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://pms:${POSTGRES_PASSWORD:-pms}@postgres:5432/pms
+      WAHA_URL: ${WAHA_URL:-http://waha:3000}
+    command: ["npx", "tsx", "src/worker/index.ts"]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+
+  waha:
+    image: devlikeapro/waha:latest
+    profiles: ["wa"]
+    restart: unless-stopped
+    environment:
+      WHATSAPP_API_KEY: ${WAHA_API_KEY:-change-me}
+      WHATSAPP_DEFAULT_ENGINE: WEBJS
+    ports:
+      - "3100:3000"
+    volumes:
+      - waha:/app/.sessions
+
+volumes:
+  pgdata:
+  storage:
+  waha:

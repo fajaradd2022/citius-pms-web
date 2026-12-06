@@ -7,3 +7,7 @@ next-env.d.ts
 
 # Windows / Google Drive
 desktop.ini
+
+# Env & data lokal
+.env
+storage/

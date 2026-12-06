@@ -1,0 +1,16 @@
+{
+  "title": "Credit",
+  "banner": "MoU mandays stay in the available balance until release. The system runs the automatic top-up at the start of each period.",
+  "group": "BALANCE & PERIOD",
+  "initial": "Opening balance per period",
+  "period": "Period",
+  "periodHint": "Period type + start date",
+  "monthly": "Monthly",
+  "yearly": "Yearly",
+  "startDate": "Start date",
+  "remainder": "End-of-period remainder",
+  "carry": "Carried over to the next period",
+  "expire": "Expires",
+  "carryMax": "Max. carried over",
+  "carryMaxHint": "Not used when the remainder expires"
+}

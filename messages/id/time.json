@@ -1,0 +1,13 @@
+{
+  "justNow": "baru",
+  "minutesAgo": "{n} mnt",
+  "hoursAgo": "{n} jam",
+  "yesterday": "Kemarin",
+  "daysAgo": "{n} hari",
+  "durMinutes": "{m} mnt",
+  "durHours": "{h} jam",
+  "durHoursMinutes": "{h} jam {m} mnt",
+  "durDaysHours": "{d} hari {h} jam",
+  "overdue": "lewat {duration}",
+  "wib": "WIB"
+}

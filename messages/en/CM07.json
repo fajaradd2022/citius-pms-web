@@ -1,0 +1,12 @@
+{
+  "reportedBy": "Reported by {name} · {date} WIB",
+  "problem": "Problem",
+  "expected": "Expected",
+  "baseline": "Reference",
+  "followUp": "Follow-up",
+  "release": "Release",
+  "legacy": "Old no.",
+  "replaces": "Replaces",
+  "discussion": "Discussion",
+  "messages": "{count, plural, one {# message} other {# messages}}"
+}

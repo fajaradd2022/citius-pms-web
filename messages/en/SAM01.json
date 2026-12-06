@@ -1,0 +1,17 @@
+{
+  "title": "Master Data",
+  "subtitle": "Super Admin",
+  "users": { "title": "Users & Roles", "desc": "{total, plural, one {# user} other {# users}} ({active} active) · {roles, plural, one {# role} other {# roles}} · reset password, revoke sessions" },
+  "roles": { "title": "Roles & Permissions", "desc": "{count, plural, one {# role} other {# roles}} · set permissions per menu & feature" },
+  "modules": { "title": "Modules & Keywords", "desc": "{active, plural, one {# active module} other {# active modules}}", "descInactive": "{active, plural, one {# active module} other {# active modules}} · {inactive} inactive" },
+  "templates": { "title": "WA Templates & WAHA Status", "desc": "{count, plural, one {# template} other {# templates}} · {waha}" },
+  "holidays": { "title": "Holidays", "desc": "{count, plural, one {# upcoming holiday} other {# upcoming holidays}} · follows Settings → Working Hours" },
+  "waha": {
+    "connected": "WAHA connected",
+    "scan_qr": "WAHA needs a QR scan",
+    "disconnected": "WAHA disconnected",
+    "error": "WAHA unreachable",
+    "dryRun": "WAHA not configured",
+    "unknown": "WAHA status"
+  }
+}

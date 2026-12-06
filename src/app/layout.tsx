@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
+import { NextIntlClientProvider } from "next-intl";
+import { getLocale } from "next-intl/server";
 import "./globals.css";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
@@ -19,12 +21,14 @@ export const viewport: Viewport = {
 /** Pulihkan status sidebar (diciutkan/lebar) sebelum halaman tampil, agar tidak berkedip. */
 const restoreSidebar = `try{document.documentElement.dataset.sidebar=localStorage.getItem("pms-sidebar")||"expanded"}catch(e){}`;
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  const locale = await getLocale();
   return (
-    <html lang="id" className={inter.variable} data-drawer="closed" suppressHydrationWarning>
+    <html lang={locale} className={inter.variable} data-drawer="closed" suppressHydrationWarning>
       <body>
         <script dangerouslySetInnerHTML={{ __html: restoreSidebar }} />
-        {children}
+        {/* Pesan & bahasa dari src/i18n/request.ts diteruskan otomatis ke client component. */}
+        <NextIntlClientProvider>{children}</NextIntlClientProvider>
       </body>
     </html>
   );

@@ -1,0 +1,6 @@
+{
+  "title": "Account",
+  "subtitle": "Profile, WhatsApp number & personal notifications · opened from the user box in the sidebar",
+  "username": "username: {username}",
+  "stats": { "activeCards": "Active cards", "doneMonth": "Done this month", "onTime": "On time" }
+}

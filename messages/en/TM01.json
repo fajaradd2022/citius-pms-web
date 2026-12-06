@@ -1,0 +1,24 @@
+{
+  "kind": {
+    "card": "Card",
+    "ticket": "Ticket",
+    "mou": "MoU"
+  },
+  "paused": "SLA paused",
+  "tabs": {
+    "all": "Active · {count}",
+    "card": "Cards · {count}",
+    "ticket": "Tickets/MoU · {count}"
+  },
+  "tabsLabel": "Task type",
+  "hello": "Hi, {name}",
+  "notifications": "Notifications",
+  "account": "Account",
+  "more": "More menu",
+  "today": "Today",
+  "late": "Overdue",
+  "warn": "Almost due",
+  "next": "Upcoming",
+  "emptyTitle": "No tasks",
+  "emptyBody": "You're all caught up. New cards & tickets will show up here."
+}

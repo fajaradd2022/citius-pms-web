@@ -1,0 +1,38 @@
+{
+  "breadcrumb": "Inbox Tiket / Detail",
+  "askWa": "Tanya via WA",
+  "waMessage": "Halo Pak/Bu {name}, terkait tiket {number} – {title}, kami perlu info tambahan: ",
+  "priority": "Prioritas {priority} · {level}",
+  "replaces": "Pengganti dari {number}",
+  "replacedBy": "Diganti oleh {number}",
+  "urgency": "Urgensi {urgency}",
+  "summary": "Ringkasan Tiket",
+  "description": "Deskripsi Masalah",
+  "expected": "Hasil yang Diharapkan",
+  "sla": {
+    "title": "SLA",
+    "titleTimer": "SLA {label} (target {target})",
+    "paused": "Dijeda",
+    "remaining": "{duration} tersisa",
+    "done": "Selesai",
+    "none": "Tidak ada timer aktif",
+    "other": "{label}: {state}",
+    "responsePending": "Respon awal: belum direspon",
+    "responseOnTime": "Respon awal: {duration} ✓ tepat waktu",
+    "responseLate": "Respon awal: {duration} · terlambat"
+  },
+  "links": {
+    "title": "Tautan",
+    "card": "Kartu Kanban",
+    "noCard": "— (belum ada)",
+    "mou": "No. MoU",
+    "release": "Release",
+    "baseline": "Acuan Baseline",
+    "legacy": "No. Tiket Lama"
+  },
+  "audit": {
+    "title": "Audit",
+    "created": "Tiket dibuat ({status})",
+    "changed": "Perubahan"
+  }
+}

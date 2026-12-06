@@ -1,0 +1,25 @@
+{
+  "title": "Master Data",
+  "subtitle": "Managed by Super Admin",
+  "wahaStatus": "WAHA Status",
+  "sender": "Sender number",
+  "session": "Session",
+  "supportGroup": "Support group",
+  "notSet": "Not set",
+  "rateLimit": "Rate limit",
+  "rateValue": "1 message / {seconds} sec",
+  "reminderHours": "Reminder sending hours",
+  "reminderValue": "{start}–{end} WIB",
+  "outbox": {
+    "title": "Outbox (last 100 messages)",
+    "empty": "No messages yet.",
+    "failed": "failed ({n}/3)",
+    "retry": "retry {n}/3",
+    "status": {
+      "sent": "sent",
+      "queued": "queued"
+    },
+    "group": "Group",
+    "dm": "Direct {name}"
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "title": "Tiket",
+  "banner": "Kata kunci untuk menebak Jenis permintaan di halaman Buat Tiket (tanpa AI).",
+  "keywords": "KATA KUNCI",
+  "type": {
+    "BUG": "Ada error",
+    "CR": "Minta perubahan",
+    "QUESTION": "Tanya"
+  },
+  "keywordCount": "{count} kata kunci",
+  "noKeywords": "Belum ada kata kunci.",
+  "removeKeyword": "Hapus {keyword}",
+  "addKeyword": "Tambah kata kunci…",
+  "addKeywordLabel": "Tambah kata kunci {type}",
+  "synonyms": "SINONIM (NORMALISASI EJAAN)",
+  "synonymRow": "Kata → diganti menjadi",
+  "synonymHint": "Mis. rubah → ubah, gk → tidak",
+  "removeSynonym": "Hapus sinonim {word}",
+  "from": "Kata asal",
+  "fromPlaceholder": "rubah",
+  "to": "Kata baku",
+  "toPlaceholder": "ubah",
+  "addSynonym": "Tambah sinonim",
+  "draft": "DRAF",
+  "draftExpiry": "Draf tiket kedaluwarsa",
+  "draftExpiryHint": "Draf Buat Tiket yang tidak dikirim dihapus setelah",
+  "days": "hari",
+  "draftInvalid": "Isi jumlah hari (bilangan bulat > 0)."
+}

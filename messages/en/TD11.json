@@ -1,0 +1,29 @@
+{
+  "sla": {
+    "info": "SLA changes apply to tickets/stages started after saving. Tickets in progress keep the old values."
+  },
+  "workHours": {
+    "info": "Working hours & holidays are used to calculate all SLAs (working hours / WD). Changes apply to stages started after saving."
+  },
+  "mou": {
+    "info": "The signer rule uses the TOTAL MoU mandays (all CR items)."
+  },
+  "credit": {
+    "info": "The credit balance is checked against the MoU total. MoU mandays stay counted in the available balance until the release is published."
+  },
+  "ticket": {
+    "info": "Keywords are used to guess the request type on the New Ticket page. Customers can still change it on the Summary Card."
+  },
+  "whatsapp": {
+    "info": "Message templates (ID/EN) are managed in Master Data → WA Templates & WAHA Status."
+  },
+  "general": {
+    "info": "The default language is used for new users and WA group messages. The APK link appears on the install prompt screen & Account menu."
+  },
+  "ai": {
+    "info": "Without AI, the New Ticket page still works with step-by-step questions + keywords (Tickets tab)."
+  },
+  "api": {
+    "info": "API keys let other systems (e.g. Intraweb DSSP) create tickets & read statuses. A key is shown only once, when it is created."
+  }
+}
