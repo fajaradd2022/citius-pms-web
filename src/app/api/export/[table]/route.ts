@@ -6,7 +6,7 @@ import { tablePdf } from "@/server/pdf/documents";
 import { getLocale } from "next-intl/server";
 import type { Locale } from "@/i18n/config";
 
-/** GET /api/export/<tickets|audit|ledger|mous|releases|users|sla-report|monthly>?format=xlsx|pdf&cols=…&q=… */
+/** GET /api/export/<tickets|audit|ledger|mous|releases|users|sla-report|monthly|tasks|cards|modules|api-keys>?format=xlsx|pdf&cols=…&q=… */
 export async function GET(req: Request, ctx: { params: Promise<{ table: string }> }) {
   return handle(async () => {
     const v = await requireViewer();

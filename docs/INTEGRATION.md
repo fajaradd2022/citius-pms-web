@@ -1,5 +1,7 @@
 # Integrasi Frontend ↔ Backend (Citius PMS)
 
+> Ringkasan cepat. Referensi lengkap: [docs/README.md](README.md) (bab 06–10).
+
 Panduan menyambungkan layar (`src/screens/**`) ke backend. Acuan aturan bisnis: `PRD-Project-Management-System-DSSP.md`.
 Contoh yang sudah jadi dan wajib ditiru: **C-D03** (tabel) dan **C-D04** (detail + aksi).
 
@@ -64,7 +66,8 @@ const { call, pending } = useAction(uatAcceptAction, { success: "Hasil UAT sesua
 ## 4. Tabel standar (PRD §12.6)
 
 - `TableToolbar` dengan prop `server={{ table, total, notFound, canExport, columnKeys }}` → pencarian/ukuran halaman di URL,
-  Excel/PDF = `/api/export/<table>` (tickets, audit, ledger, mous, releases, users, sla-report, monthly).
+  Excel/PDF = `/api/export/<table>` (tickets, audit, ledger, mous, releases, users, sla-report, monthly, tasks, cards,
+  modules, api-keys). Tabel yang datanya disaring di browser memakai `exportTable={{ table, columnKeys }}`.
 - `TablePagination urlState`, header urut `SortHeader sortKey="…"` (URL `sort`/`dir`).
 - Customer tidak pernah melihat: Status Respon, SLA, Analisis Developer, komentar internal, Kanban (service sudah membuangnya).
 
@@ -112,9 +115,10 @@ validasi ulang, commit, file baris gagal) · `GET /api/mous/:number/pdf` · `GET
   `const sys = useSystemText(); sys(t.followUpNote)` (`src/i18n/system-text.ts`). Teks sistem baru di service →
   tambahkan ke `EXACT`/`PATTERNS` di file itu. Teks tulisan manusia tidak cocok pola sehingga tampil apa adanya.
 - Notifikasi in-app menyimpan `vars` template; `listNotifications` merender ulang judul & isi dengan template bahasa
-  akun pembaca saat ini, dan `localizeVars` melokalkan teks sistem & tanggal (`12 Des 2026`) di variabel -
+  akun pembaca saat ini, dan `localizeVars` ([notify.ts](../src/server/notify.ts), memakai `localizeVar` dari `system-text.ts`) melokalkan teks sistem & tanggal (`12 Des 2026`) di variabel -
   juga untuk pesan WA per penerima.
-- Judul tab (`metadata.title`) masih kode layar + nama Indonesia (dipakai sebagai referensi PRD).
+- Judul tab: `export const generateMetadata = screenMetadata("C-D03")` - nama halaman dari katalog `meta` dalam bahasa
+  aktif; kode layar hanya tampil di mode mockup (`NEXT_PUBLIC_DEVICE_FRAME`).
 - `npx tsx --test tests/i18n.test.ts` memastikan kunci & placeholder `id` = `en`.
 
 ## 8. Verifikasi

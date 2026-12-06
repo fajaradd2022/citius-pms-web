@@ -11,6 +11,9 @@ Excel, laporan, Pengaturan, Audit Log, API key & webhook. Pola integrasi: **`doc
 
 ---
 
+> **Dokumentasi pengembang lengkap**: [docs/README.md](docs/README.md) - arsitektur, setup, database, auth & RBAC,
+> alur bisnis, notifikasi & worker, API, frontend, i18n, testing, Android, deploy, dan konvensi.
+
 ## 1. Menjalankan (pengembangan)
 
 Kebutuhan: **Node.js 20.9+** (diuji Node 24), npm, **Docker Desktop** (untuk PostgreSQL).
@@ -151,7 +154,7 @@ Catatan teknis:
 
 | Kebutuhan | Pakai |
 | --- | --- |
-| Dialog konfirmasi / sheet aksi | `<DialogTrigger dialog="tutup-cr">…</DialogTrigger>` - isi dialog di `components/dialogs/registry.tsx` (alasan wajib, checklist, toast hasil) |
+| Dialog konfirmasi / sheet aksi | `<ConfirmButton spec={{ title, reason, ack, confirm }} onConfirm={…}>` (`components/app/confirm-dialog.tsx`) - alasan wajib ≥ 10 karakter, checklist, tombol nonaktif sampai valid |
 | Notifikasi singkat | `toast("Judul", { description })` atau `<ToastButton message="…">` (`components/ui/toast.tsx`) |
 | Saklar, centang, chip pilihan | `<Switch>`, `<Checkbox>`, `<ChoiceGroup>` + `<button data-choice>` (`components/ui/controls.tsx`) |
 | Tombol | `<Button variant size icon loading href>` - varian primary, secondary, soft, success, ghost; ukuran sm, md, lg / `buttonClass()` (`components/ui/button.tsx`) |
@@ -180,7 +183,47 @@ global ada di `globals.css`, dan semua animasi menghormati `prefers-reduced-moti
 5. **Form & interaksi** ✔ - semua tombol/input tersambung ke Server Action (validasi zod di service); yang tersisa
    tampilan saja hanya spesifikasi pola P-01…P-05.
 
-## 6. Membuat ulang dari mockup
+## 6. Aplikasi Android (Capacitor, PRD §13.2 Opsi A)
+
+APK memuat web app yang sudah ter-deploy (`server.url`), jadi setiap update website langsung berlaku di aplikasi
+tanpa rilis ulang APK. Proyek Android ada di `android/`, konfigurasi di `capacitor.config.ts`.
+
+| Fitur | Implementasi |
+| --- | --- |
+| Penanda aplikasi | User-agent `CitiusPMS-App/1.0` → server tidak menawarkan install APK di dalam aplikasi (§10.5) |
+| Link WA → aplikasi | App Links `autoVerify` untuk `https://<host>/t/…`, `/mou/…`, `/rilis/…`, `/board`, `/tugas`, `/tiket` + `/.well-known/assetlinks.json` (env `ANDROID_CERT_SHA256`) |
+| Di dalam aplikasi | `src/components/app/NativeBridge.tsx`: `appUrlOpen` → pindah halaman, tombol Back Android, status bar, splash |
+| Kamera | Kotak balasan tiket memakai `@capacitor/camera` di aplikasi (browser: input `capture`) |
+| Offline | `offline.html` lokal "Tidak ada koneksi - coba lagi" (`server.errorPath`) |
+| Unduh APK | `/download/pms.apk` = `public/download/pms.apk` (tidak di-commit) |
+
+**Build lewat Android Studio**
+
+1. Sinkronkan proyek (menulis URL server & halaman lokal, lalu `cap sync android`):
+   ```powershell
+   npm run cap:sync                                  # produksi: https://pms.citius.id
+   $env:CAP_SERVER_URL="http://10.0.2.2:3005"; npm run cap:sync   # uji di emulator → dev server Docker (port 3005)
+   ```
+   Ulangi setiap kali `capacitor.config.ts`, plugin Capacitor, atau URL server berubah.
+2. Buka `android/` di Android Studio (`npx cap open android`).
+3. **Settings → Build, Execution, Deployment → Build Tools → Gradle → Gradle JDK** = JDK **17–21**
+   (mis. `jbr-21`). JDK 25 bawaan Android Studio belum didukung Gradle 8.14.
+4. **Build → Generate Signed App Bundle / APK…** atau pilih varian `release` lalu **Build → Build APK(s)**.
+   Varian release otomatis ditandatangani dengan `android/keystore.properties` + `android/keystore/*.jks`
+   (keduanya **tidak** di-commit - simpan cadangannya di tempat aman; kehilangan keystore = APK baru tidak bisa
+   meng-update APK lama).
+5. Salin `android/app/build/outputs/apk/release/app-release.apk` → `public/download/pms.apk`, lalu deploy ulang
+   web (`docker compose --profile prod up -d --build`). Perbarui versi di Pengaturan → Umum (`apkVersion`).
+
+Properti Gradle opsional (`-P…` atau `android/gradle.properties`): `PMS_HOST` (host App Links, default
+`pms.citius.id`), `PMS_VERSION` (versionName, default `1.0.0`), `PMS_BUILD` (versionCode, naikkan setiap rilis).
+Atau dari terminal: `npm run apk:build` (sync + Gradle + salin ke `public/download/pms.apk`).
+
+> **Sidik jari sertifikat**: `ANDROID_CERT_SHA256` di `.env` server harus sama dengan sertifikat penandatangan APK
+> (`keytool -list -v -keystore android/keystore/pms-release.jks -alias citius-pms` → SHA256). Bila memakai keystore
+> lain, perbarui nilainya; bila tidak cocok, link WA tetap terbuka di browser (App Links gagal diverifikasi).
+
+## 7. Membuat ulang dari mockup
 
 Kalau desain di pen.dev berubah, export ulang layar ke `tools/pen-export/html/<nodeId>.html`
 (format *html-tailwind*), lalu jalankan:
