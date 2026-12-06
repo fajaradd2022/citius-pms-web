@@ -7,6 +7,7 @@
  * sesi login diganti `setTestViewer()` (tests/support). WhatsApp diuji sampai antrean `wa_outbox`
  * + worker mode dry-run (WAHA_URL kosong) - pengiriman ke WAHA sungguhan tidak diuji di sini.
  */
+import "./support/acceptance-env"; // HARUS pertama: arahkan DATABASE_URL ke database tes
 import "./support/register-stubs";
 import assert from "node:assert/strict";
 import { createHmac } from "node:crypto";
@@ -20,10 +21,8 @@ import { and, desc, eq, gt, inArray, isNull } from "drizzle-orm";
 import postgres from "postgres";
 import { setTestViewer } from "./support/dal";
 
-const baseUrl = process.env.DATABASE_URL!;
-const testUrl = baseUrl.replace(/\/([^/?]+)(\?|$)/, "/$1_acceptance_test$2");
-process.env.DATABASE_URL = testUrl;
-process.env.WAHA_URL = ""; // worker WA selalu dry-run di tes
+const baseUrl = process.env.PMS_BASE_DATABASE_URL!;
+const testUrl = process.env.DATABASE_URL!; // diatur ./support/acceptance-env
 const GROUP = "120363000000000001@g.us";
 
 let m: Awaited<ReturnType<typeof load>>;
@@ -140,10 +139,15 @@ before(async () => {
   const c = postgres(testUrl, { max: 1, onnotice: () => {} });
   await migrate(drizzle(c), { migrationsFolder: "./drizzle" });
   await c.end();
+  // Pengaman: seed() menghapus seluruh data - pastikan koneksi aplikasi memang ke database tes.
+  const { db } = await import("@/server/db");
+  const { sql } = await import("drizzle-orm");
+  const [{ name }] = (await db.execute(sql`select current_database() as name`)) as unknown as { name: string }[];
+  if (!name.endsWith("_test")) throw new Error(`Tes menolak berjalan di database "${name}" (harus *_test).`);
   const { seed } = await import("@/server/db/seed");
   await seed();
   m = await load();
-  modId = Object.fromEntries((await m.db.select().from(m.schema.modules)).map((x) => [x.name, x.id]));
+  modId =Object.fromEntries((await m.db.select().from(m.schema.modules)).map((x) => [x.name, x.id]));
   dsspOrgId = (await viewer("budi.s")).orgId;
   // Pengaturan → WhatsApp: ID grup WA Support (PRD §11.7); laju kirim dipercepat untuk tes worker.
   const sa = await viewer("admin");

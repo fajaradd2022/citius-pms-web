@@ -50,6 +50,11 @@ before(async () => {
   const c = postgres(testUrl, { max: 1, onnotice: () => {} });
   await migrate(drizzle(c), { migrationsFolder: "./drizzle" });
   await c.end();
+  // Pengaman: seed() menghapus seluruh data - pastikan koneksi aplikasi memang ke database tes.
+  const { db } = await import("@/server/db");
+  const { sql } = await import("drizzle-orm");
+  const [{ name }] = (await db.execute(sql`select current_database() as name`)) as unknown as { name: string }[];
+  if (!name.endsWith("_test")) throw new Error(`Tes menolak berjalan di database "${name}" (harus *_test).`);
   const { seed } = await import("@/server/db/seed");
   await seed();
   m = await load();
