@@ -1,0 +1,16 @@
+{
+  "title": "Inbox Tiket",
+  "subtitle": "{count} tiket aktif · urut: butuh tindakan lalu terbaru",
+  "filterLabel": "Filter tiket",
+  "chips": {
+    "active": "Semua aktif",
+    "pending": "Belum direspon",
+    "L1": "Level L1",
+    "L2": "Level L2",
+    "L3": "Level L3 (Kanban)",
+    "sla": "SLA ≤ 20%",
+    "waiting": "Menunggu customer",
+    "closed": "Selesai"
+  },
+  "optionalInfo": "Centang baris untuk aksi massal. Kolom opsional (Prioritas, Urgensi, Penanggung Jawab, Durasi, SLA, No. MoU, No. Release, Mandays, Pelapor, No. Tiket Lama) bisa ditampilkan lewat tombol Kolom."
+}

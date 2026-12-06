@@ -1,0 +1,29 @@
+{
+  "title": "Tickets",
+  "banner": "Keywords used to guess the Request type on the Create Ticket page (no AI).",
+  "keywords": "KEYWORDS",
+  "type": {
+    "BUG": "Something is broken",
+    "CR": "Change request",
+    "QUESTION": "Question"
+  },
+  "keywordCount": "{count, plural, one {# keyword} other {# keywords}}",
+  "noKeywords": "No keywords yet.",
+  "removeKeyword": "Remove {keyword}",
+  "addKeyword": "Add keyword…",
+  "addKeywordLabel": "Add keyword for {type}",
+  "synonyms": "SYNONYMS (SPELLING NORMALIZATION)",
+  "synonymRow": "Word → replaced with",
+  "synonymHint": "E.g. rubah → ubah, gk → tidak",
+  "removeSynonym": "Remove synonym {word}",
+  "from": "Original word",
+  "fromPlaceholder": "rubah",
+  "to": "Standard word",
+  "toPlaceholder": "ubah",
+  "addSynonym": "Add synonym",
+  "draft": "DRAFTS",
+  "draftExpiry": "Ticket draft expiry",
+  "draftExpiryHint": "Unsent Create Ticket drafts are deleted after",
+  "days": "days",
+  "draftInvalid": "Enter a number of days (whole number > 0)."
+}

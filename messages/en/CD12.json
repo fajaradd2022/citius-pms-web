@@ -1,0 +1,23 @@
+{
+  "title": "UAT",
+  "subtitle": "Check fixes / changes before they are released",
+  "stat": {
+    "pending": "To check",
+    "nearDue": "{count} close to the deadline",
+    "noUrgent": "Nothing urgent",
+    "okMonth": "OK this month",
+    "toRelease": "Moved to Awaiting Release",
+    "rejected": "Not right yet",
+    "backToDev": "Returned to the developers",
+    "uatLimit": "UAT deadline",
+    "uatDays": "{days} working days",
+    "autoOk": "Past the deadline → considered OK"
+  },
+  "filterLabel": "UAT filter",
+  "tabs": {
+    "pending": "To check",
+    "done": "Checked",
+    "all": "All"
+  },
+  "hint": "Click a row → UAT – Check Result page (OK / Not Right Yet)."
+}

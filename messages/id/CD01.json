@@ -1,0 +1,55 @@
+{
+  "title": "Beranda",
+  "greeting": "{greeting}, {name} 👋",
+  "pending": "Ada {count} hal yang menunggu tindakan Anda hari ini.",
+  "nothingPending": "Tidak ada yang menunggu tindakan Anda saat ini.",
+  "needAction": "Perlu tindakan Anda",
+  "waitingCount": "{count} menunggu",
+  "allClear": "Semua beres. Kami akan mengabari via WhatsApp bila ada yang perlu Anda cek.",
+  "card": {
+    "mouReady": "MoU siap ditandatangani",
+    "mouWaiting": "MoU menunggu persetujuan",
+    "mouSummary": "{count} CR · total {total} mandays",
+    "signDue": "Batas: {date}",
+    "waitingApproval": "Menunggu persetujuan",
+    "sign": "Tanda Tangani MoU",
+    "viewMou": "Lihat MoU",
+    "needInfo": "Butuh info Anda",
+    "askedAgo": "Ditanyakan {ago}",
+    "answer": "Jawab",
+    "uat": "Siap dicek (UAT)",
+    "uatLeft": "Sisa {days} HK sebelum otomatis OK",
+    "uatWaiting": "Menunggu hasil cek Anda",
+    "startUat": "Mulai UAT",
+    "viewTicket": "Lihat tiket"
+  },
+  "filterLabel": "Filter tiket aktif",
+  "activeTickets": "Tiket aktif",
+  "tabs": {
+    "all": "Semua",
+    "action": "Butuh tindakan",
+    "dev": "Under Development",
+    "release": "Menunggu Rilis"
+  },
+  "seeAll": "Lihat semua →",
+  "noTickets": "Tidak ada tiket pada filter ini.",
+  "credit": {
+    "title": "Saldo Kredit Mandays",
+    "until": "s.d. {date}",
+    "ofTotal": "/ {total} md tersedia",
+    "usedPct": "Terpakai {pct}%",
+    "used": "Terpakai",
+    "available": "Tersedia"
+  },
+  "month": {
+    "title": "Bulan ini",
+    "created": "Tiket dibuat",
+    "done": "Selesai",
+    "inDev": "Under Development"
+  },
+  "release": {
+    "latest": "Rilis terbaru",
+    "info": "{count} tiket · dipublish {date}.",
+    "download": "Unduh Release Doc (PDF) →"
+  }
+}

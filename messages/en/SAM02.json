@@ -1,0 +1,10 @@
+{
+  "title": "Users & Roles",
+  "add": "Add user",
+  "search": "Search name / username / WA no.…",
+  "filterLabel": "Filter by party",
+  "chips": { "all": "All · {count}", "customer": "Customer · {count}", "vendor": "Team · {count}" },
+  "noMatch": "No matching users",
+  "empty": "No users yet",
+  "tryOther": "Try another keyword."
+}

@@ -1,0 +1,55 @@
+{
+  "title": "Home",
+  "greeting": "{greeting}, {name} 👋",
+  "pending": "{count, plural, one {# item needs} other {# items need}} your action today.",
+  "nothingPending": "Nothing needs your action right now.",
+  "needAction": "Needs your action",
+  "waitingCount": "{count} waiting",
+  "allClear": "All clear. We'll let you know via WhatsApp when something needs your review.",
+  "card": {
+    "mouReady": "MoU ready to sign",
+    "mouWaiting": "MoU awaiting approval",
+    "mouSummary": "{count} CR · total {total} mandays",
+    "signDue": "Due: {date}",
+    "waitingApproval": "Awaiting approval",
+    "sign": "Sign MoU",
+    "viewMou": "View MoU",
+    "needInfo": "Your info needed",
+    "askedAgo": "Asked {ago}",
+    "answer": "Reply",
+    "uat": "Ready to check (UAT)",
+    "uatLeft": "{days, plural, one {# working day} other {# working days}} left before auto-OK",
+    "uatWaiting": "Waiting for your check",
+    "startUat": "Start UAT",
+    "viewTicket": "View ticket"
+  },
+  "filterLabel": "Active ticket filter",
+  "activeTickets": "Active tickets",
+  "tabs": {
+    "all": "All",
+    "action": "Needs action",
+    "dev": "Under Development",
+    "release": "Awaiting Release"
+  },
+  "seeAll": "View all →",
+  "noTickets": "No tickets match this filter.",
+  "credit": {
+    "title": "Mandays Credit Balance",
+    "until": "until {date}",
+    "ofTotal": "/ {total} md available",
+    "usedPct": "{pct}% used",
+    "used": "Used",
+    "available": "Available"
+  },
+  "month": {
+    "title": "This month",
+    "created": "Tickets created",
+    "done": "Completed",
+    "inDev": "Under Development"
+  },
+  "release": {
+    "latest": "Latest release",
+    "info": "{count, plural, one {# ticket} other {# tickets}} · published {date}.",
+    "download": "Download Release Doc (PDF) →"
+  }
+}

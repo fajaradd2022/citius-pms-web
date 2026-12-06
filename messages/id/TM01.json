@@ -1,0 +1,24 @@
+{
+  "kind": {
+    "card": "Kartu",
+    "ticket": "Tiket",
+    "mou": "MoU"
+  },
+  "paused": "SLA dijeda",
+  "tabs": {
+    "all": "Aktif · {count}",
+    "card": "Kartu · {count}",
+    "ticket": "Tiket/MoU · {count}"
+  },
+  "tabsLabel": "Jenis tugas",
+  "hello": "Halo, {name}",
+  "notifications": "Notifikasi",
+  "account": "Akun",
+  "more": "Menu lainnya",
+  "today": "Hari ini",
+  "late": "Terlambat",
+  "warn": "Hampir lewat",
+  "next": "Berikutnya",
+  "emptyTitle": "Tidak ada tugas",
+  "emptyBody": "Semua tugas Anda sudah beres. Kartu & tiket baru akan muncul di sini."
+}

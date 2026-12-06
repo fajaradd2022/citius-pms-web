@@ -1,0 +1,56 @@
+{
+  "hello": "Halo, {name}",
+  "account": "Akun",
+  "searchPlaceholder": "Cari no. tiket atau judul",
+  "searchLabel": "Cari tiket",
+  "allTickets": "Semua tiket & filter",
+  "hero": {
+    "kicker": "Ada kendala di aplikasi?",
+    "title": "Kami bantu<br></br>perbaiki cepat.",
+    "point": "Pantau status tiket real-time"
+  },
+  "services": "Layanan",
+  "tiles": {
+    "create": "Buat Tiket",
+    "myTickets": "Tiket Saya",
+    "credit": "Kredit Mandays",
+    "releases": "Riwayat Rilis",
+    "reports": "Laporan Bulanan",
+    "help": "Bantuan"
+  },
+  "needAction": "Perlu tindakan Anda",
+  "noAction": "Tidak ada yang perlu Anda lakukan saat ini. Kami akan mengabari via WhatsApp.",
+  "activeTickets": "Tiket aktif",
+  "noActive": "Belum ada tiket aktif.",
+  "strip": {
+    "active": "Tiket aktif",
+    "action": "Perlu tindakan",
+    "uat": "Siap UAT",
+    "credit": "Kredit sisa",
+    "doneThisMonth": "Selesai bln ini"
+  },
+  "card": {
+    "tag": {
+      "mou": "MoU",
+      "info": "Butuh info",
+      "uat": "Siap UAT"
+    },
+    "mouTitle": "{count} CR · total {mandays} mandays",
+    "waitingYou": "Menunggu Anda",
+    "waitingApproval": "Menunggu persetujuan",
+    "digitalSign": "Tanda tangan digital",
+    "sign": "Tanda Tangani",
+    "viewMou": "Lihat MoU",
+    "teamQuestion": "Pertanyaan tim",
+    "team": "Tim Citius",
+    "replyHint": "Balas agar tiket lanjut",
+    "answer": "Jawab",
+    "daysLeft": "Sisa {count} HK",
+    "dueToday": "Batas hari ini",
+    "readyToCheck": "Siap dicek",
+    "you": "Anda",
+    "uatHint": "Cek hasil di server UAT",
+    "startUat": "Mulai UAT",
+    "due": "Batas {date}"
+  }
+}

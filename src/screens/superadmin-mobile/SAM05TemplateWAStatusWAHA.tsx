@@ -1,108 +1,98 @@
-import { ArrowLeftIcon, ChevronRightIcon, MessageSquareTextIcon, WifiIcon } from "lucide-react";
-import { BackButton } from "@/components/BackButton";
+import { QrCodeIcon, WifiIcon, WifiOffIcon } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { StatusBar } from "@/components/layout/StatusBar";
-import { ChoiceGroup } from "@/components/ui/controls";
-import { ToastButton } from "@/components/ui/toast";
+import { buttonClass } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { SAHeader, SCREEN_CLASS } from "@/components/sa/SAHeader";
+import { useEventName } from "@/components/sa/sa-labels";
+import { TemplateManager, WaTestButton, type TemplateItem } from "@/components/sa/TemplateManager";
+import { useFmt } from "@/i18n/format";
 
 /**
- * SA-M05 · Template WA & Status WAHA
- * Sumber: design-mockup-dssp.pen › 04b Mobile Super Admin (node qdA4e), 390x844 px.
- * Dihasilkan otomatis dari export pen.dev - bebas direfactor (pecah jadi komponen, sambungkan ke data/API).
+ * SA-M05 · Template WA & Status WAHA (PRD §10.3–10.4): status sesi WAHA + antrean outbox,
+ * template per event & bahasa (ubah lewat `saveTemplateAction`), dan log pesan terakhir.
  */
-export default function SAM05TemplateWAStatusWAHA() {
+export type WahaInfo = { state: "connected" | "scan_qr" | "disconnected" | "error" | "dry-run"; session: string; detail: string };
+export type OutboxRow = { id: number; event: string; recipient: string | null; chatId: string; status: "queued" | "sent" | "failed"; attempts: number; lastError: string | null; createdAt: string };
+
+/** `key` = kunci katalog `sa.waha.<key>`. */
+const WAHA_UI: Record<WahaInfo["state"], { key: string; box: string; text: string; Icon: typeof WifiIcon }> = {
+  connected: { key: "connected", box: "bg-success-tint", text: "text-success-dark", Icon: WifiIcon },
+  scan_qr: { key: "scan_qr", box: "bg-warning-tint", text: "text-warning-dark", Icon: QrCodeIcon },
+  disconnected: { key: "disconnected", box: "bg-primary-tint", text: "text-danger-dark", Icon: WifiOffIcon },
+  error: { key: "error", box: "bg-primary-tint", text: "text-danger-dark", Icon: WifiOffIcon },
+  "dry-run": { key: "dryRun", box: "bg-line-2", text: "text-ink", Icon: WifiOffIcon },
+};
+
+const OUTBOX_UI = {
+  queued: "bg-info-tint text-info-dark",
+  sent: "bg-success-tint text-success-dark",
+  failed: "bg-primary-tint text-danger-dark",
+} as const;
+
+export default function SAM05TemplateWAStatusWAHA({
+  waha,
+  stats,
+  templates,
+  log,
+  canUpdate,
+  canTest,
+}: {
+  waha: WahaInfo | null;
+  stats: { queued: number; failed: number; sentToday: number } | null;
+  templates: TemplateItem[];
+  log: OutboxRow[];
+  canUpdate: boolean;
+  canTest: boolean;
+}) {
+  const t = useTranslations("SAM05");
+  const ts = useTranslations("sa");
+  const f = useFmt();
+  const eventName = useEventName();
+  const ui = waha ? WAHA_UI[waha.state] : null;
+  // Detail dry-run dari service berbahasa Indonesia → pakai teks katalog; detail lain teknis (nama/nomor WA, kode HTTP).
+  const detail = waha ? (waha.state === "dry-run" ? ts("waha.dryRunDetail") : waha.detail || t("session", { session: waha.session })) : "";
   return (
-    <div className="w-full min-h-full h-fit flex flex-col items-start bg-canvas overflow-clip relative">
+    <div className={SCREEN_CLASS}>
       <StatusBar />
-      {/* App Header */}
-      <div className="sticky top-[var(--statusbar-h)] z-20 bg-canvas/90 backdrop-blur-md w-full h-fit shrink-0 flex gap-[12px] pt-[8px] px-[16px] pb-[12px] items-center">
-        {/* Icon Button arrow-left */}
-        <BackButton aria-label="Kembali" className="size-[40px] shrink-0 flex justify-center items-center bg-surface outline outline-line outline-offset-[-0.5px] rounded-full text-left">
-          <ArrowLeftIcon className="size-[18px] shrink-0 text-ink" />
-        </BackButton>
-        {/* Header Text */}
-        <div className="flex-1 h-fit flex flex-col gap-[2px] items-start min-w-0">
-          <div className="text-[18px] text-ink font-bold whitespace-nowrap">WhatsApp</div>
-          <div className="text-[12px] text-ink-2 font-normal whitespace-nowrap">{"Template & status WAHA"}</div>
-        </div>
-      </div>
-      {/* Content */}
+      <SAHeader title={t("title")} subtitle={t("subtitle")} back="/sa-m01" />
       <div className="w-full h-fit shrink-0 flex flex-col gap-[12px] pt-[4px] px-[16px] pb-[24px] items-start">
-        {/* WAHA Status */}
-        <div className="w-full h-fit shrink-0 flex gap-[12px] p-[14px] items-center bg-success-tint rounded-[12px]">
-          <WifiIcon className="size-[20px] shrink-0 text-success-dark" />
-          <div className="flex-1 h-fit flex flex-col gap-[2px] items-start min-w-0">
-            <div className="text-[14px] text-success-dark font-bold whitespace-nowrap">WAHA terhubung</div>
-            <div className="text-[12px] text-success-dark font-normal whitespace-nowrap">+62 811-7xxx-2026 · antrian 0 · gagal 0</div>
+        {waha && ui && (
+          <div className={`w-full h-fit shrink-0 flex gap-[12px] p-[14px] items-center rounded-[12px] ${ui.box}`}>
+            <ui.Icon className={`size-[20px] shrink-0 ${ui.text}`} />
+            <div className="flex-1 h-fit flex flex-col gap-[2px] items-start min-w-0">
+              <div className={`text-[14px] font-bold whitespace-nowrap ${ui.text}`}>{ts(`waha.${ui.key}.title`)}</div>
+              <div className={`text-[12px] font-normal w-full break-words ${ui.text}`}>
+                {[detail, stats ? t("queue", { queued: stats.queued, failed: stats.failed }) : null].filter(Boolean).join(" · ")}
+              </div>
+            </div>
+            {canTest && (
+              <WaTestButton className={buttonClass("secondary", "sm", "text-left disabled:opacity-50")}>{ts("waTest.button")}</WaTestButton>
+            )}
           </div>
-          <ToastButton message={"Pesan tes dikirim"} className="w-fit shrink-0 h-fit flex gap-[8px] py-[6px] px-[12px] justify-center items-center bg-surface outline outline-line outline-offset-[-0.5px] rounded-[10px] text-left">
-            <div className="text-[13px] text-ink font-semibold whitespace-nowrap">Tes</div>
-          </ToastButton>
-        </div>
-        {/* Lang Chips */}
-        <ChoiceGroup defaultIndex={0} className="w-fit h-fit shrink-0 flex gap-[8px] items-start">
-          <button type="button" data-choice className="w-fit shrink-0 h-fit flex gap-[6px] py-[6px] px-[12px] items-center bg-surface outline outline-line outline-offset-[-0.5px] rounded-full text-left aria-pressed:bg-primary-tint aria-pressed:outline-primary group">
-            <div className="text-[13px] text-ink font-medium whitespace-nowrap group-aria-pressed:text-primary-hover">Indonesia</div>
-          </button>
-          <button type="button" data-choice className="w-fit shrink-0 h-fit flex gap-[6px] py-[6px] px-[12px] items-center bg-surface outline outline-line outline-offset-[-0.5px] rounded-full text-left aria-pressed:bg-primary-tint aria-pressed:outline-primary group">
-            <div className="text-[13px] text-ink font-medium whitespace-nowrap group-aria-pressed:text-primary-hover">English</div>
-          </button>
-        </ChoiceGroup>
-        {/* Group TEMPLATE PESAN */}
-        <div className="w-full h-fit shrink-0 flex flex-col gap-[8px] items-start">
-          <div className="text-[12px] text-ink-2 font-bold tracking-[0.4px] whitespace-nowrap">TEMPLATE PESAN</div>
-          <div className="w-full h-fit shrink-0 flex flex-col items-start bg-surface outline outline-line outline-offset-[-0.5px] rounded-[12px] overflow-hidden">
-            <div className="w-full h-[59.5px] shrink-0 flex gap-[12px] py-[12px] px-[14px] items-center border-b border-line-2 -mb-[0.5px]">
-              <div className="size-[34px] shrink-0 flex justify-center items-center bg-success-tint rounded-[9px]">
-                <MessageSquareTextIcon className="size-[17px] shrink-0 text-[#15803D]" />
-              </div>
-              <div className="flex-1 h-fit flex flex-col gap-[2px] items-start min-w-0">
-                <div className="text-[14px] text-ink font-semibold whitespace-nowrap">Tiket baru → grup</div>
-                <div className="text-[12px] leading-[16px] w-full text-ink-2 font-normal">{"{no_tiket} · {judul} · {pelapor}"}</div>
-              </div>
-              <ChevronRightIcon className="size-[16px] shrink-0 text-ink-3" />
-            </div>
-            <div className="w-full h-[59.5px] shrink-0 flex gap-[12px] py-[12px] px-[14px] items-center border-b border-line-2 -mb-[0.5px]">
-              <div className="size-[34px] shrink-0 flex justify-center items-center bg-success-tint rounded-[9px]">
-                <MessageSquareTextIcon className="size-[17px] shrink-0 text-[#15803D]" />
-              </div>
-              <div className="flex-1 h-fit flex flex-col gap-[2px] items-start min-w-0">
-                <div className="text-[14px] text-ink font-semibold whitespace-nowrap">Butuh info → pelapor</div>
-                <div className="text-[12px] leading-[16px] w-full text-ink-2 font-normal">{"Mohon lengkapi info tiket {no_tiket}"}</div>
-              </div>
-              <ChevronRightIcon className="size-[16px] shrink-0 text-ink-3" />
-            </div>
-            <div className="w-full h-[59.5px] shrink-0 flex gap-[12px] py-[12px] px-[14px] items-center border-b border-line-2 -mb-[0.5px]">
-              <div className="size-[34px] shrink-0 flex justify-center items-center bg-success-tint rounded-[9px]">
-                <MessageSquareTextIcon className="size-[17px] shrink-0 text-[#15803D]" />
-              </div>
-              <div className="flex-1 h-fit flex flex-col gap-[2px] items-start min-w-0">
-                <div className="text-[14px] text-ink font-semibold whitespace-nowrap">MoU siap ditandatangani</div>
-                <div className="text-[12px] leading-[16px] w-full text-ink-2 font-normal">{"{no_mou} · {jumlah_cr} CR · {total_md} md"}</div>
-              </div>
-              <ChevronRightIcon className="size-[16px] shrink-0 text-ink-3" />
-            </div>
-            <div className="w-full h-[59.5px] shrink-0 flex gap-[12px] py-[12px] px-[14px] items-center border-b border-line-2 -mb-[0.5px]">
-              <div className="size-[34px] shrink-0 flex justify-center items-center bg-success-tint rounded-[9px]">
-                <MessageSquareTextIcon className="size-[17px] shrink-0 text-[#15803D]" />
-              </div>
-              <div className="flex-1 h-fit flex flex-col gap-[2px] items-start min-w-0">
-                <div className="text-[14px] text-ink font-semibold whitespace-nowrap">Siap dicek (UAT)</div>
-                <div className="text-[12px] leading-[16px] w-full text-ink-2 font-normal">{"{no_tiket} siap dicek, batas {batas}"}</div>
-              </div>
-              <ChevronRightIcon className="size-[16px] shrink-0 text-ink-3" />
-            </div>
-            <div className="w-full h-fit shrink-0 flex gap-[12px] py-[12px] px-[14px] items-center">
-              <div className="size-[34px] shrink-0 flex justify-center items-center bg-success-tint rounded-[9px]">
-                <MessageSquareTextIcon className="size-[17px] shrink-0 text-[#15803D]" />
-              </div>
-              <div className="flex-1 h-fit flex flex-col gap-[2px] items-start min-w-0">
-                <div className="text-[14px] text-ink font-semibold whitespace-nowrap">Rilis dipublish</div>
-                <div className="text-[12px] leading-[16px] w-full text-ink-2 font-normal">{"Rilis {versi} — {jumlah} tiket"}</div>
-              </div>
-              <ChevronRightIcon className="size-[16px] shrink-0 text-ink-3" />
-            </div>
+        )}
+        <TemplateManager templates={templates} canUpdate={canUpdate} />
+        {log.length > 0 && (
+          <div className="w-full h-fit shrink-0 flex flex-col gap-[8px] items-start">
+            <div className="text-[12px] text-ink-2 font-bold tracking-[0.4px] whitespace-nowrap">{t("log")}</div>
+            <Card as="div" padded={false} className="h-fit shrink-0">
+              {log.map((m, i) => (
+                <div key={m.id} className={`w-full flex flex-col gap-[3px] py-[10px] px-[14px] ${i < log.length - 1 ? "border-b border-line-2" : ""}`}>
+                  <div className="w-full flex items-center gap-[8px]">
+                    <div className="text-[13px] font-semibold text-ink truncate min-w-0">{m.recipient ?? (m.chatId.endsWith("@g.us") ? t("group") : m.chatId.replace(/@c\.us$/, ""))}</div>
+                    <div className="flex-1" />
+                    <span className={`shrink-0 rounded-full px-[8px] py-[2px] text-[11px] font-semibold ${OUTBOX_UI[m.status]}`}>{t(`status.${m.status}`)}</span>
+                  </div>
+                  <div className="text-[11px] text-ink-3">
+                    {eventName(m.event)} · {f.dateTime(m.createdAt)}
+                    {m.attempts > 1 ? ` · ${t("attempts", { count: m.attempts })}` : ""}
+                  </div>
+                  {m.status === "failed" && m.lastError && <div className="text-[11px] text-danger-dark break-words">{m.lastError}</div>}
+                </div>
+              ))}
+            </Card>
           </div>
-        </div>
+        )}
       </div>
       <div className="w-full flex-1 flex items-start" />
     </div>

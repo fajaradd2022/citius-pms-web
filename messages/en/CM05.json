@@ -1,0 +1,14 @@
+{
+  "title": "Ticket created",
+  "replaces": "Replaces {number}",
+  "note": "Our team responds within 1 business hour. Updates will be sent via WhatsApp with a link to this ticket.",
+  "steps": {
+    "received": "Received",
+    "reviewing": "Under Review",
+    "mou": "Quotation (MoU) if it’s a change",
+    "answered": "Answered by the team",
+    "fixed": "Fixed by the team"
+  },
+  "viewTicket": "View Ticket",
+  "createAnother": "Create Another Ticket"
+}

@@ -1,0 +1,12 @@
+{
+  "received": "Received {age} ago",
+  "actions": "Ticket actions",
+  "suggested": "Suggested: {type}",
+  "urgency": "Urgency {urgency}",
+  "legacy": "Legacy no. {number}",
+  "askWa": "Ask via WhatsApp",
+  "discussion": "Discussion",
+  "problem": "Problem",
+  "expected": "Expected result",
+  "followUp": "Follow-up note (visible to customer)"
+}

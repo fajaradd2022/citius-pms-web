@@ -1,0 +1,12 @@
+{
+  "reportedBy": "Dilaporkan {name} · {date} WIB",
+  "problem": "Masalah",
+  "expected": "Harapan",
+  "baseline": "Acuan",
+  "followUp": "Tindak lanjut",
+  "release": "Rilis",
+  "legacy": "No. lama",
+  "replaces": "Pengganti",
+  "discussion": "Diskusi",
+  "messages": "{count} pesan"
+}

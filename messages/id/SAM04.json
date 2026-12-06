@@ -1,0 +1,29 @@
+{
+  "title": "Modul & Kata Kunci",
+  "subtitle": "{count} modul aktif",
+  "add": "Tambah modul",
+  "edit": "Ubah modul",
+  "search": "Cari modul / kata kunci…",
+  "searchLabel": "Cari modul",
+  "noMatch": "Tidak ada modul yang cocok",
+  "empty": "Belum ada modul",
+  "keywordsLine": "Kata kunci: {keywords}",
+  "tickets": "{count} tiket",
+  "usedBy": "{count} tiket memakai modul ini",
+  "name": "Nama modul",
+  "keywords": "Kata kunci",
+  "keywordsPlaceholder": "lembur, jam lembur, ot",
+  "keywordsHint": "Pisahkan dengan koma. Dipakai menebak modul saat customer membuat tiket.",
+  "activeHint": "Modul nonaktif tidak muncul di pilihan Buat Tiket.",
+  "delete": {
+    "title": "Hapus modul {name}?",
+    "used": "Modul sudah dipakai {count} tiket, jadi hanya dinonaktifkan (riwayat tetap utuh).",
+    "unused": "Modul belum dipakai tiket dan akan dihapus permanen.",
+    "deactivate": "Nonaktifkan"
+  },
+  "toast": {
+    "updated": "Modul diperbarui",
+    "added": "Modul ditambahkan (#{id})",
+    "removed": "Modul dihapus / dinonaktifkan"
+  }
+}

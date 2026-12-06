@@ -1,0 +1,22 @@
+{
+  "title": "WhatsApp",
+  "subtitle": "Template & status WAHA",
+  "session": "sesi {session}",
+  "queue": "antrean {queued} · gagal {failed}",
+  "log": "LOG PESAN TERAKHIR",
+  "group": "Grup WA",
+  "attempts": "{count}x coba",
+  "status": { "queued": "Antre", "sent": "Terkirim", "failed": "Gagal" },
+  "langLabel": "Bahasa template",
+  "lang": { "id": "Indonesia", "en": "English" },
+  "templates": "TEMPLATE PESAN · {count}",
+  "builtIn": "Bawaan",
+  "editLabel": "Ubah template",
+  "body": "Isi template",
+  "save": "Simpan template",
+  "varsHelp": "Variabel ditulis dalam kurung kurawal, mis. <code>no_tiket</code>, <code>judul</code>, <code>link</code>. Baris pertama jadi judul notifikasi in-app.",
+  "send": "Kirim pesan ini",
+  "sendHint": "Nonaktif = event ini tidak mengirim WA.",
+  "activeLabel": "Template aktif",
+  "toast": { "saved": "Template disimpan" }
+}

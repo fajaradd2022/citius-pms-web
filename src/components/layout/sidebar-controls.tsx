@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { MenuIcon, PanelLeftCloseIcon, PanelLeftOpenIcon, XIcon } from "lucide-react";
 
 /**
@@ -51,19 +52,20 @@ export function SidebarController() {
 /** Tombol ciutkan/lebarkan (≥ lg) atau tutup drawer (< lg) di kepala sidebar. */
 export function SidebarToggle({ tone = "light" }: { tone?: "light" | "dark" }) {
   const cls = tone === "dark" ? "text-ink-3 hover:bg-panel hover:text-white" : "text-ink-2 hover:bg-canvas hover:text-ink";
+  const t = useTranslations("nav");
   return (
     <>
       <button
         type="button"
-        aria-label="Ciutkan / lebarkan sidebar (Ctrl+B)"
-        title="Ciutkan / lebarkan sidebar (Ctrl+B)"
+        aria-label={t("collapse")}
+        title={t("collapse")}
         onClick={() => setCollapsed(html().dataset.sidebar !== "collapsed")}
         className={`hidden size-[30px] shrink-0 items-center justify-center rounded-[8px] lg:flex ${cls}`}
       >
         <PanelLeftCloseIcon className="size-[17px] sb-collapsed:hidden" />
         <PanelLeftOpenIcon className="hidden size-[17px] sb-collapsed:block" />
       </button>
-      <button type="button" aria-label="Tutup menu" onClick={() => setDrawer(false)} className={`flex size-[30px] shrink-0 items-center justify-center rounded-[8px] lg:hidden ${cls}`}>
+      <button type="button" aria-label={t("closeMenu")} onClick={() => setDrawer(false)} className={`flex size-[30px] shrink-0 items-center justify-center rounded-[8px] lg:hidden ${cls}`}>
         <XIcon className="size-[18px]" />
       </button>
     </>
@@ -72,10 +74,11 @@ export function SidebarToggle({ tone = "light" }: { tone?: "light" | "dark" }) {
 
 /** Tombol menu (hamburger) di topbar - hanya tampil saat sidebar menjadi drawer (< lg). */
 export function DrawerButton() {
+  const t = useTranslations("nav");
   return (
     <button
       type="button"
-      aria-label="Buka menu"
+      aria-label={t("openMenu")}
       onClick={() => setDrawer(true)}
       className="flex size-[40px] shrink-0 items-center justify-center rounded-[10px] outline outline-offset-[-0.5px] outline-line hover:bg-canvas lg:hidden"
     >

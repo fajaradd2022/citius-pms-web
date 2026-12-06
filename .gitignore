@@ -7,3 +7,12 @@ next-env.d.ts
 
 # Windows / Google Drive
 desktop.ini
+
+# Env & data lokal
+.env
+storage/
+
+# APK hasil build (npm run apk:build) - dibagikan lewat /download/pms.apk, tidak di-commit
+public/download/*.apk
+# Halaman lokal aplikasi Android (dibuat npm run cap:sync)
+capacitor/www/

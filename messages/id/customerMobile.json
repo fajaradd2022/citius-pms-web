@@ -1,0 +1,161 @@
+{
+  "retry": "Coba Lagi",
+  "reportMonth": "Bulan laporan",
+  "header": {
+    "notifications": "Notifikasi",
+    "notificationsUnread": "Notifikasi ({count} belum dibaca)",
+    "more": "Menu lainnya",
+    "menu": {
+      "account": "Akun",
+      "notifications": "Notifikasi",
+      "releases": "Riwayat Rilis",
+      "reports": "Laporan Bulanan",
+      "help": "Bantuan",
+      "logout": "Keluar"
+    }
+  },
+  "help": {
+    "title": "Bantuan",
+    "close": "Tutup",
+    "tip1": "<b>Ada kendala atau pertanyaan?</b> Buat tiket – tulis saja dengan bahasa sehari-hari. Tim Citius membalas di diskusi tiket dan mengabari lewat WhatsApp.",
+    "tip2": "<b>Status tiket</b> bisa dipantau di menu Tiket. Tiket yang butuh tindakan Anda (jawab pertanyaan, setujui MoU, cek UAT) tampil paling atas.",
+    "tip3": "<b>Lupa password?</b> Hubungi admin Citius untuk reset password.",
+    "createTicket": "Buat Tiket",
+    "myTickets": "Tiket Saya"
+  },
+  "cards": {
+    "actionsFor": "Aksi {number}"
+  },
+  "ticketActions": {
+    "more": "Menu lainnya",
+    "sheetLabel": "Aksi tiket",
+    "viewDetail": "Lihat detail",
+    "reply": "Balas / tambah info",
+    "viewMou": "Lihat MoU",
+    "copyNumber": "Salin nomor tiket",
+    "numberCopied": "Nomor tiket disalin",
+    "copyFailed": "Gagal menyalin",
+    "share": "Bagikan link",
+    "linkCopied": "Link tiket disalin",
+    "linkCopyFailed": "Gagal menyalin link",
+    "cancel": "Batalkan tiket"
+  },
+  "search": {
+    "placeholder": "Cari no. tiket, judul… (pisah ; untuk banyak)",
+    "label": "Cari tiket (min. 3 karakter, pisahkan nomor dengan ;)",
+    "clear": "Hapus pencarian",
+    "minChars": "Ketik minimal 3 karakter."
+  },
+  "refresh": {
+    "reloading": "Memuat ulang…",
+    "release": "Lepas untuk refresh",
+    "pull": "Tarik ke bawah untuk refresh"
+  },
+  "notifications": {
+    "markAllRead": "Tandai semua dibaca",
+    "markedAllRead": "Semua notifikasi ditandai dibaca",
+    "filter": "Filter notifikasi",
+    "all": "Semua",
+    "unreadChip": "Belum dibaca · {count}",
+    "unread": "Belum dibaca",
+    "allRead": "Semua sudah dibaca",
+    "empty": "Belum ada notifikasi",
+    "events": {
+      "ticket_classified": "Tiket diklasifikasi",
+      "need_info": "Butuh info Anda",
+      "ticket_reply": "Balasan baru dari Tim Citius",
+      "ticket_mention": "Anda disebut di diskusi",
+      "ticket_confirm": "Tiket dijawab – mohon konfirmasi",
+      "mou_ready_sign": "MoU menunggu persetujuan",
+      "mou_sign_reminder": "Pengingat persetujuan MoU",
+      "mou_decided": "Keputusan MoU",
+      "dispute": "MoU ditinjau manajemen",
+      "ticket_in_dev": "Sedang dikerjakan developer",
+      "ticket_uat": "Siap dicek (UAT)",
+      "uat_reminder": "Pengingat UAT",
+      "ticket_closed": "Tiket selesai",
+      "release_published": "Rilis baru dipublikasikan",
+      "import_done": "Import tiket selesai",
+      "cr_changed": "Perubahan CR"
+    }
+  },
+  "account": {
+    "wa": "Nomor WhatsApp",
+    "notSet": "Belum diisi",
+    "waField": "Nomor WhatsApp untuk notifikasi",
+    "waSaved": "Nomor WhatsApp disimpan",
+    "waTestQueued": "Pesan tes masuk antrean",
+    "waTestQueuedDesc": "Nomor ditandai terverifikasi setelah pesan terkirim.",
+    "waVerified": "Terverifikasi lewat pesan tes · {date}",
+    "waNotVerified": "Belum terverifikasi – kirim pesan tes untuk memastikan nomor benar.",
+    "waSendTest": "Kirim tes",
+    "notifWa": "Notifikasi WhatsApp",
+    "active": "Aktif",
+    "notifSaved": "Pengaturan notifikasi disimpan",
+    "notifMandatory": "Notifikasi penting (MoU menunggu persetujuan, siap dicek UAT, tim butuh info) selalu dikirim dan tidak bisa dimatikan.",
+    "notifyEvents": {
+      "card_assigned": "Kartu di-assign ke developer",
+      "card_comment": "Komentar pada kartu",
+      "card_due": "Due date kartu H-1 / lewat",
+      "sla_warning": "SLA hampir/lewat",
+      "daily_digest": "Ringkasan harian tugas (08.00)",
+      "ticket_mention": "Disebut (mention) di diskusi tiket"
+    },
+    "password": "Ubah Password",
+    "passwordChanged": "Password diubah",
+    "currentPassword": "Password saat ini",
+    "newPassword": "Password baru",
+    "newPasswordPlaceholder": "Password baru (min. 8 karakter)",
+    "repeatPassword": "Ulangi password baru",
+    "passwordTooShort": "Password baru minimal 8 karakter.",
+    "passwordMismatch": "Ulangi password tidak sama.",
+    "savePassword": "Simpan Password",
+    "sessions": "Sesi Aktif",
+    "sessionRevoked": "Sesi dicabut",
+    "devices": "{count} perangkat",
+    "thisDevice": "Perangkat ini",
+    "lastActive": "Terakhir aktif {date}",
+    "revoke": "Cabut"
+  },
+  "install": {
+    "step1": "Buka file APK yang baru diunduh (lihat notifikasi unduhan).",
+    "step2": "Bila diminta, izinkan “Instal aplikasi tidak dikenal” untuk browser ini.",
+    "step3": "Buka aplikasi Citius PMS, lalu login sekali saja.",
+    "install": "Install Aplikasi",
+    "continueBrowser": "Lanjut di Browser",
+    "openInApp": "Sudah install? Buka di aplikasi"
+  },
+  "uat": {
+    "result": "Hasil pengecekan",
+    "ok": "Sesuai",
+    "notOk": "Belum Sesuai",
+    "notOkLabel": "Bagian yang belum sesuai",
+    "noteOptional": "Catatan (opsional)",
+    "notOkPlaceholder": "Contoh: tombol Submit masih tidak aktif saat field Catatan kosong",
+    "okPlaceholder": "Contoh: Sudah sesuai, terima kasih.",
+    "okToastDesc": "{number} masuk antrean rilis berikutnya.",
+    "submit": "Kirim Hasil Cek"
+  },
+  "mou": {
+    "chipSign": "Perlu TTD · {count}",
+    "chipSigned": "Disetujui · {count}",
+    "chipAll": "Semua",
+    "search": "Cari",
+    "searchPlaceholder": "Cari no. MoU atau no. tiket",
+    "closeSearch": "Tutup pencarian",
+    "filter": "Filter MoU",
+    "cardLabel": "MoU {number}",
+    "needsSign": "Perlu tanda tangan",
+    "summary": "{count} CR · total {mandays} mandays",
+    "due": "Batas {date}",
+    "waiting": "Menunggu persetujuan",
+    "approvedBy": "Disetujui {name} · {date}",
+    "approved": "Disetujui · {date}",
+    "created": "Dibuat {date}",
+    "review": "Tinjau & Setujui",
+    "view": "Lihat",
+    "notFound": "MoU tidak ditemukan",
+    "noneWaiting": "Tidak ada MoU yang menunggu",
+    "empty": "Belum ada MoU"
+  }
+}

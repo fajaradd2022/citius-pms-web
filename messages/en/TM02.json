@@ -1,0 +1,21 @@
+{
+  "title": "Ticket Inbox",
+  "more": "More menu",
+  "filter": "Ticket filter",
+  "chips": {
+    "action": "Needs action",
+    "active": "Active",
+    "mine": "Mine",
+    "closed": "Completed",
+    "all": "All"
+  },
+  "found": "{count, plural, one {# ticket} other {# tickets}} found",
+  "notFound": "not found: {tokens}",
+  "attachments": "{count, plural, one {# attachment} other {# attachments}}",
+  "emptySearchTitle": "No tickets found",
+  "emptyTitle": "No tickets here",
+  "emptySearchBody": "Check the number / keyword, or pick the All chip.",
+  "emptyBody": "Try another chip to see other tickets.",
+  "capped": "Showing {shown} of {total} – narrow your search",
+  "loadMore": "Show more ({count} more)"
+}

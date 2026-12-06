@@ -98,6 +98,7 @@ export function Popover({
   triggerLabel,
   align = "left",
   panelClassName,
+  onOpen,
   children,
 }: {
   trigger: React.ReactNode;
@@ -105,6 +106,8 @@ export function Popover({
   triggerLabel?: string;
   align?: "left" | "right";
   panelClassName?: string;
+  /** Dipanggil saat panel dibuka (mis. memuat data notifikasi). */
+  onOpen?: () => void;
   children: React.ReactNode | ((close: () => void) => React.ReactNode);
 }) {
   const [open, setOpen] = useState(false);
@@ -128,7 +131,10 @@ export function Popover({
         aria-haspopup="menu"
         aria-expanded={open}
         aria-label={triggerLabel}
-        onClick={() => setOpen((v) => !v)}
+        onClick={() => {
+          if (!open) onOpen?.();
+          setOpen((v) => !v);
+        }}
         className={triggerClassName}
       >
         {trigger}

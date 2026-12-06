@@ -1,0 +1,63 @@
+{
+  "subtitle": "Hanya Super Admin",
+  "needsInput": "Perlu diisi",
+  "noWorkdays": "Tanpa hari kerja",
+  "day": {
+    "d1": "Sen",
+    "d2": "Sel",
+    "d3": "Rab",
+    "d4": "Kam",
+    "d5": "Jum",
+    "d6": "Sab",
+    "d7": "Min"
+  },
+  "sla": {
+    "title": "SLA",
+    "desc": "Respon {response} · klasifikasi {classify} HK · UAT {uat} HK",
+    "warn": "Target perbaikan Bug per prioritas belum dikonfirmasi – wajib diisi sebelum go-live."
+  },
+  "workHours": {
+    "title": "Jam Kerja",
+    "desc": "{days} {start}–{end} WIB · {count} hari libur mendatang"
+  },
+  "mou": {
+    "title": "MoU",
+    "desc": "Batas TTD PIC {max} md"
+  },
+  "credit": {
+    "title": "Kredit",
+    "descCarry": "{initial} md / {period} · sisa dibawa (maks {max} md)",
+    "descExpire": "{initial} md / {period} · sisa hangus",
+    "period": {
+      "monthly": "bulan",
+      "yearly": "tahun"
+    }
+  },
+  "ticket": {
+    "title": "Tiket",
+    "desc": "{keywords} kata kunci · {synonyms} sinonim"
+  },
+  "whatsapp": {
+    "title": "WhatsApp",
+    "descSet": "Grup support terisi · reminder {start}–{end}",
+    "descUnset": "Grup support belum diisi · reminder {start}–{end}"
+  },
+  "general": {
+    "title": "Umum",
+    "desc": "Bahasa {lang} · APK {apk}",
+    "lang": {
+      "id": "Indonesia",
+      "en": "Inggris"
+    }
+  },
+  "ai": {
+    "title": "AI (opsional)",
+    "on": "Aktif · {model}",
+    "off": "Nonaktif"
+  },
+  "api": {
+    "title": "API",
+    "descOn": "{keys} API key aktif · webhook aktif · {rate} req/mnt",
+    "descOff": "{keys} API key aktif · webhook nonaktif · {rate} req/mnt"
+  }
+}

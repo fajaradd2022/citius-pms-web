@@ -1,0 +1,26 @@
+{
+  "title": "Role & Hak Akses",
+  "subtitle": "{count} role",
+  "banner": "Tiap role punya hak akses per menu yang bisa diubah. Menu tanpa akses Lihat disembunyikan.",
+  "groupVendor": "TIM CITIUS",
+  "groupCustomer": "CUSTOMER (DSSP)",
+  "stats": "{users} user · {granted}/{total} izin",
+  "locked": "Terkunci",
+  "custom": "Custom",
+  "create": {
+    "button": "Buat role baru",
+    "subtitle": "Izin bisa diatur setelah role dibuat",
+    "submit": "Buat role",
+    "name": "Nama role",
+    "namePlaceholder": "Auditor DSSP",
+    "description": "Deskripsi",
+    "descriptionLabel": "Deskripsi role",
+    "descriptionPlaceholder": "Hanya lihat & export",
+    "party": "Pihak",
+    "copyFrom": "Salin izin dari…",
+    "copyFromLabel": "Salin izin dari",
+    "empty": "Mulai kosong",
+    "toast": "Role dibuat",
+    "toastDesc": "Atur hak aksesnya sekarang."
+  }
+}

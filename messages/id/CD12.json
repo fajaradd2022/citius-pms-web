@@ -1,0 +1,23 @@
+{
+  "title": "UAT",
+  "subtitle": "Cek hasil perbaikan / perubahan sebelum dirilis",
+  "stat": {
+    "pending": "Perlu dicek",
+    "nearDue": "{count} hampir lewat batas",
+    "noUrgent": "Tidak ada yang mendesak",
+    "okMonth": "Sesuai bulan ini",
+    "toRelease": "Lanjut ke Menunggu Rilis",
+    "rejected": "Belum sesuai",
+    "backToDev": "Dikembalikan ke developer",
+    "uatLimit": "Batas UAT",
+    "uatDays": "{days} HK",
+    "autoOk": "Lewat batas → dianggap OK"
+  },
+  "filterLabel": "Filter UAT",
+  "tabs": {
+    "pending": "Perlu dicek",
+    "done": "Sudah dicek",
+    "all": "Semua"
+  },
+  "hint": "Klik baris → halaman UAT – Cek Hasil (Sesuai / Belum Sesuai)."
+}

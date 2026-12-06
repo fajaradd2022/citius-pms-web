@@ -1,0 +1,27 @@
+{
+  "title": "Riwayat Rilis",
+  "subtitle": "Dokumen Version Release yang sudah dipublish",
+  "empty": "Belum ada rilis yang dipublish.",
+  "listLabel": "Daftar rilis",
+  "row": {
+    "tickets": "{count} tiket",
+    "cr": "{count} CR",
+    "bug": "{count} Bug"
+  },
+  "publishedAt": "Dipublish {date} WIB",
+  "releaseDate": "Tanggal rilis {date}",
+  "by": "oleh {name}",
+  "download": "Unduh Release Doc",
+  "stat": {
+    "tickets": "Tiket",
+    "bugfix": "Bug fix",
+    "consumed": "Kredit terpotong"
+  },
+  "col": {
+    "ticket": "NO. TIKET",
+    "title": "JUDUL",
+    "type": "JENIS",
+    "note": "CATATAN PERUBAHAN"
+  },
+  "noItems": "Tidak ada tiket organisasi Anda di rilis ini."
+}

@@ -1,347 +1,220 @@
 import Link from "next/link";
-import { ArrowUpDownIcon, CircleCheckIcon, EyeIcon, FilePenLineIcon, FileTextIcon, PencilIcon, PlusIcon, SignatureIcon, TimerIcon, Trash2Icon } from "lucide-react";
-import { TimSidebar } from "@/components/layout/TimSidebar";
+import { CircleCheckIcon, EyeIcon, FilePenLineIcon, FileTextIcon, PencilIcon, PlusIcon, SignatureIcon, TimerIcon } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { DesktopTopbar } from "@/components/layout/DesktopTopbar";
-import { TableToolbar } from "@/components/data-table/TableToolbar";
-import { TablePagination } from "@/components/data-table/TablePagination";
-import { ChoiceGroup } from "@/components/ui/controls";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { DocTable, type DocColumn, type DocRow } from "@/components/docs/DocTable";
+import { ActionIcon, Avatar, FilterChip, ICON_TONE, KpiCard, Pill, useDocText, type PillTone } from "@/components/docs/ui";
+import { useLabels } from "@/i18n/labels";
+import { useFmt } from "@/i18n/format";
+import type { MouFilter, mouKpis, mouListTeam } from "@/server/services/docs-extra";
 
 /**
  * T-D07a · Daftar MoU (Tim)
  * Sumber: design-mockup-dssp.pen › 02 Desktop Tim (node dg00E), 1680x789 px.
- * Dihasilkan otomatis dari export pen.dev - bebas direfactor (pecah jadi komponen, sambungkan ke data/API).
+ * Data: `listMous` (+ pembuat/modul/item menunggu L3 dari `docs-extra`), filter status PRD §11.1, tabel standar §12.6.
  */
-export default function TD07aDaftarMoUTim() {
+type MouRow = Awaited<ReturnType<typeof mouListTeam>>[number];
+
+export type TD07aProps = {
+  rows: MouRow[];
+  total: number;
+  page: number;
+  size: number;
+  pageCount: number;
+  notFound: string[];
+  status: MouFilter | null;
+  counts: Record<MouFilter | "all", number>;
+  kpi: Awaited<ReturnType<typeof mouKpis>>;
+  orgName: string;
+  orgShort: string;
+  picMaxMandays: number;
+  canCreate: boolean;
+  canEdit: boolean;
+  canExport: boolean;
+};
+
+const CHIPS: { key: MouFilter | null; count: MouFilter | "all" }[] = [
+  { key: null, count: "all" },
+  { key: "draft", count: "draft" },
+  { key: "waiting_sign", count: "waiting_sign" },
+  { key: "signed", count: "signed" },
+  { key: "revision", count: "revision" },
+  { key: "expired", count: "expired" },
+];
+
+const STATUS_TONE: Record<MouRow["status"], PillTone> = {
+  draft: "neutral",
+  waiting_sign: "warning",
+  signed: "success",
+  waiting_credit: "teal",
+  rejected: "purple",
+  dispute: "danger",
+  expired: "neutral",
+  cancelled: "neutral",
+};
+
+/** "C-2612/0018, 0022, 0026" - prefix bulan yang sama cukup ditulis sekali. */
+function compactTickets(numbers: string[]) {
+  let prev = "";
+  return numbers
+    .map((n) => {
+      const [p, s] = n.split("/");
+      const out = p === prev && s ? s : n;
+      prev = p;
+      return out;
+    })
+    .join(", ");
+}
+
+export default function TD07aDaftarMoUTim(p: TD07aProps) {
+  const t = useTranslations("TD07a");
+  const tt = useTranslations("table");
+  const L = useLabels();
+  const f = useFmt();
+  const d = useDocText();
+  const md = (n: number) => t("md", { value: d.num(n) });
+  const columns: DocColumn[] = [
+    { key: "no", label: t("cols.no"), width: 150, sort: "number", exportKey: "number" },
+    { key: "date", label: t("cols.date"), width: 104, sort: "createdAt" },
+    { key: "tickets", label: t("cols.tickets"), exportKey: "tickets" },
+    { key: "count", label: t("cols.count"), width: 80, exportKey: "itemCount" },
+    { key: "total", label: t("cols.total"), width: 96, sort: "total", exportKey: "total" },
+    { key: "schedule", label: t("cols.schedule"), width: 170, optional: true, exportKey: "schedule" },
+    { key: "signer", label: t("cols.signer"), width: 150 },
+    { key: "by", label: t("cols.by"), width: 120 },
+    { key: "status", label: t("cols.status"), width: 170, exportKey: "status" },
+    { key: "aksi", label: t("cols.actions"), width: 120, fixed: true },
+  ];
+  const statusHref = (k: MouFilter | null) => (k ? `/t-d07a?status=${k}` : "/t-d07a");
+  const from = p.total === 0 ? 0 : (p.page - 1) * p.size + 1;
+  const to = Math.min(p.page * p.size, p.total);
+  const rows: DocRow[] = p.rows.map((m) => {
+    const href = `/t-d07?no=${encodeURIComponent(m.number)}`;
+    const signer = m.signerRole ?? (m.totalMandays > p.picMaxMandays ? "approver" : "pic");
+    const label = m.status === "rejected" ? t("revisionN", { n: m.revision + 1 }) : L.mouStatus(m.status);
+    const by = d.actor(m.createdByName);
+    return {
+      key: m.id,
+      href,
+      cells: {
+        no: (
+          <Link href={href} className="text-[13px] font-semibold leading-[17px] text-primary hover:underline">
+            {m.number}
+          </Link>
+        ),
+        date: <span className="text-[13px] leading-[18px] text-ink">{f.date(m.createdAt)}</span>,
+        tickets: (
+          <>
+            <span className="w-full truncate text-[13px] font-medium leading-[17px] text-ink" title={m.tickets.join(", ")}>
+              {m.tickets.length ? compactTickets(m.tickets) : "—"}
+            </span>
+            <span className="w-full truncate text-[11px] leading-[14px] text-ink-2">{m.modules.join(" · ") || "—"}</span>
+          </>
+        ),
+        count: <span className="text-[13px] leading-[18px] text-ink">{m.itemCount}</span>,
+        total: (
+          <span className="text-[13px] leading-[18px] text-ink">
+            {m.status === "draft" && m.pendingL3 > 0 ? t("mdPending", { value: d.num(m.totalMandays) }) : md(m.totalMandays)}
+          </span>
+        ),
+        schedule: <span className="text-[12px] text-ink-2">{m.scheduleStart ? t("range", { from: f.date(m.scheduleStart), to: f.date(m.scheduleEnd) }) : "—"}</span>,
+        signer: (
+          <>
+            <span className="text-[13px] leading-[18px] text-ink">{signer === "approver" ? t("signer.approver", { org: p.orgShort }) : t("signer.pic", { org: p.orgShort })}</span>
+            {!m.signerRole && <span className="text-[11px] text-ink-3">{t("signer.estimate")}</span>}
+          </>
+        ),
+        by: (
+          <span className="flex items-center gap-[6px]">
+            <Avatar name={by} />
+            <span className="truncate text-[13px] text-ink">{by.split(" ")[0]}</span>
+          </span>
+        ),
+        status: (
+          <>
+            <Pill tone={STATUS_TONE[m.status]}>{label}</Pill>
+            {m.status === "draft" && m.pendingL3 > 0 && <span className="text-[11px] text-ink-2">{t("pendingL3", { count: m.pendingL3 })}</span>}
+            {m.status === "waiting_sign" && m.signDueAt && <span className="text-[11px] text-warning-dark">{t("due", { date: f.date(m.signDueAt) })}</span>}
+          </>
+        ),
+        aksi: (
+          <span className="flex items-center gap-[4px]">
+            <ActionIcon href={href} label={t("view")} icon={EyeIcon} className={ICON_TONE.view} />
+            {m.status === "draft" && p.canEdit && <ActionIcon href={href} label={t("edit")} icon={PencilIcon} className={ICON_TONE.edit} />}
+            <ActionIcon href={`/api/mous/${encodeURIComponent(m.number)}/pdf`} label={t("pdf")} icon={FileTextIcon} className={ICON_TONE.doc} external />
+          </span>
+        ),
+      },
+    };
+  });
+
   return (
-    <div className="w-full h-fit flex items-start bg-canvas overflow-clip min-h-screen">
-      <TimSidebar active="MoU" />
-      {/* Main */}
-      <div className="flex-1 min-w-0 h-fit flex flex-col items-start">
-        <DesktopTopbar title="MoU" subtitle="Semua MoU multi-CR · PT DSSP Power Sumsel" />
-        {/* Content */}
-        <div className="w-full h-fit shrink-0 flex flex-col gap-[24px] p-[32px] items-start">
-          <ChoiceGroup defaultIndex={0} className="w-full h-fit shrink-0 flex gap-[8px] items-center overflow-x-auto no-scrollbar max-w-full min-w-0 flex-wrap">
-            <button type="button" data-choice className="w-fit shrink-0 h-fit flex gap-[6px] py-[8px] px-[14px] items-center bg-surface outline outline-line outline-offset-[-0.5px] rounded-full text-left aria-pressed:bg-primary-tint aria-pressed:outline-primary group">
-              <div className="text-[13px] text-ink font-medium whitespace-nowrap group-aria-pressed:text-primary-hover">Semua · 12</div>
-            </button>
-            <button type="button" data-choice className="w-fit shrink-0 h-fit flex gap-[6px] py-[8px] px-[14px] items-center bg-surface outline outline-line outline-offset-[-0.5px] rounded-full text-left aria-pressed:bg-primary-tint aria-pressed:outline-primary group">
-              <div className="text-[13px] text-ink font-medium whitespace-nowrap group-aria-pressed:text-primary-hover">Draft · 2</div>
-            </button>
-            <button type="button" data-choice className="w-fit shrink-0 h-fit flex gap-[6px] py-[8px] px-[14px] items-center bg-surface outline outline-line outline-offset-[-0.5px] rounded-full text-left aria-pressed:bg-primary-tint aria-pressed:outline-primary group">
-              <div className="text-[13px] text-ink font-medium whitespace-nowrap group-aria-pressed:text-primary-hover">Menunggu TTD · 1</div>
-            </button>
-            <button type="button" data-choice className="w-fit shrink-0 h-fit flex gap-[6px] py-[8px] px-[14px] items-center bg-surface outline outline-line outline-offset-[-0.5px] rounded-full text-left aria-pressed:bg-primary-tint aria-pressed:outline-primary group">
-              <div className="text-[13px] text-ink font-medium whitespace-nowrap group-aria-pressed:text-primary-hover">Revisi / Sengketa · 1</div>
-            </button>
-            <button type="button" data-choice className="w-fit shrink-0 h-fit flex gap-[6px] py-[8px] px-[14px] items-center bg-surface outline outline-line outline-offset-[-0.5px] rounded-full text-left aria-pressed:bg-primary-tint aria-pressed:outline-primary group">
-              <div className="text-[13px] text-ink font-medium whitespace-nowrap group-aria-pressed:text-primary-hover">Menunggu Kredit · 0</div>
-            </button>
-            <button type="button" data-choice className="w-fit shrink-0 h-fit flex gap-[6px] py-[8px] px-[14px] items-center bg-surface outline outline-line outline-offset-[-0.5px] rounded-full text-left aria-pressed:bg-primary-tint aria-pressed:outline-primary group">
-              <div className="text-[13px] text-ink font-medium whitespace-nowrap group-aria-pressed:text-primary-hover">Disetujui · 8</div>
-            </button>
-            <div className="flex-1 h-[1px] flex items-start" />
-            <Link href="/t-d07" className="w-fit shrink-0 h-fit flex gap-[8px] py-[10px] px-[16px] justify-center items-center bg-primary rounded-[10px]">
-              <PlusIcon className="size-[16px] shrink-0 text-white" />
-              <div className="text-[14px] text-white font-semibold whitespace-nowrap">Buat MoU</div>
-            </Link>
-          </ChoiceGroup>
-          <div className="w-full h-fit shrink-0 flex gap-[16px] items-start flex-wrap">
-            <div className="flex-1 h-fit flex flex-col gap-[8px] p-[18px] items-start bg-surface outline outline-line outline-offset-[-0.5px] rounded-[12px]">
-              <div className="w-full h-fit shrink-0 flex gap-[8px] items-center">
-                <FilePenLineIcon className="size-[16px] shrink-0 text-ink-3" />
-                <div className="text-[12px] text-ink-2 font-semibold whitespace-nowrap">Draft</div>
-              </div>
-              <div className="text-[26px] text-ink font-bold tracking-[-0.5px] whitespace-nowrap">2</div>
-              <div className="text-[12px] text-ink-2 font-medium whitespace-nowrap">1 menunggu mandays L3</div>
-            </div>
-            <div className="flex-1 h-fit flex flex-col gap-[8px] p-[18px] items-start bg-surface outline outline-line outline-offset-[-0.5px] rounded-[12px]">
-              <div className="w-full h-fit shrink-0 flex gap-[8px] items-center">
-                <SignatureIcon className="size-[16px] shrink-0 text-ink-3" />
-                <div className="text-[12px] text-ink-2 font-semibold whitespace-nowrap">Menunggu tanda tangan</div>
-              </div>
-              <div className="text-[26px] text-ink font-bold tracking-[-0.5px] whitespace-nowrap">1</div>
-              <div className="text-[12px] text-warning-dark font-medium whitespace-nowrap">Batas 12-12-2026</div>
-            </div>
-            <div className="flex-1 h-fit flex flex-col gap-[8px] p-[18px] items-start bg-surface outline outline-line outline-offset-[-0.5px] rounded-[12px]">
-              <div className="w-full h-fit shrink-0 flex gap-[8px] items-center">
-                <CircleCheckIcon className="size-[16px] shrink-0 text-ink-3" />
-                <div className="text-[12px] text-ink-2 font-semibold whitespace-nowrap">Disetujui bulan ini</div>
-              </div>
-              <div className="text-[26px] text-ink font-bold tracking-[-0.5px] whitespace-nowrap">4</div>
-              <div className="text-[12px] text-success font-medium whitespace-nowrap">10 md · 7 CR</div>
-            </div>
-            <div className="flex-1 h-fit flex flex-col gap-[8px] p-[18px] items-start bg-surface outline outline-line outline-offset-[-0.5px] rounded-[12px]">
-              <div className="w-full h-fit shrink-0 flex gap-[8px] items-center">
-                <TimerIcon className="size-[16px] shrink-0 text-ink-3" />
-                <div className="text-[12px] text-ink-2 font-semibold whitespace-nowrap">SLA penyusunan (≤ 3 HK)</div>
-              </div>
-              <div className="text-[26px] text-ink font-bold tracking-[-0.5px] whitespace-nowrap">100%</div>
-              <div className="text-[12px] text-success font-medium whitespace-nowrap">3/3 tepat waktu</div>
-            </div>
-          </div>
-          <div className="w-full h-fit shrink-0 flex flex-col items-start bg-surface outline outline-line outline-offset-[-0.5px] rounded-[12px] overflow-hidden">
-            <TableToolbar />
-            <div data-table-scroll className="w-full overflow-x-auto">
-            <div className="w-full min-w-[1368px] h-[41px] shrink-0 flex items-start bg-canvas border-t border-b border-line -my-[0.5px]">
-              <div className="w-[140px] shrink-0 h-full flex gap-[4px] px-[12px] items-center">
-                <div className="text-[11px] text-ink-2 font-bold tracking-[0.4px] whitespace-nowrap">NO. MOU</div>
-                <ArrowUpDownIcon className="size-[11px] shrink-0 text-ink-3" />
-              </div>
-              <div className="w-[100px] shrink-0 h-full flex gap-[4px] px-[12px] items-center">
-                <div className="text-[11px] text-ink-2 font-bold tracking-[0.4px] whitespace-nowrap">TANGGAL</div>
-                <ArrowUpDownIcon className="size-[11px] shrink-0 text-ink-3" />
-              </div>
-              <div className="flex-1 h-full flex gap-[4px] px-[12px] items-center">
-                <div className="text-[11px] text-ink-2 font-bold tracking-[0.4px] whitespace-nowrap">TIKET CR</div>
-              </div>
-              <div className="w-[80px] shrink-0 h-full flex gap-[4px] px-[12px] items-center">
-                <div className="text-[11px] text-ink-2 font-bold tracking-[0.4px] whitespace-nowrap">JML CR</div>
-              </div>
-              <div className="w-[90px] shrink-0 h-full flex gap-[4px] px-[12px] items-center">
-                <div className="text-[11px] text-ink-2 font-bold tracking-[0.4px] whitespace-nowrap">TOTAL MD</div>
-                <ArrowUpDownIcon className="size-[11px] shrink-0 text-ink-3" />
-              </div>
-              <div className="w-[150px] shrink-0 h-full flex gap-[4px] px-[12px] items-center">
-                <div className="text-[11px] text-ink-2 font-bold tracking-[0.4px] whitespace-nowrap">PENANDATANGAN</div>
-              </div>
-              <div className="w-[110px] shrink-0 h-full flex gap-[4px] px-[12px] items-center">
-                <div className="text-[11px] text-ink-2 font-bold tracking-[0.4px] whitespace-nowrap">DIBUAT</div>
-              </div>
-              <div className="w-[190px] shrink-0 h-full flex gap-[4px] px-[12px] items-center">
-                <div className="text-[11px] text-ink-2 font-bold tracking-[0.4px] whitespace-nowrap">STATUS</div>
-              </div>
-              <div className="w-[150px] shrink-0 h-full flex gap-[4px] px-[12px] items-center">
-                <div className="text-[11px] text-ink-2 font-bold tracking-[0.4px] whitespace-nowrap">AKSI</div>
-              </div>
-            </div>
-            <Link href="/t-d07" className="w-full min-w-[1368px] h-[60.5px] shrink-0 flex items-start bg-surface border-b border-line-2 -mb-[0.5px]">
-              <div className="w-[140px] shrink-0 h-full flex gap-[6px] px-[12px] items-center">
-                <div className="text-[13px] leading-[17px] flex-1 text-primary font-semibold">MOU-2612-0007</div>
-              </div>
-              <div className="w-[100px] shrink-0 h-full flex gap-[6px] px-[12px] items-center">
-                <div className="text-[13px] leading-[18px] flex-1 text-ink font-normal">05-12-2026</div>
-              </div>
-              <div className="flex-1 h-full flex flex-col gap-[2px] px-[12px] justify-center items-start">
-                <div className="text-[13px] leading-[17px] w-full text-ink font-medium">C-2612/0018, 0022, 0026</div>
-                <div className="text-[11px] leading-[14px] w-full text-ink-2 font-normal">Overtime · Leave Permit · SLP</div>
-              </div>
-              <div className="w-[80px] shrink-0 h-full flex gap-[6px] px-[12px] items-center">
-                <div className="text-[13px] leading-[18px] flex-1 text-ink font-normal">3</div>
-              </div>
-              <div className="w-[90px] shrink-0 h-full flex gap-[6px] px-[12px] items-center">
-                <div className="text-[13px] leading-[18px] flex-1 text-ink font-normal">6 md</div>
-              </div>
-              <div className="w-[150px] shrink-0 h-full flex gap-[6px] px-[12px] items-center">
-                <div className="text-[13px] leading-[18px] flex-1 text-ink font-normal">Approver DSSP</div>
-              </div>
-              <div className="w-[110px] shrink-0 h-full flex gap-[6px] px-[12px] items-center">
-                <div className="size-[24px] shrink-0 flex justify-center items-center bg-primary rounded-full">
-                  <div className="text-[9px] text-white font-semibold whitespace-nowrap">SR</div>
-                </div>
-                <div className="text-[13px] text-ink font-normal whitespace-nowrap">Sari</div>
-              </div>
-              <div className="w-[190px] shrink-0 h-full flex gap-[6px] px-[12px] items-center">
-                <div className="w-fit shrink-0 h-fit flex gap-[6px] py-[2px] px-[8px] items-center bg-warning-tint rounded-full">
-                  <div className="size-[6px] shrink-0 bg-warning-dark rounded-[50%]" />
-                  <div className="text-[11px] text-warning-dark font-semibold whitespace-nowrap">Menunggu TTD</div>
-                </div>
-              </div>
-              <div className="w-[150px] shrink-0 h-full flex gap-[4px] px-[12px] items-center">
-                <div className="size-[28px] shrink-0 flex justify-center items-center bg-success-tint rounded-[6px]">
-                  <EyeIcon className="size-[14px] shrink-0 text-[#15803D]" />
-                </div>
-                <div className="size-[28px] shrink-0 flex justify-center items-center bg-info-tint rounded-[6px]">
-                  <PencilIcon className="size-[14px] shrink-0 text-[#1D4ED8]" />
-                </div>
-                <div className="size-[28px] shrink-0 flex justify-center items-center bg-line-2 rounded-[6px]">
-                  <FileTextIcon className="size-[14px] shrink-0 text-ink-soft" />
-                </div>
-                <div className="size-[28px] shrink-0 flex justify-center items-center bg-primary-tint rounded-[6px]">
-                  <Trash2Icon className="size-[14px] shrink-0 text-primary-hover" />
-                </div>
-              </div>
-            </Link>
-            <Link href="/t-d07" className="w-full min-w-[1368px] h-[60.5px] shrink-0 flex items-start bg-[#FCFCFD] border-b border-line-2 -mb-[0.5px]">
-              <div className="w-[140px] shrink-0 h-full flex gap-[6px] px-[12px] items-center">
-                <div className="text-[13px] leading-[17px] flex-1 text-primary font-semibold">MOU-2612-0008</div>
-              </div>
-              <div className="w-[100px] shrink-0 h-full flex gap-[6px] px-[12px] items-center">
-                <div className="text-[13px] leading-[18px] flex-1 text-ink font-normal">05-12-2026</div>
-              </div>
-              <div className="flex-1 h-full flex flex-col gap-[2px] px-[12px] justify-center items-start">
-                <div className="text-[13px] leading-[17px] w-full text-ink font-medium">C-2612/0033, 0035</div>
-                <div className="text-[11px] leading-[14px] w-full text-ink-2 font-normal">ATK · Training</div>
-              </div>
-              <div className="w-[80px] shrink-0 h-full flex gap-[6px] px-[12px] items-center">
-                <div className="text-[13px] leading-[18px] flex-1 text-ink font-normal">2</div>
-              </div>
-              <div className="w-[90px] shrink-0 h-full flex gap-[6px] px-[12px] items-center">
-                <div className="text-[13px] leading-[18px] flex-1 text-ink font-normal">2 md + ?</div>
-              </div>
-              <div className="w-[150px] shrink-0 h-full flex gap-[6px] px-[12px] items-center">
-                <div className="text-[13px] leading-[18px] flex-1 text-ink font-normal">PIC DSSP</div>
-              </div>
-              <div className="w-[110px] shrink-0 h-full flex gap-[6px] px-[12px] items-center">
-                <div className="size-[24px] shrink-0 flex justify-center items-center bg-primary rounded-full">
-                  <div className="text-[9px] text-white font-semibold whitespace-nowrap">SR</div>
-                </div>
-                <div className="text-[13px] text-ink font-normal whitespace-nowrap">Sari</div>
-              </div>
-              <div className="w-[190px] shrink-0 h-full flex gap-[6px] px-[12px] items-center">
-                <div className="w-fit shrink-0 h-fit flex gap-[6px] py-[2px] px-[8px] items-center bg-line-2 rounded-full">
-                  <div className="size-[6px] shrink-0 bg-ink-soft rounded-[50%]" />
-                  <div className="text-[11px] text-ink-soft font-semibold whitespace-nowrap">Draft</div>
-                </div>
-              </div>
-              <div className="w-[150px] shrink-0 h-full flex gap-[4px] px-[12px] items-center">
-                <div className="size-[28px] shrink-0 flex justify-center items-center bg-success-tint rounded-[6px]">
-                  <EyeIcon className="size-[14px] shrink-0 text-[#15803D]" />
-                </div>
-                <div className="size-[28px] shrink-0 flex justify-center items-center bg-info-tint rounded-[6px]">
-                  <PencilIcon className="size-[14px] shrink-0 text-[#1D4ED8]" />
-                </div>
-                <div className="size-[28px] shrink-0 flex justify-center items-center bg-line-2 rounded-[6px]">
-                  <FileTextIcon className="size-[14px] shrink-0 text-ink-soft" />
-                </div>
-                <div className="size-[28px] shrink-0 flex justify-center items-center bg-primary-tint rounded-[6px]">
-                  <Trash2Icon className="size-[14px] shrink-0 text-primary-hover" />
-                </div>
-              </div>
-            </Link>
-            <Link href="/t-d07" className="w-full min-w-[1368px] h-[60.5px] shrink-0 flex items-start bg-surface border-b border-line-2 -mb-[0.5px]">
-              <div className="w-[140px] shrink-0 h-full flex gap-[6px] px-[12px] items-center">
-                <div className="text-[13px] leading-[17px] flex-1 text-primary font-semibold">MOU-2612-0006</div>
-              </div>
-              <div className="w-[100px] shrink-0 h-full flex gap-[6px] px-[12px] items-center">
-                <div className="text-[13px] leading-[18px] flex-1 text-ink font-normal">04-12-2026</div>
-              </div>
-              <div className="flex-1 h-full flex flex-col gap-[2px] px-[12px] justify-center items-start">
-                <div className="text-[13px] leading-[17px] w-full text-ink font-medium">C-2612/0017</div>
-                <div className="text-[11px] leading-[14px] w-full text-ink-2 font-normal">Medical</div>
-              </div>
-              <div className="w-[80px] shrink-0 h-full flex gap-[6px] px-[12px] items-center">
-                <div className="text-[13px] leading-[18px] flex-1 text-ink font-normal">1</div>
-              </div>
-              <div className="w-[90px] shrink-0 h-full flex gap-[6px] px-[12px] items-center">
-                <div className="text-[13px] leading-[18px] flex-1 text-ink font-normal">3 md</div>
-              </div>
-              <div className="w-[150px] shrink-0 h-full flex gap-[6px] px-[12px] items-center">
-                <div className="text-[13px] leading-[18px] flex-1 text-ink font-normal">PIC DSSP</div>
-              </div>
-              <div className="w-[110px] shrink-0 h-full flex gap-[6px] px-[12px] items-center">
-                <div className="size-[24px] shrink-0 flex justify-center items-center bg-primary rounded-full">
-                  <div className="text-[9px] text-white font-semibold whitespace-nowrap">SR</div>
-                </div>
-                <div className="text-[13px] text-ink font-normal whitespace-nowrap">Sari</div>
-              </div>
-              <div className="w-[190px] shrink-0 h-full flex gap-[6px] px-[12px] items-center">
-                <div className="w-fit shrink-0 h-fit flex gap-[6px] py-[2px] px-[8px] items-center bg-purple-tint rounded-full">
-                  <div className="size-[6px] shrink-0 bg-[#5B21B6] rounded-[50%]" />
-                  <div className="text-[11px] text-[#5B21B6] font-semibold whitespace-nowrap">Revisi ke-1</div>
-                </div>
-              </div>
-              <div className="w-[150px] shrink-0 h-full flex gap-[4px] px-[12px] items-center">
-                <div className="size-[28px] shrink-0 flex justify-center items-center bg-success-tint rounded-[6px]">
-                  <EyeIcon className="size-[14px] shrink-0 text-[#15803D]" />
-                </div>
-                <div className="size-[28px] shrink-0 flex justify-center items-center bg-info-tint rounded-[6px]">
-                  <PencilIcon className="size-[14px] shrink-0 text-[#1D4ED8]" />
-                </div>
-                <div className="size-[28px] shrink-0 flex justify-center items-center bg-line-2 rounded-[6px]">
-                  <FileTextIcon className="size-[14px] shrink-0 text-ink-soft" />
-                </div>
-                <div className="size-[28px] shrink-0 flex justify-center items-center bg-primary-tint rounded-[6px]">
-                  <Trash2Icon className="size-[14px] shrink-0 text-primary-hover" />
-                </div>
-              </div>
-            </Link>
-            <Link href="/t-d07" className="w-full min-w-[1368px] h-[60.5px] shrink-0 flex items-start bg-[#FCFCFD] border-b border-line-2 -mb-[0.5px]">
-              <div className="w-[140px] shrink-0 h-full flex gap-[6px] px-[12px] items-center">
-                <div className="text-[13px] leading-[17px] flex-1 text-primary font-semibold">MOU-2612-0002</div>
-              </div>
-              <div className="w-[100px] shrink-0 h-full flex gap-[6px] px-[12px] items-center">
-                <div className="text-[13px] leading-[18px] flex-1 text-ink font-normal">04-12-2026</div>
-              </div>
-              <div className="flex-1 h-full flex flex-col gap-[2px] px-[12px] justify-center items-start">
-                <div className="text-[13px] leading-[17px] w-full text-ink font-medium">C-2612/0006, 0014</div>
-                <div className="text-[11px] leading-[14px] w-full text-ink-2 font-normal">Website · SLP</div>
-              </div>
-              <div className="w-[80px] shrink-0 h-full flex gap-[6px] px-[12px] items-center">
-                <div className="text-[13px] leading-[18px] flex-1 text-ink font-normal">2</div>
-              </div>
-              <div className="w-[90px] shrink-0 h-full flex gap-[6px] px-[12px] items-center">
-                <div className="text-[13px] leading-[18px] flex-1 text-ink font-normal">4 md</div>
-              </div>
-              <div className="w-[150px] shrink-0 h-full flex gap-[6px] px-[12px] items-center">
-                <div className="text-[13px] leading-[18px] flex-1 text-ink font-normal">PIC DSSP</div>
-              </div>
-              <div className="w-[110px] shrink-0 h-full flex gap-[6px] px-[12px] items-center">
-                <div className="size-[24px] shrink-0 flex justify-center items-center bg-primary rounded-full">
-                  <div className="text-[9px] text-white font-semibold whitespace-nowrap">SR</div>
-                </div>
-                <div className="text-[13px] text-ink font-normal whitespace-nowrap">Sari</div>
-              </div>
-              <div className="w-[190px] shrink-0 h-full flex gap-[6px] px-[12px] items-center">
-                <div className="w-fit shrink-0 h-fit flex gap-[6px] py-[2px] px-[8px] items-center bg-success-tint rounded-full">
-                  <div className="size-[6px] shrink-0 bg-success-dark rounded-[50%]" />
-                  <div className="text-[11px] text-success-dark font-semibold whitespace-nowrap">Disetujui</div>
-                </div>
-              </div>
-              <div className="w-[150px] shrink-0 h-full flex gap-[4px] px-[12px] items-center">
-                <div className="size-[28px] shrink-0 flex justify-center items-center bg-success-tint rounded-[6px]">
-                  <EyeIcon className="size-[14px] shrink-0 text-[#15803D]" />
-                </div>
-                <div className="size-[28px] shrink-0 flex justify-center items-center bg-line-2 rounded-[6px]">
-                  <FileTextIcon className="size-[14px] shrink-0 text-ink-soft" />
-                </div>
-              </div>
-            </Link>
-            <Link href="/t-d07" className="w-full min-w-[1368px] h-[60.5px] shrink-0 flex items-start bg-surface border-b border-line-2 -mb-[0.5px]">
-              <div className="w-[140px] shrink-0 h-full flex gap-[6px] px-[12px] items-center">
-                <div className="text-[13px] leading-[17px] flex-1 text-primary font-semibold">MOU-2611-0011</div>
-              </div>
-              <div className="w-[100px] shrink-0 h-full flex gap-[6px] px-[12px] items-center">
-                <div className="text-[13px] leading-[18px] flex-1 text-ink font-normal">20-11-2026</div>
-              </div>
-              <div className="flex-1 h-full flex flex-col gap-[2px] px-[12px] justify-center items-start">
-                <div className="text-[13px] leading-[17px] w-full text-ink font-medium">C-2611/0049, 0051, 0058</div>
-                <div className="text-[11px] leading-[14px] w-full text-ink-2 font-normal">Overtime · Car Request · ATK</div>
-              </div>
-              <div className="w-[80px] shrink-0 h-full flex gap-[6px] px-[12px] items-center">
-                <div className="text-[13px] leading-[18px] flex-1 text-ink font-normal">3</div>
-              </div>
-              <div className="w-[90px] shrink-0 h-full flex gap-[6px] px-[12px] items-center">
-                <div className="text-[13px] leading-[18px] flex-1 text-ink font-normal">8 md</div>
-              </div>
-              <div className="w-[150px] shrink-0 h-full flex gap-[6px] px-[12px] items-center">
-                <div className="text-[13px] leading-[18px] flex-1 text-ink font-normal">Approver DSSP</div>
-              </div>
-              <div className="w-[110px] shrink-0 h-full flex gap-[6px] px-[12px] items-center">
-                <div className="size-[24px] shrink-0 flex justify-center items-center bg-primary rounded-full">
-                  <div className="text-[9px] text-white font-semibold whitespace-nowrap">SR</div>
-                </div>
-                <div className="text-[13px] text-ink font-normal whitespace-nowrap">Sari</div>
-              </div>
-              <div className="w-[190px] shrink-0 h-full flex gap-[6px] px-[12px] items-center">
-                <div className="w-fit shrink-0 h-fit flex gap-[6px] py-[2px] px-[8px] items-center bg-success-tint rounded-full">
-                  <div className="size-[6px] shrink-0 bg-success-dark rounded-[50%]" />
-                  <div className="text-[11px] text-success-dark font-semibold whitespace-nowrap">Disetujui</div>
-                </div>
-              </div>
-              <div className="w-[150px] shrink-0 h-full flex gap-[4px] px-[12px] items-center">
-                <div className="size-[28px] shrink-0 flex justify-center items-center bg-success-tint rounded-[6px]">
-                  <EyeIcon className="size-[14px] shrink-0 text-[#15803D]" />
-                </div>
-                <div className="size-[28px] shrink-0 flex justify-center items-center bg-line-2 rounded-[6px]">
-                  <FileTextIcon className="size-[14px] shrink-0 text-ink-soft" />
-                </div>
-              </div>
-            </Link>
-            </div>
-            <TablePagination summary="Menampilkan 1–5 dari 12 data" pageCount={3} />
-          </div>
+    <>
+      <DesktopTopbar title={t("title")} subtitle={p.orgName ? t("subtitleOrg", { org: p.orgName }) : t("subtitle")} />
+      {/* Content */}
+      <div className="w-full h-fit shrink-0 flex flex-col gap-[24px] p-[32px] items-start max-md:p-[16px]">
+        <nav aria-label={t("filterLabel")} className="w-full h-fit shrink-0 flex gap-[8px] items-center overflow-x-auto no-scrollbar max-w-full min-w-0 flex-wrap">
+          {CHIPS.map((c) => (
+            <FilterChip key={c.count} href={statusHref(c.key)} active={p.status === c.key}>
+              {t("chip", { label: t(`chips.${c.count}`), count: p.counts[c.count] })}
+            </FilterChip>
+          ))}
+          <div className="flex-1 h-[1px] flex items-start" />
+          {p.canCreate && (
+            <Button href="/t-d07" icon={PlusIcon}>
+              {t("create")}
+            </Button>
+          )}
+        </nav>
+        <div className="w-full h-fit shrink-0 flex gap-[16px] items-start flex-wrap">
+          <KpiCard
+            icon={FilePenLineIcon}
+            label={t("kpi.draft")}
+            value={p.kpi.draft}
+            note={p.kpi.draftWaitingL3 ? t("kpi.draftWaiting", { count: p.kpi.draftWaitingL3 }) : t("kpi.draftDone")}
+          />
+          <KpiCard
+            icon={SignatureIcon}
+            label={t("kpi.waitingSign")}
+            value={p.kpi.waitingSign}
+            note={p.kpi.nearestDue ? t("due", { date: f.date(p.kpi.nearestDue) }) : t("kpi.noneWaiting")}
+            noteTone={p.kpi.nearestDue ? "text-warning-dark" : "text-ink-2"}
+          />
+          <KpiCard
+            icon={CircleCheckIcon}
+            label={t("kpi.signedMonth")}
+            value={p.kpi.signedMonth}
+            note={t("kpi.signedNote", { md: d.num(p.kpi.signedMonthMd), cr: p.kpi.signedMonthCr })}
+            noteTone={p.kpi.signedMonth ? "text-success" : "text-ink-2"}
+          />
+          <KpiCard
+            icon={TimerIcon}
+            label={t("kpi.sla")}
+            value={p.kpi.sla.pct == null ? "—" : `${p.kpi.sla.pct}%`}
+            note={p.kpi.sla.total ? t("kpi.slaNote", { onTime: p.kpi.sla.onTime, total: p.kpi.sla.total }) : t("kpi.slaNone")}
+            noteTone={p.kpi.sla.pct == null ? "text-ink-2" : p.kpi.sla.pct >= 90 ? "text-success" : "text-warning-dark"}
+          />
         </div>
+        <Card as="div" padded={false} className="h-fit shrink-0">
+          <DocTable
+            updatedAt={tt("updatedAt", { time: f.time(new Date()) })}
+            label={t("tableLabel")}
+            columns={columns}
+            rows={rows}
+            minWidth={1240}
+            table="mous"
+            total={p.total}
+            notFound={p.notFound}
+            canExport={p.canExport}
+            exportName="MoU"
+            summary={tt("summary", { from, to, total: p.total })}
+            pageCount={p.pageCount}
+            emptyText={t("empty")}
+          />
+        </Card>
       </div>
-    </div>
+    </>
   );
 }

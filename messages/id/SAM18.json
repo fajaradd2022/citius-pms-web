@@ -1,0 +1,54 @@
+{
+  "title": "Edit Hak Akses",
+  "more": "Menu lainnya",
+  "menu": {
+    "editInfo": "Ubah nama & deskripsi",
+    "duplicate": "Duplikat role",
+    "delete": "Hapus role",
+    "deleteBlocked": "Hapus (masih {count} user)"
+  },
+  "customer": "Customer",
+  "stats": "{party} · {users} user · {granted}/{total} izin",
+  "editName": "Ubah nama role",
+  "locked": "Terkunci",
+  "copyFrom": "Salin dari…",
+  "reset": {
+    "title": "Reset {name} ke default?",
+    "description": "Semua izin role ini dikembalikan ke hak akses bawaan PRD. Perubahan yang belum disimpan ikut hilang.",
+    "confirm": "Reset default"
+  },
+  "lockedBanner": "Role Super Admin terkunci – selalu memiliki semua izin agar sistem tidak kehilangan admin.",
+  "customerBanner": "Role customer maks. cakupan \"Organisasi sendiri\" dan tidak pernah bisa memakai menu internal tim walaupun dicentang.",
+  "groupStats": "{menus} menu · {granted}/{total} izin",
+  "superAdminOnly": "Khusus Super Admin",
+  "notForCustomer": "Tidak untuk customer",
+  "notApplicable": "Tidak relevan untuk menu ini",
+  "scope": "Cakupan data",
+  "scopeLabel": "Cakupan data {feature}",
+  "save": "Simpan hak akses",
+  "noChanges": "Tidak ada perubahan",
+  "copy": {
+    "label": "Salin izin dari role lain",
+    "subtitle": "Izin role terpilih menggantikan centang saat ini (belum disimpan)",
+    "done": "Izin disalin dari {name}",
+    "doneDesc": "Periksa lalu tekan Simpan hak akses."
+  },
+  "info": {
+    "title": "Ubah role",
+    "name": "Nama role",
+    "description": "Deskripsi",
+    "descriptionLabel": "Deskripsi role"
+  },
+  "del": {
+    "title": "Hapus role {name}?",
+    "description": "Role custom tanpa user akan dihapus permanen. Tercatat di Audit Log."
+  },
+  "toast": {
+    "saved": "Hak akses disimpan · {count} menu berubah",
+    "savedDesc": "Berlaku saat pengguna membuka/refresh aplikasi.",
+    "reset": "Hak akses dikembalikan ke default",
+    "duplicated": "Role diduplikat",
+    "deleted": "Role dihapus",
+    "infoSaved": "Nama role disimpan"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "title": "General",
+  "language": "LANGUAGE",
+  "defaultLanguage": "Default language",
+  "defaultLanguageHint": "For new users; each user can change it under Account",
+  "lang": {
+    "id": "Indonesian",
+    "en": "English"
+  },
+  "android": "ANDROID APP",
+  "apkVersion": "Latest APK version",
+  "apkUrl": "APK download link",
+  "copy": "Copy",
+  "session": "SIGN-IN & SESSIONS",
+  "sessionLength": "Session length (rolling)",
+  "sessionHint": "Managed by the system (Better Auth) – extended while the app is in use",
+  "sessionDays": "{count, plural, one {# day} other {# days}}"
+}

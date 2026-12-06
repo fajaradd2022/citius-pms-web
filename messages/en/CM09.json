@@ -1,0 +1,11 @@
+{
+  "title": "Check the Result",
+  "ready": "Ready for you to check",
+  "readyBody": "Please check it on the UAT server, then mark it As Expected / Not Yet.",
+  "deadline": "Deadline {days, plural, one {# workday} other {# workdays}} (until {date}); no response counts as OK.",
+  "noDeadline": "If there's no response by the deadline, the result counts as OK.",
+  "notWaiting": "This ticket isn't waiting for UAT",
+  "viewDetail": "View ticket details",
+  "teamNote": "Note from the team",
+  "openUat": "Open UAT server"
+}

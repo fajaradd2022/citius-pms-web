@@ -1,0 +1,20 @@
+{
+  "title": "Laporan",
+  "subtitle": "Ringkasan layanan · {month}",
+  "incoming": "Tiket masuk",
+  "sameAs": "Sama dengan {month}",
+  "diffFrom": "{diff} dari {month}",
+  "closed": "Selesai",
+  "needAction": "Perlu tindakan",
+  "none": "Tidak ada",
+  "infoCount": "{count} Info",
+  "creditUsed": "Kredit terpakai",
+  "available": "{mandays} tersedia",
+  "stillActive": "Masih aktif",
+  "cancelled": "{count} dibatalkan",
+  "perMonth": "Tiket per bulan",
+  "other": "Lainnya",
+  "barTitle": "{month}: {total} masuk, {closed} selesai",
+  "perModule": "Per modul",
+  "exportExcel": "Export Excel"
+}

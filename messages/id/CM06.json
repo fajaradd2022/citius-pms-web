@@ -1,0 +1,20 @@
+{
+  "title": "Tiket",
+  "import": "Import",
+  "filterLabel": "Filter status",
+  "chips": {
+    "active": "Aktif",
+    "action": "Butuh tindakan",
+    "closed": "Selesai",
+    "cancelled": "Dibatalkan",
+    "all": "Semua"
+  },
+  "removeToken": "Hapus {token} dari pencarian",
+  "notFoundTitle": "Tiket tidak ditemukan",
+  "notFoundBody": "Coba kata kunci lain, atau periksa nomor tiket yang Anda ketik.",
+  "emptyTitle": "Belum ada tiket di sini",
+  "emptyAction": "Tidak ada tiket yang menunggu tindakan Anda.",
+  "emptyBody": "Tiket yang Anda buat akan tampil di sini.",
+  "summary": "Menampilkan {from}–{to} dari {total} tiket",
+  "loadMore": "Muat lebih"
+}

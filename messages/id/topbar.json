@@ -1,0 +1,14 @@
+{
+  "language": "Bahasa",
+  "languageChanged": "Bahasa: Indonesia",
+  "searchLabel": "Cari no. tiket atau judul",
+  "searchPlaceholder": "Cari no. tiket, judul…",
+  "searchMin": "Ketik minimal 3 karakter",
+  "notifications": "Notifikasi",
+  "notificationsCount": "Notifikasi · {count} baru",
+  "markAllRead": "Tandai semua dibaca",
+  "markedAllRead": "Semua notifikasi ditandai dibaca",
+  "noNotifications": "Belum ada notifikasi.",
+  "seeAllNotifications": "Lihat semua notifikasi",
+  "back": "Kembali"
+}

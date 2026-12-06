@@ -1,0 +1,10 @@
+{
+  "title": "Tickets",
+  "subtitle": "All {org} tickets",
+  "filterLabel": "Status filter",
+  "chips": { "active": "Active", "action": "Needs your action", "closed": "Completed", "cancelled": "Cancelled", "all": "All" },
+  "downloadTemplate": "Download Template",
+  "import": "Import",
+  "create": "New Ticket",
+  "optionalInfo": "Optional columns (Urgency, MoU No., Release No., Mandays, Legacy Ticket No.) can be shown with the Columns button. The Actions column stays pinned on the right when the table scrolls."
+}

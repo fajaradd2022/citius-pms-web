@@ -1,0 +1,16 @@
+{
+  "title": "Account",
+  "creditTitle": "Mandays Credit Balance",
+  "mdAvailable": "md available",
+  "creditUsed": "Credit used",
+  "creditDetail": "Used {used} of {total} · Valid until {date}",
+  "releases": "Release History",
+  "reports": "Monthly Report",
+  "language": "Language",
+  "notifications": "Notifications",
+  "unread": "{count} unread",
+  "active": "On",
+  "downloadApp": "Download Android App",
+  "help": "Help",
+  "version": "Version {version} · Citius Project Management"
+}

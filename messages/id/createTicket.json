@@ -1,0 +1,83 @@
+{
+  "greeting": "Halo {name} 👋 Apa yang bisa kami bantu?",
+  "reading": "Membaca permintaan Anda…",
+  "detectedAuto": "Terdeteksi otomatis",
+  "detected": "Terdeteksi:",
+  "detectedModule": "Modul: {name} ✓",
+  "detectedType": "Jenis: {type} ✓",
+  "change": "Ubah",
+  "questions": {
+    "module": "Modul mana yang dimaksud?",
+    "moduleMultiple": "Ada beberapa modul yang cocok. Modul mana yang dimaksud?",
+    "type": "Jenis permintaannya apa?",
+    "expected": "Hasil akhirnya ingin seperti apa?",
+    "attach": "Ada screenshot / dokumen pendukung?"
+  },
+  "searchModule": "Cari modul…",
+  "searchModuleLabel": "Cari modul",
+  "otherModule": "Modul lain…",
+  "moduleNotFound": "Modul tidak ditemukan.",
+  "addAttachment": "Tambah lampiran",
+  "attach": "Lampirkan",
+  "continue": "Lanjut",
+  "skip": "Lewati",
+  "attachmentsReply": "📎 {count} lampiran",
+  "expectedExample": "Contoh: “atasan langsung → dept head → HR”",
+  "summaryIntro": "Berikut ringkasannya. Periksa dulu, lalu klik Konfirmasi & Kirim.",
+  "summarySent": "Ringkasan tiket yang dikirim:",
+  "steps": {
+    "describe": "Ceritakan kebutuhan",
+    "module": "Pilih modul",
+    "type": "Pilih jenis",
+    "expected": "Hasil yang diharapkan",
+    "attach": "Lampiran",
+    "summary": "Konfirmasi"
+  },
+  "stepOf": "Langkah {n} dari 4 · {label}",
+  "startOver": "Mulai ulang",
+  "titleCreate": "Buat Tiket",
+  "titleReplace": "Ubah Permintaan",
+  "back": "Kembali",
+  "send": "Kirim",
+  "attachFile": "Lampirkan file",
+  "describePlaceholder": "Ceritakan kebutuhan Anda…",
+  "pickAbove": "Pilih salah satu pilihan di atas",
+  "toast": {
+    "minDescribe": "Ceritakan masalahnya minimal 5 karakter.",
+    "pickModule": "Pilih modul terlebih dahulu.",
+    "pickType": "Pilih jenis permintaan terlebih dahulu."
+  },
+  "draft": {
+    "saving": "Menyimpan draft…",
+    "error": "Draft gagal disimpan",
+    "savedShort": "Draft tersimpan",
+    "saved": "Draft tersimpan otomatis"
+  },
+  "replace": {
+    "banner": "<b>Pengganti dari {number}</b> – CR lama akan dihentikan dan kredit {mandays} dipotong.",
+    "notChangeable": "Permintaan tiket {number} tidak bisa diubah: hanya CR yang sudah masuk tahap developer.",
+    "notFound": "Tiket {number} tidak ditemukan.",
+    "errorSuffix": "Anda tetap bisa membuat tiket baru di bawah ini."
+  },
+  "card": {
+    "title": "Ringkasan Tiket",
+    "sent": "Terkirim",
+    "editable": "Semua isi bisa diubah",
+    "edit": "Ubah",
+    "fieldTitle": "Judul",
+    "titlePlaceholder": "Judul otomatis",
+    "module": "Modul",
+    "pickModule": "Pilih modul…",
+    "type": "Jenis",
+    "pickType": "Pilih jenis…",
+    "problem": "Masalah",
+    "problemPlaceholder": "Ceritakan masalahnya",
+    "expected": "Harapan",
+    "optional": "Opsional",
+    "expectedPlaceholder": "Hasil akhirnya ingin seperti apa?",
+    "urgency": "Urgensi",
+    "attachments": "Lampiran",
+    "attach": "Lampirkan",
+    "submit": "Konfirmasi & Kirim"
+  }
+}

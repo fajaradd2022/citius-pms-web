@@ -1,0 +1,18 @@
+{
+  "hello": "Hi, {name}",
+  "needAction": "Needs your action",
+  "kind": {
+    "mou": "MoU ready to sign",
+    "info": "We need your input",
+    "uat": "Ready to check (UAT)"
+  },
+  "cta": {
+    "mou": "Sign",
+    "info": "Answer",
+    "uat": "Start UAT"
+  },
+  "view": "View",
+  "mouTitle": "{count} CR · {mandays} mandays total",
+  "noAction": "Nothing needs your action.",
+  "activeTickets": "Active tickets"
+}

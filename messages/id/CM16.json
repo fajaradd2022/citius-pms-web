@@ -1,0 +1,11 @@
+{
+  "title": "Riwayat Rilis",
+  "subtitle": "Perubahan yang sudah live di production",
+  "tickets": "{count} tiket",
+  "showDetail": "{version} – lihat rincian",
+  "hideDetail": "{version} – tutup rincian",
+  "released": "Dirilis",
+  "noItems": "Tidak ada tiket organisasi Anda di rilis ini.",
+  "emptyTitle": "Belum ada rilis",
+  "emptyBody": "Rilis yang sudah live di production akan tampil di sini."
+}

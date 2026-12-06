@@ -1,0 +1,16 @@
+{
+  "title": "Kredit",
+  "banner": "Mandays MoU tetap di saldo tersedia sampai rilis. Top-up otomatis dijalankan sistem di awal periode.",
+  "group": "SALDO & PERIODE",
+  "initial": "Saldo awal per periode",
+  "period": "Periode",
+  "periodHint": "Jenis periode + tanggal mulai",
+  "monthly": "Bulanan",
+  "yearly": "Tahunan",
+  "startDate": "Tanggal mulai",
+  "remainder": "Sisa akhir periode",
+  "carry": "Dibawa ke periode berikutnya",
+  "expire": "Hangus",
+  "carryMax": "Maks. yang dibawa",
+  "carryMaxHint": "Tidak dipakai bila sisa hangus"
+}

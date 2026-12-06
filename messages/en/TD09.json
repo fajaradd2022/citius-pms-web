@@ -1,0 +1,8 @@
+{
+  "newTitle": "New Release",
+  "newDraft": "New draft",
+  "breadcrumb": "Release / {status}",
+  "pdf": "PDF",
+  "published": "Published {time} – all tickets are Completed and CR credit has been deducted. A published release can't be changed.",
+  "publishedBy": "Published {time} by {by} – all tickets are Completed and CR credit has been deducted. A published release can't be changed."
+}

@@ -1,0 +1,131 @@
+{
+  "settings": "Settings",
+  "saveSettings": "Save settings",
+  "settingSaved": "Settings saved",
+  "auditNoted": "Recorded in the Audit Log.",
+  "invalidPositive": "Enter a number greater than 0.",
+  "timeOrder": "The end time must be after the start time.",
+  "minChars": "Type at least {min} characters.",
+  "copied": "Copied to clipboard",
+  "copyFailed": "Couldn't copy",
+  "active": "Active",
+  "inactive": "Inactive",
+  "orgType": {
+    "vendor": "Citius Team",
+    "customer": "Customer (DSSP)"
+  },
+  "waTest": {
+    "button": "Test",
+    "queued": "Test message queued",
+    "queuedDesc": "Sent to your account's WA number."
+  },
+  "waha": {
+    "connected": {
+      "title": "WAHA connected",
+      "short": "Connected"
+    },
+    "scan_qr": {
+      "title": "WAHA needs a QR scan",
+      "short": "Scan QR needed"
+    },
+    "disconnected": {
+      "title": "WAHA disconnected",
+      "short": "Disconnected"
+    },
+    "error": {
+      "title": "WAHA unreachable",
+      "short": "Unreachable"
+    },
+    "dryRun": {
+      "title": "Test mode (dry-run)",
+      "short": "Test mode"
+    },
+    "dryRunDetail": "WAHA_URL is not set – messages are only logged (not sent)."
+  },
+  "role": {
+    "pic": {
+      "name": "DSSP PIC",
+      "description": "Reporter: create tickets, UAT, sign MoUs ≤ the mandays limit"
+    },
+    "approver": {
+      "name": "DSSP Approver",
+      "description": "All PIC rights + sign MoUs above the mandays limit, view credit & monthly reports"
+    },
+    "l1": {
+      "name": "L1 – Operation",
+      "description": "Receive tickets, prioritize, initial classification, answer questions"
+    },
+    "l2": {
+      "name": "L2 – Project Supervisor",
+      "description": "Analysis vs Baseline, Bug/CR, MoU, board, release"
+    },
+    "l3": {
+      "name": "L3 – Developer",
+      "description": "Work on cards, mandays & MoU schedule"
+    },
+    "l4": {
+      "name": "L4 – Management",
+      "description": "Decide disputes, view all dashboards"
+    },
+    "super_admin": {
+      "name": "Super Admin",
+      "description": "All permissions (locked)"
+    }
+  },
+  "featureHint": {
+    "classification": {
+      "approve": "Set the final classification"
+    },
+    "mou": {
+      "approve": "Sign the MoU"
+    },
+    "credit": {
+      "create": "Manual top-up"
+    },
+    "release": {
+      "approve": "Publish the Release"
+    }
+  },
+  "auditModule": {
+    "Tiket": "Tickets",
+    "MoU": "MoU",
+    "Pengaturan": "Settings",
+    "Master Data": "Master Data",
+    "Role & Hak Akses": "Roles & Permissions",
+    "Kredit": "Credit",
+    "Board": "Board",
+    "Release": "Release",
+    "Import": "Import",
+    "Auth": "Auth",
+    "Akun": "Account",
+    "Klasifikasi": "Classification"
+  },
+  "event": {
+    "ticket_created": "Ticket created (group)",
+    "l1_queue": "New ticket in the L1 queue",
+    "ticket_classified": "Ticket classified",
+    "need_info": "Team needs info",
+    "ticket_reply": "New reply on a ticket",
+    "ticket_mention": "Mentioned in a ticket discussion",
+    "ticket_confirm": "Ticket answered, please confirm",
+    "escalate_l2": "Escalated to L2",
+    "mou_mandays_request": "MoU mandays estimate request",
+    "mou_ready_sign": "MoU ready to sign",
+    "mou_sign_reminder": "MoU signing reminder",
+    "mou_decided": "MoU signed / rejected",
+    "dispute": "Dispute to L4",
+    "card_assigned": "Card assigned to a developer",
+    "card_comment": "Comment on a card",
+    "card_due": "Card due date D-1 / overdue",
+    "ticket_in_dev": "Ticket Under Development",
+    "ticket_uat": "Ready for UAT",
+    "uat_reminder": "UAT reminder",
+    "ticket_closed": "Ticket completed outside a Release",
+    "sla_warning": "SLA near/overdue",
+    "daily_digest": "Daily task digest (08:00)",
+    "release_published": "Release published",
+    "import_done": "Ticket import finished",
+    "cr_changed": "CR cancelled / stopped / replaced",
+    "wa_test": "WA number test message"
+  }
+}

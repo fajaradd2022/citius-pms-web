@@ -1,0 +1,22 @@
+{
+  "title": "Reports",
+  "subtitle": "{period} · Citius Team only",
+  "prev": "Previous period",
+  "next": "Next period",
+  "prevPeriod": "previous period",
+  "deltaNone": "— vs {prev}",
+  "delta": "{value} vs {prev}",
+  "minUnit": "min",
+  "noData": "No data yet",
+  "onTime": "First response on time",
+  "ofTickets": "{onTime}/{total} tickets",
+  "noResponse": "No responses yet",
+  "avg": "Average response",
+  "incoming": "Tickets received",
+  "closed": "Completed",
+  "compliance": "SLA Compliance",
+  "bugFix": "Bug {priority}",
+  "perMember": "Response per member",
+  "memberOnTime": "{onTime}/{count} on time",
+  "export": "Export Excel"
+}

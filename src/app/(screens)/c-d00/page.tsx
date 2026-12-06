@@ -1,8 +1,8 @@
-import type { Metadata } from "next";
 import { ScreenFrame } from "@/components/ScreenFrame";
 import Screen from "@/screens/customer-desktop/CD00LoginDesktop";
+import { screenMetadata } from "@/i18n/metadata";
 
-export const metadata: Metadata = { title: "C-D00 Login (Desktop)" };
+export const generateMetadata = screenMetadata("C-D00");
 
 export default function Page() {
   return (

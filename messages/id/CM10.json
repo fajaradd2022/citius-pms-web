@@ -1,0 +1,16 @@
+{
+  "title": "Akun",
+  "creditTitle": "Saldo Kredit Mandays",
+  "mdAvailable": "md tersedia",
+  "creditUsed": "Kredit terpakai",
+  "creditDetail": "Terpakai {used} dari {total} · Berlaku s.d. {date}",
+  "releases": "Riwayat Rilis",
+  "reports": "Laporan Bulanan",
+  "language": "Bahasa",
+  "notifications": "Notifikasi",
+  "unread": "{count} belum dibaca",
+  "active": "Aktif",
+  "downloadApp": "Unduh Aplikasi Android",
+  "help": "Bantuan",
+  "version": "Versi {version} · Citius Project Management"
+}

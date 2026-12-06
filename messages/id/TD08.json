@@ -1,0 +1,38 @@
+{
+  "title": "Kredit Mandays",
+  "subtitle": "Ledger kredit {org}",
+  "period": "Periode: {start} – {end} ({kind})",
+  "periodMonthly": "bulanan",
+  "periodYearly": "tahunan",
+  "rulesCarry": "Sisa kredit akhir periode: dibawa ke periode berikutnya (maks. {max} md) · Saldo awal per periode {initial} md (Pengaturan)",
+  "rulesExpire": "Sisa kredit akhir periode: hangus · Saldo awal per periode {initial} md (Pengaturan)",
+  "kpi": {
+    "total": "Saldo awal / Total",
+    "totalNote": "Saldo awal + top-up + carry over − hangus",
+    "used": "Terpakai (POTONG)",
+    "usedNote": "{count} potongan periode ini",
+    "usedNone": "Belum ada potongan",
+    "available": "Tersedia",
+    "availableNote": "{pct}% dari saldo"
+  },
+  "allocated": "{allocated} md sedang dialokasikan ke MoU berjalan (tetap dihitung di Tersedia sampai dipotong) · saldo bebas untuk MoU baru {free} md.",
+  "cols": {
+    "date": "Tanggal",
+    "kind": "Jenis",
+    "md": "Mandays",
+    "ref": "Referensi",
+    "note": "Keterangan",
+    "available": "Saldo Tersedia",
+    "by": "Oleh",
+    "actions": "Aksi"
+  },
+  "md": "{value} md",
+  "timeWib": "{time} WIB",
+  "neutralTitle": "{md} md dicatat - saldo Tersedia tidak berubah",
+  "neutralNote": "{md} md (saldo tetap)",
+  "neutralNoteWith": "{note} · {md} md (saldo tetap)",
+  "viewRef": "Lihat {ref}",
+  "pdf": "PDF MoU",
+  "tableLabel": "Ledger kredit",
+  "empty": "Belum ada transaksi kredit."
+}

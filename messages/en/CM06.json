@@ -1,0 +1,20 @@
+{
+  "title": "Tickets",
+  "import": "Import",
+  "filterLabel": "Status filter",
+  "chips": {
+    "active": "Active",
+    "action": "Needs action",
+    "closed": "Completed",
+    "cancelled": "Cancelled",
+    "all": "All"
+  },
+  "removeToken": "Remove {token} from search",
+  "notFoundTitle": "No tickets found",
+  "notFoundBody": "Try another keyword, or check the ticket number you typed.",
+  "emptyTitle": "No tickets here yet",
+  "emptyAction": "No tickets are waiting for your action.",
+  "emptyBody": "Tickets you create will appear here.",
+  "summary": "Showing {from}–{to} of {total} tickets",
+  "loadMore": "Load more"
+}

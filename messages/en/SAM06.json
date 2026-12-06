@@ -1,0 +1,63 @@
+{
+  "subtitle": "Super Admin only",
+  "needsInput": "Needs input",
+  "noWorkdays": "No working days",
+  "day": {
+    "d1": "Mon",
+    "d2": "Tue",
+    "d3": "Wed",
+    "d4": "Thu",
+    "d5": "Fri",
+    "d6": "Sat",
+    "d7": "Sun"
+  },
+  "sla": {
+    "title": "SLA",
+    "desc": "Response {response} · classification {classify} WD · UAT {uat} WD",
+    "warn": "Bug fix targets per priority are not confirmed yet – required before go-live."
+  },
+  "workHours": {
+    "title": "Working Hours",
+    "desc": "{days} {start}–{end} WIB · {count, plural, one {# upcoming holiday} other {# upcoming holidays}}"
+  },
+  "mou": {
+    "title": "MoU",
+    "desc": "PIC signing limit {max} md"
+  },
+  "credit": {
+    "title": "Credit",
+    "descCarry": "{initial} md / {period} · remainder carried over (max {max} md)",
+    "descExpire": "{initial} md / {period} · remainder expires",
+    "period": {
+      "monthly": "month",
+      "yearly": "year"
+    }
+  },
+  "ticket": {
+    "title": "Tickets",
+    "desc": "{keywords, plural, one {# keyword} other {# keywords}} · {synonyms, plural, one {# synonym} other {# synonyms}}"
+  },
+  "whatsapp": {
+    "title": "WhatsApp",
+    "descSet": "Support group set · reminders {start}–{end}",
+    "descUnset": "Support group not set · reminders {start}–{end}"
+  },
+  "general": {
+    "title": "General",
+    "desc": "{lang} language · APK {apk}",
+    "lang": {
+      "id": "Indonesian",
+      "en": "English"
+    }
+  },
+  "ai": {
+    "title": "AI (optional)",
+    "on": "On · {model}",
+    "off": "Off"
+  },
+  "api": {
+    "title": "API",
+    "descOn": "{keys, plural, one {# active API key} other {# active API keys}} · webhook on · {rate} req/min",
+    "descOff": "{keys, plural, one {# active API key} other {# active API keys}} · webhook off · {rate} req/min"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "title": "Inbox Tiket",
+  "more": "Menu lainnya",
+  "filter": "Filter tiket",
+  "chips": {
+    "action": "Perlu tindakan",
+    "active": "Aktif",
+    "mine": "Milik saya",
+    "closed": "Selesai",
+    "all": "Semua"
+  },
+  "found": "{count} tiket ditemukan",
+  "notFound": "tidak ditemukan: {tokens}",
+  "attachments": "{count} lampiran",
+  "emptySearchTitle": "Tiket tidak ditemukan",
+  "emptyTitle": "Tidak ada tiket di sini",
+  "emptySearchBody": "Periksa nomor / kata kunci, atau pilih chip Semua.",
+  "emptyBody": "Coba chip lain untuk melihat tiket lainnya.",
+  "capped": "Menampilkan {shown} dari {total} – persempit pencarian",
+  "loadMore": "Tampilkan lebih banyak ({count} lagi)"
+}

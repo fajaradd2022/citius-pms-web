@@ -1,0 +1,17 @@
+{
+  "title": "Audit Log",
+  "subtitle": "Trail of every data & settings change · read-only, cannot be deleted",
+  "cols": {
+    "time": "Time",
+    "actor": "User",
+    "module": "Module",
+    "action": "Action",
+    "object": "Object",
+    "old": "Before",
+    "new": "After",
+    "ip": "IP / Device"
+  },
+  "auto": "Automatic",
+  "tableLabel": "Audit Log",
+  "empty": "No entries match this filter."
+}

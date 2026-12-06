@@ -1,0 +1,17 @@
+{
+  "subtitle": "Check fixes / changes",
+  "filter": "UAT filter",
+  "chipTodo": "To check · {count}",
+  "chipDone": "Checked · {count}",
+  "readySince": "Ready to check since {date}",
+  "daysLeft": "{count, plural, one {# workday} other {# workdays}} left · then counts as OK",
+  "dueToday": "Due today · then counts as OK",
+  "noResponseOk": "No response counts as OK",
+  "start": "Start UAT",
+  "emptyTodo": "Nothing to check",
+  "emptyTodoBody": "We'll let you know via WhatsApp when work is ready for you to check.",
+  "doneHeading": "Checked",
+  "ok": "As expected",
+  "notOk": "Not yet",
+  "emptyDone": "No UAT history yet"
+}

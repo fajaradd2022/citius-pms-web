@@ -1,0 +1,17 @@
+{
+  "subtitle": "Ticket Inbox · {module}",
+  "askWa": "Ask via WhatsApp",
+  "actions": "Ticket actions",
+  "pic": "PIC {name}",
+  "summary": "Ticket summary",
+  "problem": "Problem",
+  "expected": "Expected",
+  "baseline": "Baseline",
+  "followUp": "Follow-up",
+  "mou": "MoU",
+  "card": "Card",
+  "release": "Release",
+  "replyToCustomer": "Reply to customer",
+  "closed": "Ticket is closed",
+  "replyPlaceholder": "Reply to the customer…"
+}

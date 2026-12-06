@@ -1,116 +1,122 @@
-import { ArrowLeftIcon, ArrowRightIcon, FunnelIcon } from "lucide-react";
-import { BackButton } from "@/components/BackButton";
+import { useTranslations } from "next-intl";
+import { ArrowRightIcon, ChevronLeftIcon, ChevronRightIcon, FileSpreadsheetIcon, HistoryIcon } from "lucide-react";
 import { StatusBar } from "@/components/layout/StatusBar";
+import { Button, buttonClass } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { AuditFilter } from "@/components/sa/AuditFilter";
+import { useAuditModule } from "@/components/sa/sa-labels";
+import { SAHeader, SCREEN_CLASS } from "@/components/sa/SAHeader";
+import { useFmt } from "@/i18n/format";
+import { useLabels } from "@/i18n/labels";
+import { UrlSearch } from "@/components/sa/ui";
 
 /**
- * SA-M16 · Audit Log
- * Sumber: design-mockup-dssp.pen › 04b Mobile Super Admin (node JYpJu), 390x844 px.
- * Dihasilkan otomatis dari export pen.dev - bebas direfactor (pecah jadi komponen, sambungkan ke data/API).
+ * SA-M16 · Audit Log (PRD §11.8) - hanya baca. Data `listAuditLogs` dengan filter di URL
+ * (`q`, `module`, `action`, `from`, `to`, `page`); Export Excel `/api/export/audit?format=xlsx`.
  */
-export default function SAM16AuditLog() {
+export type AuditEntry = {
+  id: number;
+  title: string;
+  module: string;
+  action: "create" | "update" | "delete" | "approve" | "login";
+  time: string;
+  before: string;
+  after: string;
+  actor: string;
+  more: number;
+};
+
+const ACTION_CLS: Record<AuditEntry["action"], string> = {
+  create: "bg-success-tint text-success-dark",
+  update: "bg-info-tint text-info-dark",
+  delete: "bg-primary-tint text-danger-dark",
+  approve: "bg-purple-tint text-[#5B21B6]",
+  login: "bg-line-2 text-ink-soft",
+};
+
+export default function SAM16AuditLog({
+  rows,
+  total,
+  page,
+  pageCount,
+  modules,
+  pageHref,
+  exportHref,
+  filtered,
+}: {
+  rows: AuditEntry[];
+  total: number;
+  page: number;
+  pageCount: number;
+  modules: string[];
+  pageHref: (p: number) => string;
+  exportHref: string | null;
+  filtered: boolean;
+}) {
+  const t = useTranslations("SAM16");
+  const L = useLabels();
+  const f = useFmt();
+  const moduleName = useAuditModule();
   return (
-    <div className="w-full min-h-full h-fit flex flex-col items-start bg-canvas overflow-clip relative">
+    <div className={SCREEN_CLASS}>
       <StatusBar />
-      {/* App Header */}
-      <div className="sticky top-[var(--statusbar-h)] z-20 bg-canvas/90 backdrop-blur-md w-full h-fit shrink-0 flex gap-[12px] pt-[8px] px-[16px] pb-[12px] items-center">
-        {/* Icon Button arrow-left */}
-        <BackButton aria-label="Kembali" className="size-[40px] shrink-0 flex justify-center items-center bg-surface outline outline-line outline-offset-[-0.5px] rounded-full text-left">
-          <ArrowLeftIcon className="size-[18px] shrink-0 text-ink" />
-        </BackButton>
-        {/* Header Text */}
-        <div className="flex-1 h-fit flex flex-col gap-[2px] items-start min-w-0">
-          <div className="text-[18px] text-ink font-bold whitespace-nowrap">Audit Log</div>
-        </div>
-        {/* Header Btn funnel */}
-        <button type="button" aria-label="Filter" className="size-[40px] shrink-0 bg-surface outline outline-line outline-offset-[-0.5px] rounded-full relative text-left">
-          <FunnelIcon className="size-[18px] absolute left-[11px] top-[11px] z-0 text-ink" />
-        </button>
-      </div>
-      {/* Content */}
+      <SAHeader title={t("title")} subtitle={t("subtitle", { count: f.number(total) })} back="/sa-m00" actions={<AuditFilter modules={modules} />} />
       <div className="w-full h-fit shrink-0 flex flex-col gap-[12px] pt-[4px] px-[16px] pb-[24px] items-start">
-        {/* Group  */}
-        <div className="w-full h-fit shrink-0 flex flex-col gap-[8px] items-start">
-          <div className="w-full h-fit shrink-0 flex flex-col items-start bg-surface outline outline-line outline-offset-[-0.5px] rounded-[12px] overflow-hidden">
-            <div className="w-full h-[59.5px] shrink-0 flex flex-col gap-[4px] py-[12px] px-[14px] items-start border-b border-line-2 -mb-[0.5px]">
-              <div className="w-full h-fit shrink-0 flex items-center">
-                <div className="text-[13px] text-ink font-semibold whitespace-nowrap">Batas UAT</div>
-                <div className="flex-1 h-[1px] flex items-start" />
-                <div className="text-[11px] text-ink-3 font-normal whitespace-nowrap">05-12 14:02</div>
-              </div>
-              <div className="w-fit h-fit shrink-0 flex gap-[6px] items-center">
-                <div className="text-[12px] text-ink-3 font-normal whitespace-nowrap">4 HK</div>
-                <ArrowRightIcon className="size-[12px] shrink-0 text-ink-3" />
-                <div className="text-[12px] text-primary font-bold whitespace-nowrap">5 HK</div>
-                <div className="text-[12px] text-ink-2 font-normal whitespace-nowrap">· Rudi</div>
-              </div>
-            </div>
-            <div className="w-full h-[59.5px] shrink-0 flex flex-col gap-[4px] py-[12px] px-[14px] items-start border-b border-line-2 -mb-[0.5px]">
-              <div className="w-full h-fit shrink-0 flex items-center">
-                <div className="text-[13px] text-ink font-semibold whitespace-nowrap">Saldo awal kredit</div>
-                <div className="flex-1 h-[1px] flex items-start" />
-                <div className="text-[11px] text-ink-3 font-normal whitespace-nowrap">05-12 09:10</div>
-              </div>
-              <div className="w-fit h-fit shrink-0 flex gap-[6px] items-center">
-                <div className="text-[12px] text-ink-3 font-normal whitespace-nowrap">35 md</div>
-                <ArrowRightIcon className="size-[12px] shrink-0 text-ink-3" />
-                <div className="text-[12px] text-primary font-bold whitespace-nowrap">40 md</div>
-                <div className="text-[12px] text-ink-2 font-normal whitespace-nowrap">· Rudi</div>
-              </div>
-            </div>
-            <div className="w-full h-[59.5px] shrink-0 flex flex-col gap-[4px] py-[12px] px-[14px] items-start border-b border-line-2 -mb-[0.5px]">
-              <div className="w-full h-fit shrink-0 flex items-center">
-                <div className="text-[13px] text-ink font-semibold whitespace-nowrap">API key "Dashboard BI DSSP"</div>
-                <div className="flex-1 h-[1px] flex items-start" />
-                <div className="text-[11px] text-ink-3 font-normal whitespace-nowrap">04-12 16:44</div>
-              </div>
-              <div className="w-fit h-fit shrink-0 flex gap-[6px] items-center">
-                <div className="text-[12px] text-ink-3 font-normal whitespace-nowrap">—</div>
-                <ArrowRightIcon className="size-[12px] shrink-0 text-ink-3" />
-                <div className="text-[12px] text-primary font-bold whitespace-nowrap">dibuat</div>
-                <div className="text-[12px] text-ink-2 font-normal whitespace-nowrap">· Rudi</div>
-              </div>
-            </div>
-            <div className="w-full h-[59.5px] shrink-0 flex flex-col gap-[4px] py-[12px] px-[14px] items-start border-b border-line-2 -mb-[0.5px]">
-              <div className="w-full h-fit shrink-0 flex items-center">
-                <div className="text-[13px] text-ink font-semibold whitespace-nowrap">Respon awal</div>
-                <div className="flex-1 h-[1px] flex items-start" />
-                <div className="text-[11px] text-ink-3 font-normal whitespace-nowrap">03-12 08:15</div>
-              </div>
-              <div className="w-fit h-fit shrink-0 flex gap-[6px] items-center">
-                <div className="text-[12px] text-ink-3 font-normal whitespace-nowrap">2 jam</div>
-                <ArrowRightIcon className="size-[12px] shrink-0 text-ink-3" />
-                <div className="text-[12px] text-primary font-bold whitespace-nowrap">1 jam</div>
-                <div className="text-[12px] text-ink-2 font-normal whitespace-nowrap">· Rudi</div>
-              </div>
-            </div>
-            <div className="w-full h-[59.5px] shrink-0 flex flex-col gap-[4px] py-[12px] px-[14px] items-start border-b border-line-2 -mb-[0.5px]">
-              <div className="w-full h-fit shrink-0 flex items-center">
-                <div className="text-[13px] text-ink font-semibold whitespace-nowrap">TOPUP periode Des 2026</div>
-                <div className="flex-1 h-[1px] flex items-start" />
-                <div className="text-[11px] text-ink-3 font-normal whitespace-nowrap">01-12 07:00</div>
-              </div>
-              <div className="w-fit h-fit shrink-0 flex gap-[6px] items-center">
-                <div className="text-[12px] text-ink-3 font-normal whitespace-nowrap">—</div>
-                <ArrowRightIcon className="size-[12px] shrink-0 text-ink-3" />
-                <div className="text-[12px] text-primary font-bold whitespace-nowrap">+40 md</div>
-                <div className="text-[12px] text-ink-2 font-normal whitespace-nowrap">· Sistem</div>
-              </div>
-            </div>
-            <div className="w-full h-[59.5px] shrink-0 flex flex-col gap-[4px] py-[12px] px-[14px] items-start border-b border-line-2 -mb-[0.5px]">
-              <div className="w-full h-fit shrink-0 flex items-center">
-                <div className="text-[13px] text-ink font-semibold whitespace-nowrap">User Dewi Lestari</div>
-                <div className="flex-1 h-[1px] flex items-start" />
-                <div className="text-[11px] text-ink-3 font-normal whitespace-nowrap">28-11 11:20</div>
-              </div>
-              <div className="w-fit h-fit shrink-0 flex gap-[6px] items-center">
-                <div className="text-[12px] text-ink-3 font-normal whitespace-nowrap">Aktif</div>
-                <ArrowRightIcon className="size-[12px] shrink-0 text-ink-3" />
-                <div className="text-[12px] text-primary font-bold whitespace-nowrap">Nonaktif</div>
-                <div className="text-[12px] text-ink-2 font-normal whitespace-nowrap">· Rudi</div>
-              </div>
-            </div>
+        <UrlSearch placeholder={t("search")} />
+        {exportHref && (
+          <a href={exportHref} className={buttonClass("secondary", "sm")}>
+            <FileSpreadsheetIcon className="size-[14px] text-success-dark" /> {t("export")}
+          </a>
+        )}
+        {rows.length === 0 ? (
+          <div className="w-full flex flex-col items-center gap-[8px] py-[40px] text-center">
+            <HistoryIcon className="size-[28px] text-ink-3" />
+            <div className="text-[14px] font-semibold text-ink">{filtered ? t("noMatch") : t("empty")}</div>
           </div>
-        </div>
+        ) : (
+          <Card as="div" padded={false} className="h-fit shrink-0">
+            {rows.map((r, i) => (
+              <div key={r.id} className={`w-full h-fit shrink-0 flex flex-col gap-[4px] py-[12px] px-[14px] items-start ${i < rows.length - 1 ? "border-b border-line-2" : ""}`}>
+                <div className="w-full h-fit shrink-0 flex items-center gap-[8px]">
+                  <div className="text-[13px] text-ink font-semibold truncate min-w-0">{r.title}</div>
+                  <div className="flex-1 h-[1px] flex items-start" />
+                  <div className="text-[11px] text-ink-3 font-normal whitespace-nowrap">{r.time}</div>
+                </div>
+                <div className="w-full h-fit shrink-0 flex gap-[6px] items-center min-w-0">
+                  <span className={`shrink-0 rounded-[4px] px-[5px] py-[1px] text-[10px] font-bold ${ACTION_CLS[r.action]}`}>{L.auditAction(r.action)}</span>
+                  <div className="text-[12px] text-ink-3 font-normal truncate min-w-0 max-w-[40%]">{r.before}</div>
+                  <ArrowRightIcon className="size-[12px] shrink-0 text-ink-3" />
+                  <div className="text-[12px] text-primary font-bold truncate min-w-0">{r.after}</div>
+                </div>
+                <div className="text-[11px] text-ink-2 font-normal truncate max-w-full">
+                  {moduleName(r.module)} · {r.actor}
+                  {r.more > 0 ? ` · ${t("more", { count: r.more })}` : ""}
+                </div>
+              </div>
+            ))}
+          </Card>
+        )}
+        {pageCount > 1 && (
+          <div className="w-full flex items-center gap-[8px]">
+            {page > 1 ? (
+              <Button href={pageHref(page - 1)} variant="secondary" size="sm" className="gap-[4px] py-[8px]">
+                <ChevronLeftIcon className="size-[14px]" /> {t("prev")}
+              </Button>
+            ) : (
+              <span />
+            )}
+            <div className="flex-1 text-center text-[12px] text-ink-2">
+              {t("page", { page, pageCount })}
+            </div>
+            {page < pageCount ? (
+              <Button href={pageHref(page + 1)} variant="secondary" size="sm" className="gap-[4px] py-[8px]">
+                {t("next")} <ChevronRightIcon className="size-[14px]" />
+              </Button>
+            ) : (
+              <span />
+            )}
+          </div>
+        )}
       </div>
       <div className="w-full flex-1 flex items-start" />
     </div>

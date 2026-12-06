@@ -1,0 +1,20 @@
+{
+  "title": "Report",
+  "subtitle": "Service summary · {month}",
+  "incoming": "New tickets",
+  "sameAs": "Same as {month}",
+  "diffFrom": "{diff} vs {month}",
+  "closed": "Completed",
+  "needAction": "Need action",
+  "none": "None",
+  "infoCount": "{count} Info",
+  "creditUsed": "Credit used",
+  "available": "{mandays} available",
+  "stillActive": "Still active",
+  "cancelled": "{count} cancelled",
+  "perMonth": "Tickets per month",
+  "other": "Other",
+  "barTitle": "{month}: {total} new, {closed} completed",
+  "perModule": "By module",
+  "exportExcel": "Export Excel"
+}

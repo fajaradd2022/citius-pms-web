@@ -1,0 +1,20 @@
+{
+  "title": "WhatsApp",
+  "banner": "Template pesan dikelola di Master Data → Template WA.",
+  "connection": "KONEKSI",
+  "wahaStatus": "Status WAHA",
+  "groupId": "ID grup WA Support",
+  "groupIdHint": "Tiket baru dikirim ke grup ini (format …@g.us)",
+  "groupIdInvalid": "ID grup harus berakhiran @g.us.",
+  "schedule": "JADWAL",
+  "reminderHours": "Jam kirim reminder",
+  "reminderHoursHint": "Reminder hanya dikirim di rentang jam ini (WIB)",
+  "reminderStart": "Reminder mulai",
+  "reminderEnd": "Reminder selesai",
+  "digest": "Gabung balasan tiket",
+  "digestHint": "Maks. 1 pesan balasan per tiket dalam rentang ini",
+  "minutes": "menit",
+  "rate": "Batas laju kirim",
+  "rateHint": "Jeda antarpesan agar nomor tidak diblokir",
+  "rateUnit": "detik/pesan"
+}

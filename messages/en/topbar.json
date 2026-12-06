@@ -1,0 +1,14 @@
+{
+  "language": "Language",
+  "languageChanged": "Language: English",
+  "searchLabel": "Search ticket no. or title",
+  "searchPlaceholder": "Search ticket no., title…",
+  "searchMin": "Type at least 3 characters",
+  "notifications": "Notifications",
+  "notificationsCount": "Notifications · {count} new",
+  "markAllRead": "Mark all as read",
+  "markedAllRead": "All notifications marked as read",
+  "noNotifications": "No notifications yet.",
+  "seeAllNotifications": "See all notifications",
+  "back": "Back"
+}

@@ -1,334 +1,174 @@
 import Link from "next/link";
-import { ArrowUpDownIcon, BadgeCheckIcon, CalendarDaysIcon, ChevronDownIcon, CircleCheckIcon, EyeIcon, FileTextIcon, PlusIcon, WalletIcon } from "lucide-react";
-import { TimSidebar } from "@/components/layout/TimSidebar";
+import { BadgeCheckIcon, CalendarDaysIcon, CircleCheckIcon, EyeIcon, FileTextIcon, WalletIcon } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { DesktopTopbar } from "@/components/layout/DesktopTopbar";
-import { TableToolbar } from "@/components/data-table/TableToolbar";
-import { TablePagination } from "@/components/data-table/TablePagination";
+import { Card } from "@/components/ui/card";
+import { DocTable, type DocColumn, type DocRow } from "@/components/docs/DocTable";
+import { OrgSelect, TopUpButton } from "@/components/docs/CreditControls";
+import { ActionIcon, ICON_TONE, KpiCard, Pill, useDocText, type PillTone } from "@/components/docs/ui";
+import { useLabels } from "@/i18n/labels";
+import { useSystemText } from "@/i18n/system-text";
+import { useFmt } from "@/i18n/format";
+import type { listLedger } from "@/server/services/credit";
 
 /**
  * T-D08 · Kredit Mandays (Ledger)
  * Sumber: design-mockup-dssp.pen › 02 Desktop Tim (node vs8V4), 1440x936 px.
- * Dihasilkan otomatis dari export pen.dev - bebas direfactor (pecah jadi komponen, sambungkan ke data/API).
+ * Data: `listLedger` (PRD §11.4) - Total · Terpakai · Tersedia; ALOKASI / LEPAS ALOKASI tidak mengubah Tersedia ("—").
  */
-export default function TD08KreditMandaysLedger() {
+type Ledger = Awaited<ReturnType<typeof listLedger>>;
+type LedgerRow = Ledger["rows"][number];
+
+export type TD08Props = {
+  ledger: Omit<Ledger, "rows">;
+  rows: LedgerRow[];
+  total: number;
+  page: number;
+  size: number;
+  pageCount: number;
+  notFound: string[];
+  usedCount: number;
+  orgs: { id: number; name: string }[];
+  orgName: string;
+  canTopUp: boolean;
+  canExport: boolean;
+};
+
+const KIND_TONE: Record<LedgerRow["kind"], PillTone> = {
+  topup: "success",
+  carry_over: "teal",
+  expire: "neutral",
+  allocate: "warning",
+  consume: "danger",
+  unallocate: "info",
+};
+
+
+/** Referensi → tautan dokumen (MoU / tiket / rilis) bila dikenali. */
+function refTarget(ref: string | null): { href: string; pdf?: string } | null {
+  if (!ref) return null;
+  if (/^MOU-\d{4}-\d+$/.test(ref)) return { href: `/t-d07?no=${encodeURIComponent(ref)}`, pdf: `/api/mous/${encodeURIComponent(ref)}/pdf` };
+  if (/^C-\d{4}\/\d+$/.test(ref)) return { href: `/t-d03?no=${encodeURIComponent(ref)}` };
+  return null;
+}
+
+export default function TD08KreditMandaysLedger(p: TD08Props) {
+  const t = useTranslations("TD08");
+  const tt = useTranslations("table");
+  const L = useLabels();
+  const sys = useSystemText();
+  const f = useFmt();
+  const d = useDocText();
+  const fmtNum = d.num;
+  const columns: DocColumn[] = [
+    { key: "date", label: t("cols.date"), width: 120, sort: "createdAt", exportKey: "date" },
+    { key: "kind", label: t("cols.kind"), width: 140, exportKey: "kind" },
+    { key: "md", label: t("cols.md"), width: 100, sort: "mandays", exportKey: "mandays" },
+    { key: "ref", label: t("cols.ref"), width: 170, exportKey: "reference" },
+    { key: "note", label: t("cols.note"), exportKey: "note" },
+    { key: "available", label: t("cols.available"), width: 130, exportKey: "available" },
+    { key: "by", label: t("cols.by"), width: 140, exportKey: "by" },
+    { key: "aksi", label: t("cols.actions"), width: 90, fixed: true },
+  ];
+  const from = p.total === 0 ? 0 : (p.page - 1) * p.size + 1;
+  const to = Math.min(p.page * p.size, p.total);
+  const b = p.ledger.balance;
+  const r = p.ledger.rules;
+  const pct = b.total > 0 ? Math.round((b.available / b.total) * 100) : 0;
+  const rows: DocRow[] = p.rows.map((row) => {
+    const md = Number(row.mandays);
+    const neutral = row.kind === "allocate" || row.kind === "unallocate";
+    const target = refTarget(row.reference);
+    return {
+      key: row.id,
+      cells: {
+        date: (
+          <>
+            <span className="text-[13px] leading-[18px] text-ink">{f.date(row.createdAt)}</span>
+            <span className="text-[11px] text-ink-3">{t("timeWib", { time: f.time(row.createdAt) })}</span>
+          </>
+        ),
+        kind: <Pill tone={KIND_TONE[row.kind]}>{L.creditKind(row.kind)}</Pill>,
+        md: neutral ? (
+          <span className="text-[13px] font-bold leading-[18px] text-ink-3" title={t("neutralTitle", { md: fmtNum(Math.abs(md)) })}>
+            —
+          </span>
+        ) : (
+          <span className={`text-[13px] font-bold leading-[18px] ${md > 0 ? "text-success" : "text-ink"}`}>{md > 0 ? `+${fmtNum(md)}` : `−${fmtNum(Math.abs(md))}`}</span>
+        ),
+        ref: target ? (
+          <Link href={target.href} className="truncate text-[13px] font-semibold leading-[17px] text-primary hover:underline">
+            {row.reference}
+          </Link>
+        ) : (
+          <span className="w-full truncate text-[13px] leading-[17px] text-ink" title={row.reference ?? ""}>
+            {sys(row.reference) || "—"}
+          </span>
+        ),
+        note: (
+          <span className="line-clamp-2 w-full text-[13px] leading-[18px] text-ink" title={row.note ?? ""}>
+            {neutral ? (row.note ? t("neutralNoteWith", { note: sys(row.note), md: fmtNum(Math.abs(md)) }) : t("neutralNote", { md: fmtNum(Math.abs(md)) })) : sys(row.note) || "—"}
+          </span>
+        ),
+        available: <span className="text-[13px] font-semibold leading-[18px] text-ink">{t("md", { value: fmtNum(Number(row.availableAfter)) })}</span>,
+        by: <span className="truncate text-[13px] leading-[18px] text-ink">{d.actor(row.by)}</span>,
+        aksi: target ? (
+          <span className="flex items-center gap-[4px]">
+            <ActionIcon href={target.href} label={t("viewRef", { ref: row.reference ?? "" })} icon={EyeIcon} className={ICON_TONE.view} />
+            {target.pdf && <ActionIcon href={target.pdf} label={t("pdf")} icon={FileTextIcon} className={ICON_TONE.doc} external />}
+          </span>
+        ) : null,
+      },
+    };
+  });
+
   return (
-    <div className="w-full h-fit flex items-start bg-canvas overflow-clip min-h-screen">
-      <TimSidebar active="Kredit" />
-      {/* Main */}
-      <div className="flex-1 min-w-0 h-fit flex flex-col items-start">
-        <DesktopTopbar
-          title="Kredit Mandays"
-          subtitle="Ledger kredit PT DSSP Power Sumsel"
-          actions={
-            <>
-              <Link href="/t-d11d" className="w-fit shrink-0 h-fit flex gap-[8px] py-[6px] px-[12px] justify-center items-center bg-primary rounded-[10px]">
-                <PlusIcon className="size-[14px] shrink-0 text-white" />
-                <div className="text-[13px] text-white font-semibold whitespace-nowrap">Top-up (PO)</div>
-              </Link>
-            </>
-          }
-        />
-        {/* Content */}
-        <div className="w-full h-fit shrink-0 flex flex-col gap-[20px] p-[32px] items-start max-w-full">
-          <div className="w-full h-fit shrink-0 flex gap-[10px] items-center max-w-full">
-            <div className="w-[300px] shrink-0 h-fit flex flex-col gap-[6px] items-start max-w-full">
-              <div className="w-full h-[44px] shrink-0 flex gap-[8px] px-[12px] items-center bg-surface outline outline-line outline-offset-[-0.5px] rounded-[10px] flex-wrap">
-                <CalendarDaysIcon className="size-[16px] shrink-0 text-ink-3" />
-                <div className="text-[14px] text-ink font-normal whitespace-nowrap">Periode: Desember 2026 (bulanan)</div>
-                <div className="flex-1 h-[1px] flex items-start" />
-                <ChevronDownIcon className="size-[16px] shrink-0 text-ink-3" />
-              </div>
-            </div>
-            <div className="text-[12px] text-ink-2 font-normal">Sisa kredit akhir periode: dibawa ke periode berikutnya (maks. 10 md)</div>
+    <>
+      <DesktopTopbar title={t("title")} subtitle={t("subtitle", { org: p.orgName })} actions={p.canTopUp ? <TopUpButton orgId={p.ledger.orgId} orgName={p.orgName} /> : undefined} />
+      {/* Content */}
+      <div className="w-full h-fit shrink-0 flex flex-col gap-[20px] p-[32px] items-start max-w-full max-md:p-[16px]">
+        <div className="w-full h-fit shrink-0 flex gap-[10px] items-center max-w-full flex-wrap">
+          {p.orgs.length > 1 && <OrgSelect orgs={p.orgs} value={p.ledger.orgId} />}
+          <div className="w-fit shrink-0 h-[44px] flex gap-[8px] px-[12px] items-center bg-surface outline outline-line outline-offset-[-0.5px] rounded-[10px] max-w-full">
+            <CalendarDaysIcon className="size-[16px] shrink-0 text-ink-3" />
+            <span className="text-[14px] text-ink font-normal whitespace-nowrap">
+              {t("period", { start: f.longDate(b.period.start), end: f.longDate(b.period.end), kind: t(r.period === "monthly" ? "periodMonthly" : "periodYearly") })}
+            </span>
           </div>
-          <div className="w-full h-fit shrink-0 flex gap-[16px] items-start flex-wrap">
-            <div className="flex-1 h-fit flex flex-col gap-[8px] p-[18px] items-start bg-surface outline outline-line outline-offset-[-0.5px] rounded-[12px]">
-              <div className="w-full h-fit shrink-0 flex gap-[8px] items-center">
-                <WalletIcon className="size-[16px] shrink-0 text-ink-3" />
-                <div className="text-[12px] text-ink-2 font-semibold whitespace-nowrap">Saldo awal</div>
-              </div>
-              <div className="text-[26px] text-ink font-bold tracking-[-0.5px] whitespace-nowrap">40 md</div>
-              <div className="text-[12px] text-ink-2 font-medium whitespace-nowrap">TOPUP otomatis 01-12</div>
-            </div>
-            <div className="flex-1 h-fit flex flex-col gap-[8px] p-[18px] items-start bg-surface outline outline-line outline-offset-[-0.5px] rounded-[12px]">
-              <div className="w-full h-fit shrink-0 flex gap-[8px] items-center">
-                <CircleCheckIcon className="size-[16px] shrink-0 text-ink-3" />
-                <div className="text-[12px] text-ink-2 font-semibold whitespace-nowrap">Terpakai (CONSUME)</div>
-              </div>
-              <div className="text-[26px] text-ink font-bold tracking-[-0.5px] whitespace-nowrap">12 md</div>
-              <div className="text-[12px] text-ink-2 font-medium whitespace-nowrap">1 rilis + 1 CR dihentikan</div>
-            </div>
-            <div className="flex-1 h-fit flex flex-col gap-[8px] p-[18px] items-start bg-surface outline outline-line outline-offset-[-0.5px] rounded-[12px]">
-              <div className="w-full h-fit shrink-0 flex gap-[8px] items-center">
-                <BadgeCheckIcon className="size-[16px] shrink-0 text-ink-3" />
-                <div className="text-[12px] text-ink-2 font-semibold whitespace-nowrap">Tersedia</div>
-              </div>
-              <div className="text-[26px] text-ink font-bold tracking-[-0.5px] whitespace-nowrap">28 md</div>
-              <div className="text-[12px] text-success font-medium whitespace-nowrap">70% dari saldo</div>
-            </div>
-          </div>
-          <div className="w-full h-fit shrink-0 flex flex-col items-start bg-surface outline outline-line outline-offset-[-0.5px] rounded-[12px] overflow-hidden">
-            <TableToolbar />
-            <div data-table-scroll className="w-full overflow-x-auto">
-            <div className="w-full min-w-[1128px] h-[41px] shrink-0 flex items-start bg-canvas border-t border-b border-line -my-[0.5px]">
-              <div className="w-[110px] shrink-0 h-full flex gap-[4px] px-[12px] items-center">
-                <div className="text-[11px] text-ink-2 font-bold tracking-[0.4px] whitespace-nowrap">TANGGAL</div>
-                <ArrowUpDownIcon className="size-[11px] shrink-0 text-ink-3" />
-              </div>
-              <div className="w-[130px] shrink-0 h-full flex gap-[4px] px-[12px] items-center">
-                <div className="text-[11px] text-ink-2 font-bold tracking-[0.4px] whitespace-nowrap">JENIS</div>
-              </div>
-              <div className="w-[100px] shrink-0 h-full flex gap-[4px] px-[12px] items-center">
-                <div className="text-[11px] text-ink-2 font-bold tracking-[0.4px] whitespace-nowrap">MANDAYS</div>
-                <ArrowUpDownIcon className="size-[11px] shrink-0 text-ink-3" />
-              </div>
-              <div className="w-[170px] shrink-0 h-full flex gap-[4px] px-[12px] items-center">
-                <div className="text-[11px] text-ink-2 font-bold tracking-[0.4px] whitespace-nowrap">REFERENSI</div>
-              </div>
-              <div className="flex-1 h-full flex gap-[4px] px-[12px] items-center">
-                <div className="text-[11px] text-ink-2 font-bold tracking-[0.4px] whitespace-nowrap">KETERANGAN</div>
-              </div>
-              <div className="w-[140px] shrink-0 h-full flex gap-[4px] px-[12px] items-center">
-                <div className="text-[11px] text-ink-2 font-bold tracking-[0.4px] whitespace-nowrap">SALDO TERSEDIA</div>
-              </div>
-              <div className="w-[140px] shrink-0 h-full flex gap-[4px] px-[12px] items-center">
-                <div className="text-[11px] text-ink-2 font-bold tracking-[0.4px] whitespace-nowrap">OLEH</div>
-              </div>
-              <div className="w-[90px] shrink-0 h-full flex gap-[4px] px-[12px] items-center">
-                <div className="text-[11px] text-ink-2 font-bold tracking-[0.4px] whitespace-nowrap">AKSI</div>
-              </div>
-            </div>
-            <div className="w-full min-w-[1128px] h-[56.5px] shrink-0 flex items-start bg-surface border-b border-line-2 -mb-[0.5px]">
-              <div className="w-[110px] shrink-0 h-full flex gap-[6px] px-[12px] items-center">
-                <div className="text-[13px] leading-[18px] flex-1 text-ink font-normal">01-12-2026</div>
-              </div>
-              <div className="w-[130px] shrink-0 h-full flex gap-[6px] px-[12px] items-center">
-                <div className="w-fit shrink-0 h-fit flex gap-[6px] py-[2px] px-[8px] items-center bg-success-tint rounded-full">
-                  <div className="size-[6px] shrink-0 bg-success-dark rounded-[50%]" />
-                  <div className="text-[11px] text-success-dark font-semibold whitespace-nowrap">TOPUP</div>
-                </div>
-              </div>
-              <div className="w-[100px] shrink-0 h-full flex gap-[6px] px-[12px] items-center">
-                <div className="text-[13px] leading-[18px] flex-1 text-success font-bold">+40</div>
-              </div>
-              <div className="w-[170px] shrink-0 h-full flex gap-[6px] px-[12px] items-center">
-                <div className="text-[13px] leading-[18px] flex-1 text-ink font-normal">Periode Des 2026</div>
-              </div>
-              <div className="flex-1 h-full flex gap-[6px] px-[12px] items-center">
-                <div className="text-[13px] leading-[18px] flex-1 text-ink font-normal">Saldo awal periode (Pengaturan)</div>
-              </div>
-              <div className="w-[140px] shrink-0 h-full flex gap-[6px] px-[12px] items-center">
-                <div className="text-[13px] leading-[18px] flex-1 text-ink font-semibold">40 md</div>
-              </div>
-              <div className="w-[140px] shrink-0 h-full flex gap-[6px] px-[12px] items-center">
-                <div className="text-[13px] leading-[18px] flex-1 text-ink font-normal">Sistem</div>
-              </div>
-              <div className="w-[90px] shrink-0 h-full flex gap-[4px] px-[12px] items-center">
-                <button type="button" aria-label="Lihat" className="size-[28px] shrink-0 flex justify-center items-center bg-success-tint rounded-[6px] text-left">
-                  <EyeIcon className="size-[14px] shrink-0 text-[#15803D]" />
-                </button>
-              </div>
-            </div>
-            <div className="w-full min-w-[1128px] h-[56.5px] shrink-0 flex items-start bg-[#FCFCFD] border-b border-line-2 -mb-[0.5px]">
-              <div className="w-[110px] shrink-0 h-full flex gap-[6px] px-[12px] items-center">
-                <div className="text-[13px] leading-[18px] flex-1 text-ink font-normal">01-12-2026</div>
-              </div>
-              <div className="w-[130px] shrink-0 h-full flex gap-[6px] px-[12px] items-center">
-                <div className="w-fit shrink-0 h-fit flex gap-[6px] py-[2px] px-[8px] items-center bg-[#CCFBF1] rounded-full">
-                  <div className="size-[6px] shrink-0 bg-[#115E59] rounded-[50%]" />
-                  <div className="text-[11px] text-[#115E59] font-semibold whitespace-nowrap">CARRY_OVER</div>
-                </div>
-              </div>
-              <div className="w-[100px] shrink-0 h-full flex gap-[6px] px-[12px] items-center">
-                <div className="text-[13px] leading-[18px] flex-1 text-success font-bold">+3</div>
-              </div>
-              <div className="w-[170px] shrink-0 h-full flex gap-[6px] px-[12px] items-center">
-                <div className="text-[13px] leading-[18px] flex-1 text-ink font-normal">Periode Nov 2026</div>
-              </div>
-              <div className="flex-1 h-full flex gap-[6px] px-[12px] items-center">
-                <div className="text-[13px] leading-[18px] flex-1 text-ink font-normal">Sisa Nov dibawa (maks 10 md)</div>
-              </div>
-              <div className="w-[140px] shrink-0 h-full flex gap-[6px] px-[12px] items-center">
-                <div className="text-[13px] leading-[18px] flex-1 text-ink font-semibold">43 md</div>
-              </div>
-              <div className="w-[140px] shrink-0 h-full flex gap-[6px] px-[12px] items-center">
-                <div className="text-[13px] leading-[18px] flex-1 text-ink font-normal">Sistem</div>
-              </div>
-              <div className="w-[90px] shrink-0 h-full flex gap-[4px] px-[12px] items-center">
-                <button type="button" aria-label="Lihat" className="size-[28px] shrink-0 flex justify-center items-center bg-success-tint rounded-[6px] text-left">
-                  <EyeIcon className="size-[14px] shrink-0 text-[#15803D]" />
-                </button>
-              </div>
-            </div>
-            <div className="w-full min-w-[1128px] h-[56.5px] shrink-0 flex items-start bg-surface border-b border-line-2 -mb-[0.5px]">
-              <div className="w-[110px] shrink-0 h-full flex gap-[6px] px-[12px] items-center">
-                <div className="text-[13px] leading-[18px] flex-1 text-ink font-normal">02-12-2026</div>
-              </div>
-              <div className="w-[130px] shrink-0 h-full flex gap-[6px] px-[12px] items-center">
-                <div className="w-fit shrink-0 h-fit flex gap-[6px] py-[2px] px-[8px] items-center bg-line-2 rounded-full">
-                  <div className="size-[6px] shrink-0 bg-ink-soft rounded-[50%]" />
-                  <div className="text-[11px] text-ink-soft font-semibold whitespace-nowrap">EXPIRE</div>
-                </div>
-              </div>
-              <div className="w-[100px] shrink-0 h-full flex gap-[6px] px-[12px] items-center">
-                <div className="text-[13px] leading-[18px] flex-1 text-ink font-bold">−3</div>
-              </div>
-              <div className="w-[170px] shrink-0 h-full flex gap-[6px] px-[12px] items-center">
-                <div className="text-[13px] leading-[18px] flex-1 text-ink font-normal">Periode Nov 2026</div>
-              </div>
-              <div className="flex-1 h-full flex gap-[6px] px-[12px] items-center">
-                <div className="text-[13px] leading-[18px] flex-1 text-ink font-normal">{"Koreksi: kebijakan hangus untuk sisa < 1 md"}</div>
-              </div>
-              <div className="w-[140px] shrink-0 h-full flex gap-[6px] px-[12px] items-center">
-                <div className="text-[13px] leading-[18px] flex-1 text-ink font-semibold">40 md</div>
-              </div>
-              <div className="w-[140px] shrink-0 h-full flex gap-[6px] px-[12px] items-center">
-                <div className="text-[13px] leading-[18px] flex-1 text-ink font-normal">Admin</div>
-              </div>
-              <div className="w-[90px] shrink-0 h-full flex gap-[4px] px-[12px] items-center">
-                <button type="button" aria-label="Lihat" className="size-[28px] shrink-0 flex justify-center items-center bg-success-tint rounded-[6px] text-left">
-                  <EyeIcon className="size-[14px] shrink-0 text-[#15803D]" />
-                </button>
-              </div>
-            </div>
-            <div className="w-full min-w-[1128px] h-[56.5px] shrink-0 flex items-start bg-[#FCFCFD] border-b border-line-2 -mb-[0.5px]">
-              <div className="w-[110px] shrink-0 h-full flex gap-[6px] px-[12px] items-center">
-                <div className="text-[13px] leading-[18px] flex-1 text-ink font-normal">04-12-2026</div>
-              </div>
-              <div className="w-[130px] shrink-0 h-full flex gap-[6px] px-[12px] items-center">
-                <div className="w-fit shrink-0 h-fit flex gap-[6px] py-[2px] px-[8px] items-center bg-warning-tint rounded-full">
-                  <div className="size-[6px] shrink-0 bg-warning-dark rounded-[50%]" />
-                  <div className="text-[11px] text-warning-dark font-semibold whitespace-nowrap">ALOKASI MoU</div>
-                </div>
-              </div>
-              <div className="w-[100px] shrink-0 h-full flex gap-[6px] px-[12px] items-center">
-                <div className="text-[13px] leading-[18px] flex-1 text-ink-3 font-bold">—</div>
-              </div>
-              <div className="w-[170px] shrink-0 h-full flex gap-[6px] px-[12px] items-center">
-                <div className="text-[13px] leading-[17px] flex-1 text-primary font-semibold">MOU-2612-0002</div>
-              </div>
-              <div className="flex-1 h-full flex gap-[6px] px-[12px] items-center">
-                <div className="text-[13px] leading-[18px] flex-1 text-ink font-normal">2 CR · ditandatangani Budi · 4 md dialokasikan (saldo tetap)</div>
-              </div>
-              <div className="w-[140px] shrink-0 h-full flex gap-[6px] px-[12px] items-center">
-                <div className="text-[13px] leading-[18px] flex-1 text-ink font-semibold">40 md</div>
-              </div>
-              <div className="w-[140px] shrink-0 h-full flex gap-[6px] px-[12px] items-center">
-                <div className="text-[13px] leading-[18px] flex-1 text-ink font-normal">Sistem</div>
-              </div>
-              <div className="w-[90px] shrink-0 h-full flex gap-[4px] px-[12px] items-center">
-                <button type="button" aria-label="Lihat" className="size-[28px] shrink-0 flex justify-center items-center bg-success-tint rounded-[6px] text-left">
-                  <EyeIcon className="size-[14px] shrink-0 text-[#15803D]" />
-                </button>
-                <button type="button" aria-label="Dokumen" className="size-[28px] shrink-0 flex justify-center items-center bg-line-2 rounded-[6px] text-left">
-                  <FileTextIcon className="size-[14px] shrink-0 text-ink-soft" />
-                </button>
-              </div>
-            </div>
-            <div className="w-full min-w-[1128px] h-[56.5px] shrink-0 flex items-start bg-surface border-b border-line-2 -mb-[0.5px]">
-              <div className="w-[110px] shrink-0 h-full flex gap-[6px] px-[12px] items-center">
-                <div className="text-[13px] leading-[18px] flex-1 text-ink font-normal">05-12-2026</div>
-              </div>
-              <div className="w-[130px] shrink-0 h-full flex gap-[6px] px-[12px] items-center">
-                <div className="w-fit shrink-0 h-fit flex gap-[6px] py-[2px] px-[8px] items-center bg-primary-tint rounded-full">
-                  <div className="size-[6px] shrink-0 bg-danger-dark rounded-[50%]" />
-                  <div className="text-[11px] text-danger-dark font-semibold whitespace-nowrap">CONSUME</div>
-                </div>
-              </div>
-              <div className="w-[100px] shrink-0 h-full flex gap-[6px] px-[12px] items-center">
-                <div className="text-[13px] leading-[18px] flex-1 text-ink font-bold">−8</div>
-              </div>
-              <div className="w-[170px] shrink-0 h-full flex gap-[6px] px-[12px] items-center">
-                <div className="text-[13px] leading-[17px] flex-1 text-primary font-semibold">Baseline v1.1</div>
-              </div>
-              <div className="flex-1 h-full flex gap-[6px] px-[12px] items-center">
-                <div className="text-[13px] leading-[18px] flex-1 text-ink font-normal">Release dipublish · 3 CR</div>
-              </div>
-              <div className="w-[140px] shrink-0 h-full flex gap-[6px] px-[12px] items-center">
-                <div className="text-[13px] leading-[18px] flex-1 text-ink font-semibold">32 md</div>
-              </div>
-              <div className="w-[140px] shrink-0 h-full flex gap-[6px] px-[12px] items-center">
-                <div className="text-[13px] leading-[18px] flex-1 text-ink font-normal">Sari</div>
-              </div>
-              <div className="w-[90px] shrink-0 h-full flex gap-[4px] px-[12px] items-center">
-                <button type="button" aria-label="Lihat" className="size-[28px] shrink-0 flex justify-center items-center bg-success-tint rounded-[6px] text-left">
-                  <EyeIcon className="size-[14px] shrink-0 text-[#15803D]" />
-                </button>
-                <button type="button" aria-label="Dokumen" className="size-[28px] shrink-0 flex justify-center items-center bg-line-2 rounded-[6px] text-left">
-                  <FileTextIcon className="size-[14px] shrink-0 text-ink-soft" />
-                </button>
-              </div>
-            </div>
-            <div className="w-full min-w-[1128px] h-[56.5px] shrink-0 flex items-start bg-[#FCFCFD] border-b border-line-2 -mb-[0.5px]">
-              <div className="w-[110px] shrink-0 h-full flex gap-[6px] px-[12px] items-center">
-                <div className="text-[13px] leading-[18px] flex-1 text-ink font-normal">05-12-2026</div>
-              </div>
-              <div className="w-[130px] shrink-0 h-full flex gap-[6px] px-[12px] items-center">
-                <div className="w-fit shrink-0 h-fit flex gap-[6px] py-[2px] px-[8px] items-center bg-info-tint rounded-full">
-                  <div className="size-[6px] shrink-0 bg-info-dark rounded-[50%]" />
-                  <div className="text-[11px] text-info-dark font-semibold whitespace-nowrap">LEPAS ALOKASI</div>
-                </div>
-              </div>
-              <div className="w-[100px] shrink-0 h-full flex gap-[6px] px-[12px] items-center">
-                <div className="text-[13px] leading-[18px] flex-1 text-ink-3 font-bold">—</div>
-              </div>
-              <div className="w-[170px] shrink-0 h-full flex gap-[6px] px-[12px] items-center">
-                <div className="text-[13px] leading-[17px] flex-1 text-primary font-semibold">C-2612/0021</div>
-              </div>
-              <div className="flex-1 h-full flex gap-[6px] px-[12px] items-center">
-                <div className="text-[13px] leading-[18px] flex-1 text-ink font-normal">CR dibatalkan di tahap MoU · alokasi 1 md dilepas</div>
-              </div>
-              <div className="w-[140px] shrink-0 h-full flex gap-[6px] px-[12px] items-center">
-                <div className="text-[13px] leading-[18px] flex-1 text-ink font-semibold">32 md</div>
-              </div>
-              <div className="w-[140px] shrink-0 h-full flex gap-[6px] px-[12px] items-center">
-                <div className="text-[13px] leading-[18px] flex-1 text-ink font-normal">Sistem</div>
-              </div>
-              <div className="w-[90px] shrink-0 h-full flex gap-[4px] px-[12px] items-center">
-                <button type="button" aria-label="Lihat" className="size-[28px] shrink-0 flex justify-center items-center bg-success-tint rounded-[6px] text-left">
-                  <EyeIcon className="size-[14px] shrink-0 text-[#15803D]" />
-                </button>
-              </div>
-            </div>
-            <div className="w-full min-w-[1128px] h-[56.5px] shrink-0 flex items-start bg-surface border-b border-line-2 -mb-[0.5px]">
-              <div className="w-[110px] shrink-0 h-full flex gap-[6px] px-[12px] items-center">
-                <div className="text-[13px] leading-[18px] flex-1 text-ink font-normal">05-12-2026</div>
-              </div>
-              <div className="w-[130px] shrink-0 h-full flex gap-[6px] px-[12px] items-center">
-                <div className="w-fit shrink-0 h-fit flex gap-[6px] py-[2px] px-[8px] items-center bg-primary-tint rounded-full">
-                  <div className="size-[6px] shrink-0 bg-danger-dark rounded-[50%]" />
-                  <div className="text-[11px] text-danger-dark font-semibold whitespace-nowrap">CONSUME</div>
-                </div>
-              </div>
-              <div className="w-[100px] shrink-0 h-full flex gap-[6px] px-[12px] items-center">
-                <div className="text-[13px] leading-[18px] flex-1 text-ink font-bold">−4</div>
-              </div>
-              <div className="w-[170px] shrink-0 h-full flex gap-[6px] px-[12px] items-center">
-                <div className="text-[13px] leading-[17px] flex-1 text-primary font-semibold">C-2611/0058</div>
-              </div>
-              <div className="flex-1 h-full flex gap-[6px] px-[12px] items-center">
-                <div className="text-[13px] leading-[18px] flex-1 text-ink font-normal">CR Dihentikan (Tutup CR) · potong penuh sesuai MoU</div>
-              </div>
-              <div className="w-[140px] shrink-0 h-full flex gap-[6px] px-[12px] items-center">
-                <div className="text-[13px] leading-[18px] flex-1 text-ink font-semibold">28 md</div>
-              </div>
-              <div className="w-[140px] shrink-0 h-full flex gap-[6px] px-[12px] items-center">
-                <div className="text-[13px] leading-[18px] flex-1 text-ink font-normal">Sari</div>
-              </div>
-              <div className="w-[90px] shrink-0 h-full flex gap-[4px] px-[12px] items-center">
-                <button type="button" aria-label="Lihat" className="size-[28px] shrink-0 flex justify-center items-center bg-success-tint rounded-[6px] text-left">
-                  <EyeIcon className="size-[14px] shrink-0 text-[#15803D]" />
-                </button>
-                <button type="button" aria-label="Dokumen" className="size-[28px] shrink-0 flex justify-center items-center bg-line-2 rounded-[6px] text-left">
-                  <FileTextIcon className="size-[14px] shrink-0 text-ink-soft" />
-                </button>
-              </div>
-            </div>
-            </div>
-            <TablePagination summary="Menampilkan 1–7 dari 7 data" pageCount={1} />
+          <div className="text-[12px] text-ink-2 font-normal">
+            {r.remainder === "carry" ? t("rulesCarry", { max: fmtNum(r.carryMax), initial: fmtNum(r.initialMandays) }) : t("rulesExpire", { initial: fmtNum(r.initialMandays) })}
           </div>
         </div>
+        <div className="w-full h-fit shrink-0 flex gap-[16px] items-start flex-wrap">
+          <KpiCard icon={WalletIcon} label={t("kpi.total")} value={t("md", { value: fmtNum(b.total) })} note={t("kpi.totalNote")} />
+          <KpiCard icon={CircleCheckIcon} label={t("kpi.used")} value={t("md", { value: fmtNum(b.used) })} note={p.usedCount ? t("kpi.usedNote", { count: p.usedCount }) : t("kpi.usedNone")} />
+          <KpiCard icon={BadgeCheckIcon} label={t("kpi.available")} value={t("md", { value: fmtNum(b.available) })} note={t("kpi.availableNote", { pct })} noteTone={pct >= 30 ? "text-success" : "text-warning-dark"} />
+        </div>
+        {b.allocated > 0 && (
+          <p className="text-[12px] text-ink-2">
+            {t("allocated", { allocated: fmtNum(b.allocated), free: fmtNum(b.free) })}
+          </p>
+        )}
+        <Card as="div" padded={false} className="h-fit shrink-0">
+          <DocTable
+            updatedAt={tt("updatedAt", { time: f.time(new Date()) })}
+            label={t("tableLabel")}
+            columns={columns}
+            rows={rows}
+            minWidth={1128}
+            rowHeight={56.5}
+            table="ledger"
+            total={p.total}
+            notFound={p.notFound}
+            canExport={p.canExport}
+            exportName="Kredit Mandays"
+            exportParams={{ org: String(p.ledger.orgId) }}
+            summary={tt("summary", { from, to, total: p.total })}
+            pageCount={p.pageCount}
+            emptyText={t("empty")}
+          />
+        </Card>
       </div>
-    </div>
+    </>
   );
 }

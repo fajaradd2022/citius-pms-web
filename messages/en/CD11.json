@@ -1,0 +1,19 @@
+{
+  "title": "Account",
+  "subtitle": "Profile, language & login sessions",
+  "username": "Username",
+  "wa": "WhatsApp No.",
+  "fullName": "Full name",
+  "jobTitle": "Job title",
+  "managedBy": "Name & job title are managed by the Citius Team (Master Data → Users).",
+  "language": "Bahasa / Language",
+  "languageHint": "Applies to the app interface and the WhatsApp messages you receive.",
+  "notif": "WhatsApp Notifications",
+  "notifHint": "Mandatory notifications (MoU, UAT) are always sent and can't be turned off.",
+  "security": "Security · Change password",
+  "sessions": "Active login sessions",
+  "sessionsHint": "You stay signed in for 90 days while the app is in use. No need to log in again and again.",
+  "android": "Android App",
+  "androidHint": "Links from WhatsApp open directly in the app. Version {version}",
+  "downloadApk": "Download APK"
+}

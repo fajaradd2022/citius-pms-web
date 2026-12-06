@@ -1,0 +1,17 @@
+{
+  "title": "Audit Log",
+  "subtitle": "Jejak semua perubahan data & pengaturan · hanya-baca, tidak bisa dihapus",
+  "cols": {
+    "time": "Waktu",
+    "actor": "Pengguna",
+    "module": "Modul",
+    "action": "Aksi",
+    "object": "Objek",
+    "old": "Sebelum",
+    "new": "Sesudah",
+    "ip": "IP / Perangkat"
+  },
+  "auto": "Otomatis",
+  "tableLabel": "Audit Log",
+  "empty": "Tidak ada catatan pada filter ini."
+}

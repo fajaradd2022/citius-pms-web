@@ -1,0 +1,103 @@
+import { pgEnum } from "drizzle-orm/pg-core";
+
+/** Nilai enum dipakai bersama oleh skema, service, dan UI (lewat `as const` array). */
+
+export const ORG_TYPES = ["customer", "vendor"] as const;
+export const orgType = pgEnum("org_type", ORG_TYPES);
+
+export const LEVELS = ["L1", "L2", "L3", "L4"] as const;
+export const level = pgEnum("level", LEVELS);
+
+export const LANGUAGES = ["id", "en"] as const;
+export const language = pgEnum("language", LANGUAGES);
+
+export const DATA_SCOPES = ["all", "org", "own"] as const;
+export const dataScope = pgEnum("data_scope", DATA_SCOPES);
+
+/** PRD §7.3 - status internal tiket. */
+export const TICKET_STATUSES = [
+  "DRAFT",
+  "NEW",
+  "TRIAGE",
+  "NEED_INFO",
+  "ANALYSIS",
+  "MOU_DRAFTING",
+  "MOU_WAITING_SIGN",
+  "DISPUTE",
+  "WAITING_CREDIT",
+  "IN_DEVELOPMENT",
+  "UAT",
+  "READY_RELEASE",
+  "CLOSED",
+  "CANCELLED",
+  "TERMINATED",
+] as const;
+export const ticketStatus = pgEnum("ticket_status", TICKET_STATUSES);
+
+/** PRD §7.1 */
+export const CLASSIFICATIONS = ["QUESTION", "DATA_MASTER", "BUG", "CR"] as const;
+export const classification = pgEnum("classification", CLASSIFICATIONS);
+
+export const CLASSIFICATION_STAGES = ["initial", "final"] as const;
+export const classificationStage = pgEnum("classification_stage", CLASSIFICATION_STAGES);
+
+/** Jenis permintaan yang dipilih customer di halaman Buat Tiket (PRD §8.3). */
+export const REQUEST_TYPES = ["BUG", "CR", "QUESTION"] as const;
+export const requestType = pgEnum("request_type", REQUEST_TYPES);
+
+export const PRIORITIES = ["CRITICAL", "HIGH", "NORMAL"] as const;
+export const priority = pgEnum("priority", PRIORITIES);
+
+export const URGENCIES = ["URGENT", "NORMAL", "LOW"] as const;
+export const urgency = pgEnum("urgency", URGENCIES);
+
+/** PRD §7.7 kolom 10 */
+export const RESPONSE_STATUSES = ["PENDING", "ON_TIME", "LATE"] as const;
+export const responseStatus = pgEnum("response_status", RESPONSE_STATUSES);
+
+/** PRD §7.5 */
+export const SLA_KINDS = ["response", "classify", "fix", "mou_draft", "mou_sign", "uat", "confirm"] as const;
+export const slaKind = pgEnum("sla_kind", SLA_KINDS);
+
+/** PRD §11.1 - filter Daftar MoU: Draft / Menunggu TTD / Disetujui / Revisi-Sengketa / Kedaluwarsa. */
+export const MOU_STATUSES = ["draft", "waiting_sign", "signed", "waiting_credit", "rejected", "dispute", "expired", "cancelled"] as const;
+export const mouStatus = pgEnum("mou_status", MOU_STATUSES);
+
+export const SIGN_DECISIONS = ["approve", "reject"] as const;
+export const signDecision = pgEnum("sign_decision", SIGN_DECISIONS);
+
+/** PRD §11.4 */
+export const CREDIT_KINDS = ["topup", "allocate", "consume", "unallocate", "carry_over", "expire"] as const;
+export const creditKind = pgEnum("credit_kind", CREDIT_KINDS);
+
+export const RELEASE_STATUSES = ["draft", "published"] as const;
+export const releaseStatus = pgEnum("release_status", RELEASE_STATUSES);
+
+export const OUTBOX_STATUSES = ["queued", "sent", "failed"] as const;
+export const outboxStatus = pgEnum("outbox_status", OUTBOX_STATUSES);
+
+/** PRD §11.8 */
+export const AUDIT_ACTIONS = ["create", "update", "delete", "approve", "login"] as const;
+export const auditAction = pgEnum("audit_action", AUDIT_ACTIONS);
+
+export const ATTACHMENT_OWNERS = ["ticket", "message", "card", "mou", "release", "import"] as const;
+export const attachmentOwner = pgEnum("attachment_owner", ATTACHMENT_OWNERS);
+
+export const IMPORT_STATUSES = ["done", "cancelled"] as const;
+export const importStatus = pgEnum("import_status", IMPORT_STATUSES);
+
+export const BOARD_SYSTEM_KEYS = ["todo", "uat", "done"] as const;
+export const boardSystemKey = pgEnum("board_system_key", BOARD_SYSTEM_KEYS);
+
+export type TicketStatus = (typeof TICKET_STATUSES)[number];
+export type Classification = (typeof CLASSIFICATIONS)[number];
+export type RequestType = (typeof REQUEST_TYPES)[number];
+export type Priority = (typeof PRIORITIES)[number];
+export type Urgency = (typeof URGENCIES)[number];
+export type Level = (typeof LEVELS)[number];
+export type DataScope = (typeof DATA_SCOPES)[number];
+export type SlaKind = (typeof SLA_KINDS)[number];
+export type MouStatus = (typeof MOU_STATUSES)[number];
+export type CreditKind = (typeof CREDIT_KINDS)[number];
+export type AuditAction = (typeof AUDIT_ACTIONS)[number];
+export type Language = (typeof LANGUAGES)[number];

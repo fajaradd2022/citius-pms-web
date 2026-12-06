@@ -30,7 +30,8 @@ export function toast(title: string, opts: { description?: string; tone?: ToastT
   const id = nextId++;
   items = [...items.slice(-2), { id, title, description: opts.description, tone: opts.tone ?? "success" }];
   emit();
-  setTimeout(() => remove(id), opts.duration ?? 4000);
+  // Animasi keluar 200 ms sudah termasuk: toast benar-benar hilang dalam 4 detik (PRD §16).
+  setTimeout(() => remove(id), (opts.duration ?? 4000) - 200);
 }
 
 const subscribe = (l: () => void) => {

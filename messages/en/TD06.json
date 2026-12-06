@@ -1,0 +1,10 @@
+{
+  "title": "My Tasks",
+  "subtitle": "All your tasks across tickets, MoUs & the board for {user}",
+  "stats": {
+    "late": "Overdue",
+    "today": "Today",
+    "week": "This week",
+    "doneWeek": "Done this week"
+  }
+}

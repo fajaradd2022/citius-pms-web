@@ -1,0 +1,25 @@
+{
+  "title": "Master Data",
+  "subtitle": "Dikelola Super Admin",
+  "wahaStatus": "Status WAHA",
+  "sender": "Nomor pengirim",
+  "session": "Session",
+  "supportGroup": "Grup Support",
+  "notSet": "Belum diisi",
+  "rateLimit": "Rate limit",
+  "rateValue": "1 pesan / {seconds} detik",
+  "reminderHours": "Jam kirim reminder",
+  "reminderValue": "{start}–{end} WIB",
+  "outbox": {
+    "title": "Outbox (100 pesan terakhir)",
+    "empty": "Belum ada pesan.",
+    "failed": "failed ({n}/3)",
+    "retry": "retry {n}/3",
+    "status": {
+      "sent": "sent",
+      "queued": "queued"
+    },
+    "group": "Grup",
+    "dm": "Japri {name}"
+  }
+}

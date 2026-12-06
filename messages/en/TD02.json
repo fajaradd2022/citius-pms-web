@@ -1,0 +1,16 @@
+{
+  "title": "Ticket Inbox",
+  "subtitle": "{count} active tickets · sorted: needs action, then newest",
+  "filterLabel": "Ticket filter",
+  "chips": {
+    "active": "All active",
+    "pending": "Not responded",
+    "L1": "Level L1",
+    "L2": "Level L2",
+    "L3": "Level L3 (Kanban)",
+    "sla": "SLA ≤ 20%",
+    "waiting": "Waiting on customer",
+    "closed": "Closed"
+  },
+  "optionalInfo": "Tick rows for bulk actions. Optional columns (Priority, Urgency, Assignee, Age, SLA, MoU No., Release No., Mandays, Reporter, Legacy Ticket No.) can be shown via the Columns button."
+}

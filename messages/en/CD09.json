@@ -1,0 +1,35 @@
+{
+  "title": "Reports",
+  "subtitle": "M&E service summary for Intraweb DSSP",
+  "exportExcel": "Export Excel",
+  "ticketsIn": "Incoming tickets",
+  "sameAs": "Same as {month}",
+  "deltaFrom": "{delta} vs {month}",
+  "done": "Completed",
+  "donePct": "{pct}% of incoming tickets",
+  "needAction": "Needs your action",
+  "awaiting": {
+    "mou": "{count} MoU",
+    "uat": "{count} UAT",
+    "info": "{count} need info"
+  },
+  "none": "None",
+  "creditUsed": "Credit used",
+  "available": "{value} available",
+  "perMonth": "Tickets per month",
+  "bugOther": "Bugs & others",
+  "chartLabel": "Tickets per month: {list}",
+  "byType": "Tickets by type",
+  "tickets": "tickets",
+  "unclassified": "Not classified yet",
+  "byModule": "Tickets per module · {month}",
+  "noTickets": "No tickets this month yet.",
+  "others": "Others",
+  "closedOf": "{closed}/{total} completed",
+  "creditUsage": "Credit usage · {month}",
+  "col": {
+    "date": "DATE",
+    "txn": "TRANSACTION"
+  },
+  "noTxn": "No credit transactions this month."
+}

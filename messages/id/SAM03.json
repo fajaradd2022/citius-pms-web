@@ -1,0 +1,53 @@
+{
+  "titleEdit": "Edit User",
+  "titleNew": "Tambah User",
+  "subtitleNew": "User baru",
+  "name": "Nama lengkap",
+  "username": "Username",
+  "usernameHint": "Dipakai untuk login (tanpa email/OTP). Huruf kecil, angka, titik, garis bawah.",
+  "org": "Organisasi",
+  "role": "Peran",
+  "level": "Level tim",
+  "noLevel": "Tanpa level",
+  "wa": "No. WhatsApp",
+  "waVerified": "Nomor terverifikasi.",
+  "waUnverified": "Belum diverifikasi (pesan tes belum dikonfirmasi).",
+  "initialPassword": "Password awal",
+  "initialPasswordHint": "Minimal 8 karakter. Catat & bagikan ke pengguna – password tidak bisa dilihat lagi.",
+  "randomPassword": "Buat password acak",
+  "security": "KEAMANAN",
+  "sessions": "Sesi aktif · {count} perangkat",
+  "noSessions": "Tidak ada sesi aktif",
+  "lastActive": "Terakhir aktif {time}",
+  "deviceUnknown": "Perangkat tidak dikenal",
+  "deviceApp": "Aplikasi Android PMS",
+  "browser": "Browser",
+  "revoke": {
+    "title": "Cabut semua sesi {name}?",
+    "description": "{count} perangkat akan keluar dan harus login ulang.",
+    "confirm": "Cabut Sesi",
+    "button": "Cabut"
+  },
+  "deactivate": "Nonaktifkan user",
+  "deactivateSelf": "Tidak bisa menonaktifkan akun sendiri.",
+  "deactivateHint": "Tidak bisa login; semua sesi dicabut saat disimpan.",
+  "create": "Buat user",
+  "toast": {
+    "created": "User dibuat",
+    "createdDesc": "Bagikan username & password awal ke pengguna.",
+    "updated": "Perubahan user disimpan",
+    "revoked": "Semua sesi dicabut",
+    "revokedDesc": "Pengguna harus login ulang di semua perangkat."
+  },
+  "reset": {
+    "title": "Reset password",
+    "hint": "Atur password sementara · sesi dicabut",
+    "finish": "Selesai",
+    "newPassword": "Password baru (tampil sekali):",
+    "copy": "Salin password",
+    "temp": "Password sementara",
+    "tempHint": "Minimal 8 karakter. Semua sesi pengguna akan dicabut.",
+    "done": "Password direset",
+    "doneDesc": "Semua sesi pengguna dicabut."
+  }
+}

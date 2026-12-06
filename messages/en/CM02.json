@@ -1,0 +1,56 @@
+{
+  "hello": "Hi, {name}",
+  "account": "Account",
+  "searchPlaceholder": "Search ticket no. or title",
+  "searchLabel": "Search tickets",
+  "allTickets": "All tickets & filters",
+  "hero": {
+    "kicker": "Having trouble with the app?",
+    "title": "We'll help<br></br>fix it fast.",
+    "point": "Track ticket status in real time"
+  },
+  "services": "Services",
+  "tiles": {
+    "create": "Create Ticket",
+    "myTickets": "My Tickets",
+    "credit": "Mandays Credit",
+    "releases": "Release History",
+    "reports": "Monthly Report",
+    "help": "Help"
+  },
+  "needAction": "Needs your action",
+  "noAction": "Nothing needs your action right now. We'll let you know via WhatsApp.",
+  "activeTickets": "Active tickets",
+  "noActive": "No active tickets yet.",
+  "strip": {
+    "active": "Active",
+    "action": "Need action",
+    "uat": "Ready for UAT",
+    "credit": "Credit left",
+    "doneThisMonth": "Done this month"
+  },
+  "card": {
+    "tag": {
+      "mou": "MoU",
+      "info": "Need info",
+      "uat": "Ready for UAT"
+    },
+    "mouTitle": "{count} CR · {mandays} mandays total",
+    "waitingYou": "Waiting for you",
+    "waitingApproval": "Awaiting approval",
+    "digitalSign": "Digital signature",
+    "sign": "Sign",
+    "viewMou": "View MoU",
+    "teamQuestion": "Team question",
+    "team": "Citius team",
+    "replyHint": "Reply to move the ticket on",
+    "answer": "Answer",
+    "daysLeft": "{count, plural, one {# workday} other {# workdays}} left",
+    "dueToday": "Due today",
+    "readyToCheck": "Ready to check",
+    "you": "You",
+    "uatHint": "Check the result on the UAT server",
+    "startUat": "Start UAT",
+    "due": "Due {date}"
+  }
+}

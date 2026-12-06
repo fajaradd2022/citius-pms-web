@@ -1,0 +1,7 @@
+{
+  "tickets": "{count, plural, one {# ticket} other {# tickets}}",
+  "create": "Create Release",
+  "ready": "{count, plural, one {# ticket passed UAT and is} other {# tickets passed UAT and are}} waiting to be added to a release",
+  "empty": "No releases yet.",
+  "continue": "Continue"
+}

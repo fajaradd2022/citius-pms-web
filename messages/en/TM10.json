@@ -1,0 +1,11 @@
+{
+  "title": "Mandays Credit",
+  "monthly": "monthly",
+  "yearly": "yearly",
+  "available": "Available balance",
+  "usedLabel": "Credit used",
+  "used": "{used} md used of {total} md total",
+  "allocated": "Allocated to MoUs {allocated} md · free {free} md",
+  "history": "Transaction history",
+  "empty": "No transactions yet."
+}

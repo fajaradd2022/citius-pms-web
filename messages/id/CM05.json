@@ -1,0 +1,14 @@
+{
+  "title": "Tiket berhasil dibuat",
+  "replaces": "Pengganti dari {number}",
+  "note": "Tim kami merespon maks. 1 jam kerja. Kabar terbaru akan dikirim via WhatsApp beserta link ke tiket ini.",
+  "steps": {
+    "received": "Diterima",
+    "reviewing": "Sedang Ditinjau",
+    "mou": "Penawaran (MoU) jika perubahan",
+    "answered": "Dijawab tim",
+    "fixed": "Diperbaiki tim"
+  },
+  "viewTicket": "Lihat Tiket",
+  "createAnother": "Buat Tiket Lain"
+}

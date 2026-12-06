@@ -1,0 +1,83 @@
+{
+  "greeting": "Hi {name} 👋 How can we help?",
+  "reading": "Reading your request…",
+  "detectedAuto": "Detected automatically",
+  "detected": "Detected:",
+  "detectedModule": "Module: {name} ✓",
+  "detectedType": "Type: {type} ✓",
+  "change": "Change",
+  "questions": {
+    "module": "Which module is this about?",
+    "moduleMultiple": "A few modules match. Which one do you mean?",
+    "type": "What kind of request is this?",
+    "expected": "What result would you like to see?",
+    "attach": "Any screenshots / supporting documents?"
+  },
+  "searchModule": "Search modules…",
+  "searchModuleLabel": "Search modules",
+  "otherModule": "Other module…",
+  "moduleNotFound": "No module found.",
+  "addAttachment": "Add attachment",
+  "attach": "Attach",
+  "continue": "Continue",
+  "skip": "Skip",
+  "attachmentsReply": "📎 {count, plural, one {# attachment} other {# attachments}}",
+  "expectedExample": "Example: “direct manager → dept head → HR”",
+  "summaryIntro": "Here’s the summary. Check it, then click Confirm & Send.",
+  "summarySent": "Summary of the submitted ticket:",
+  "steps": {
+    "describe": "Describe your need",
+    "module": "Choose module",
+    "type": "Choose type",
+    "expected": "Expected result",
+    "attach": "Attachments",
+    "summary": "Confirm"
+  },
+  "stepOf": "Step {n} of 4 · {label}",
+  "startOver": "Start over",
+  "titleCreate": "Create Ticket",
+  "titleReplace": "Change Request",
+  "back": "Back",
+  "send": "Send",
+  "attachFile": "Attach file",
+  "describePlaceholder": "Tell us what you need…",
+  "pickAbove": "Choose one of the options above",
+  "toast": {
+    "minDescribe": "Describe the problem in at least 5 characters.",
+    "pickModule": "Choose a module first.",
+    "pickType": "Choose a request type first."
+  },
+  "draft": {
+    "saving": "Saving draft…",
+    "error": "Draft couldn’t be saved",
+    "savedShort": "Draft saved",
+    "saved": "Draft saved automatically"
+  },
+  "replace": {
+    "banner": "<b>Replaces {number}</b> – the old CR will be stopped and {mandays} of credit deducted.",
+    "notChangeable": "The request on ticket {number} can’t be changed: only CRs already in development can.",
+    "notFound": "Ticket {number} not found.",
+    "errorSuffix": "You can still create a new ticket below."
+  },
+  "card": {
+    "title": "Ticket Summary",
+    "sent": "Sent",
+    "editable": "Everything can be edited",
+    "edit": "Edit",
+    "fieldTitle": "Title",
+    "titlePlaceholder": "Automatic title",
+    "module": "Module",
+    "pickModule": "Choose module…",
+    "type": "Type",
+    "pickType": "Choose type…",
+    "problem": "Problem",
+    "problemPlaceholder": "Describe the problem",
+    "expected": "Expected",
+    "optional": "Optional",
+    "expectedPlaceholder": "What result would you like to see?",
+    "urgency": "Urgency",
+    "attachments": "Attachments",
+    "attach": "Attach",
+    "submit": "Confirm & Send"
+  }
+}

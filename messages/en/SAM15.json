@@ -1,0 +1,86 @@
+{
+  "title": "API",
+  "banner": "A key is shown only once when created. Customer data comes only from the key owner's organization.",
+  "keysGroup": "API KEYS · {count} ACTIVE",
+  "noKeys": "No API keys yet.",
+  "usedAt": "used {time}",
+  "neverUsed": "never used",
+  "until": "until {date}",
+  "status": {
+    "active": "Active",
+    "expired": "Expired",
+    "revoked": "Revoked"
+  },
+  "createKey": "Create API Key",
+  "copy": "Copy",
+  "webhook": "WEBHOOK",
+  "sendEvents": "Send events",
+  "sendEventsHint": "Sent through a queue (3 retries), X-PMS-Signature header (HMAC-SHA256)",
+  "url": "Endpoint URL",
+  "urlInvalid": "The URL must start with http:// or https://",
+  "events": "Events",
+  "eventsHint": "Tap to select",
+  "signingSecret": "Signing secret",
+  "signingSecretHint": "Stored encrypted · updated {time}",
+  "signingSecretAuto": "Generated automatically when the webhook is first saved",
+  "regen": {
+    "title": "Regenerate the signing secret?",
+    "description": "The old secret stops working immediately. Update it in the receiving system too.",
+    "confirm": "Regenerate"
+  },
+  "limits": "LIMITS & DOCUMENTATION",
+  "rate": "API request limit",
+  "rateHint": "Per API key",
+  "rateUnit": "req/minute",
+  "rateInvalid": "Enter a whole number greater than 0.",
+  "docs": "API documentation (OpenAPI)",
+  "keyLabel": "API key",
+  "create": {
+    "title": "Create API key",
+    "submit": "Create key",
+    "name": "Name",
+    "nameLabel": "Key name",
+    "description": "Description",
+    "descriptionLabel": "Key description",
+    "org": "Owner organization",
+    "scope": "Access (scope)",
+    "expires": "Expiry (optional)",
+    "expiresLabel": "Expiry date"
+  },
+  "detail": {
+    "scopes": "Access: {scopes}",
+    "created": "Created: {time}",
+    "lastUsed": "Last used: {time}",
+    "never": "never",
+    "expires": "Expires: {date}",
+    "noExpiry": "none",
+    "revoked": "Revoked {time}"
+  },
+  "rotate": {
+    "title": "Rotate {name}?",
+    "description": "The new key is shown once; the old key stops working immediately.",
+    "confirm": "Rotate"
+  },
+  "revoke": {
+    "title": "Revoke {name}?",
+    "description": "Requests with this key are rejected immediately (401). This can't be undone.",
+    "confirm": "Revoke key",
+    "button": "Revoke"
+  },
+  "secret": {
+    "once": "Shown only once – save it now.",
+    "saved": "I've saved it",
+    "hashOnly": "The system only stores a hash. If it's lost, rotate to create a new one.",
+    "newKey": "New API key",
+    "rotatedKey": "New API key (rotated)",
+    "webhook": "Webhook signing secret"
+  },
+  "toast": {
+    "created": "API key created",
+    "rotated": "API key rotated",
+    "rotatedDesc": "The old key stops working immediately.",
+    "revoked": "API key revoked",
+    "regenerated": "Signing secret regenerated",
+    "saved": "API settings saved"
+  }
+}

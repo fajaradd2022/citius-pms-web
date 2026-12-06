@@ -1,131 +1,102 @@
-import { ArrowLeftIcon, CalendarIcon, EllipsisIcon, SendIcon } from "lucide-react";
+import { ArrowLeftIcon } from "lucide-react";
+import { useTranslations } from "next-intl";
+import { useFmt } from "@/i18n/format";
+import { useLabels } from "@/i18n/labels";
 import { BackButton } from "@/components/BackButton";
 import { StatusBar } from "@/components/layout/StatusBar";
-import { DialogTrigger } from "@/components/dialogs/DialogTrigger";
+import { Card } from "@/components/ui/card";
+import { MouItemEditor } from "@/components/team-mobile/MouItemEditor";
+import { MouMenu, MouSendBar } from "@/components/team-mobile/MouActions";
+import { MouStatusBadge } from "@/components/team-mobile/MouStatusBadge";
+import type { getMou } from "@/server/services/mou";
 
 /**
  * T-M15 · Detail MoU (isi mandays)
  * Sumber: design-mockup-dssp.pen › 04 Mobile Tim (node NcXil), 390x844 px.
- * Dihasilkan otomatis dari export pen.dev - bebas direfactor (pecah jadi komponen, sambungkan ke data/API).
+ * Data: `getMou` - `can.editScope` (L2), `can.editMandays` (L3), `can.send` (L2) - PRD §11.1.
  */
-export default function TM15DetailMoUIsiMandays() {
+export type MouDetail = Awaited<ReturnType<typeof getMou>>;
+
+function Row({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div className="w-full h-fit shrink-0 flex gap-[12px] items-start">
+      <div className="text-[13px] text-ink-2 font-normal whitespace-nowrap">{label}</div>
+      <div className="flex-1 h-[1px] flex items-start" />
+      <div className="text-[13px] text-ink font-semibold text-right min-w-0">{children}</div>
+    </div>
+  );
+}
+
+const complete = (i: MouDetail["items"][number]) => !!i.scope.trim() && i.mandays != null && !!i.scheduleStart && !!i.scheduleEnd;
+
+export default function TM15DetailMoUIsiMandays({ mou: m }: { mou: MouDetail }) {
+  const t = useTranslations("TM15");
+  const tc = useTranslations("common");
+  const f = useFmt();
+  const L = useLabels();
+  const waiting = m.items.filter((i) => i.mandays == null).length;
+  const signer = m.signerRole
+    ? `${m.signerRole === "approver" ? "Approver" : "PIC"} DSSP`
+    : m.totalMandays > m.picMaxMandays
+      ? `Approver DSSP (> ${m.picMaxMandays} md)`
+      : `PIC DSSP (≤ ${m.picMaxMandays} md)`;
+  const ready = m.items.length > 0 && m.items.every(complete);
+  const lastSig = m.signatures.find((s) => s.revision === m.revision) ?? m.signatures[0];
   return (
     <div className="w-full min-h-full h-fit flex flex-col items-start bg-canvas overflow-clip relative">
       <StatusBar />
       {/* App Header */}
       <div className="sticky top-[var(--statusbar-h)] z-20 bg-canvas/90 backdrop-blur-md w-full h-fit shrink-0 flex gap-[12px] pt-[8px] px-[16px] pb-[12px] items-center">
-        {/* Icon Button arrow-left */}
-        <BackButton aria-label="Kembali" className="size-[40px] shrink-0 flex justify-center items-center bg-surface outline outline-line outline-offset-[-0.5px] rounded-full text-left">
+        <BackButton aria-label={tc("back")} fallback="/t-m09" className="size-[40px] shrink-0 flex justify-center items-center bg-surface outline outline-line outline-offset-[-0.5px] rounded-full text-left">
           <ArrowLeftIcon className="size-[18px] shrink-0 text-ink" />
         </BackButton>
-        {/* Header Text */}
         <div className="flex-1 h-fit flex flex-col gap-[2px] items-start min-w-0">
-          <div className="text-[18px] text-ink font-bold whitespace-nowrap">MOU-2612-0008</div>
-          <div className="text-[12px] text-ink-2 font-normal whitespace-nowrap">Draft · revisi 0</div>
+          <div className="text-[18px] text-ink font-bold whitespace-nowrap">{m.number}</div>
+          <div className="text-[12px] text-ink-2 font-normal whitespace-nowrap">
+            {t("statusRevision", { status: L.mouStatus(m.status), revision: m.revision })}
+          </div>
         </div>
-        {/* Header Btn ellipsis */}
-        <DialogTrigger dialog="ticket-actions" aria-label="Menu lainnya" className="block size-[40px] shrink-0 bg-surface outline outline-line outline-offset-[-0.5px] rounded-full relative">
-          <EllipsisIcon className="size-[18px] absolute left-[11px] top-[11px] z-0 text-ink" />
-        </DialogTrigger>
+        <MouMenu mouId={m.id} number={m.number} can={{ send: m.can.send, revise: m.can.revise, escalate: m.can.escalate, resolveDispute: m.can.resolveDispute }} />
       </div>
       {/* Content */}
       <div className="w-full h-fit shrink-0 flex flex-col gap-[12px] pt-[4px] px-[16px] pb-[24px] items-start">
-        {/* Card */}
-        <div className="w-full h-fit shrink-0 flex flex-col gap-[6px] p-[14px] items-start bg-surface outline outline-line outline-offset-[-0.5px] rounded-[12px]">
-          <div className="w-full h-fit shrink-0 flex items-start">
-            <div className="text-[13px] text-ink-2 font-normal whitespace-nowrap">Jumlah CR</div>
-            <div className="flex-1 h-[1px] flex items-start" />
-            <div className="text-[13px] text-ink font-semibold whitespace-nowrap">2</div>
+        {/* Ringkasan */}
+        <Card as="div" className="h-fit shrink-0 gap-[6px] p-[14px]">
+          <Row label={t("status")}>
+            <MouStatusBadge status={m.status} revision={m.revision} />
+          </Row>
+          <Row label={t("crCount")}>{m.items.length}</Row>
+          <Row label={t("totalMandays")}>
+            {f.mandays(m.totalMandays)}
+            {waiting > 0 ? ` + (${t("pending")})` : ""}
+          </Row>
+          <Row label={t("signer")}>{signer}</Row>
+          <Row label={t("available")}>{f.mandays(m.credit.before)}</Row>
+          {m.status === "draft" && <Row label={t("after")}>{f.mandays(m.credit.after)}</Row>}
+          {m.signDueAt && m.status === "waiting_sign" && <Row label={t("signDue")}>{f.dateTime(m.signDueAt)}</Row>}
+        </Card>
+        {lastSig && (
+          <div className={`w-full rounded-[12px] px-[14px] py-[12px] text-[13px] leading-[19px] ${lastSig.decision === "approve" ? "bg-success-tint text-success-dark" : "bg-purple-tint text-[#5B21B6]"}`}>
+            <span className="font-semibold">
+              {lastSig.decision === "approve" ? t("approvedBy", { name: lastSig.signerName }) : t("rejectedBy", { name: lastSig.signerName })}
+            </span>{" "}
+            · {f.dateTime(lastSig.signedAt)}
+            {lastSig.reason ? <div className="mt-[4px] whitespace-pre-wrap">“{lastSig.reason}”</div> : null}
           </div>
-          <div className="w-full h-fit shrink-0 flex items-start">
-            <div className="text-[13px] text-ink-2 font-normal whitespace-nowrap">Total mandays</div>
-            <div className="flex-1 h-[1px] flex items-start" />
-            <div className="text-[13px] text-ink font-semibold whitespace-nowrap">2 md + (menunggu)</div>
-          </div>
-          <div className="w-full h-fit shrink-0 flex items-start">
-            <div className="text-[13px] text-ink-2 font-normal whitespace-nowrap">Penandatangan</div>
-            <div className="flex-1 h-[1px] flex items-start" />
-            <div className="text-[13px] text-ink font-semibold whitespace-nowrap">PIC DSSP (≤ 5 md)</div>
-          </div>
-          <div className="w-full h-fit shrink-0 flex items-start">
-            <div className="text-[13px] text-ink-2 font-normal whitespace-nowrap">Saldo tersedia</div>
-            <div className="flex-1 h-[1px] flex items-start" />
-            <div className="text-[13px] text-ink font-semibold whitespace-nowrap">28 md</div>
-          </div>
-        </div>
-        {/* Card */}
-        <div className="w-full h-fit shrink-0 flex flex-col gap-[10px] p-[14px] items-start bg-surface outline outline-line outline-offset-[-0.5px] rounded-[12px]">
-          <div className="w-full h-fit shrink-0 flex gap-[8px] items-center">
-            <div className="text-[12px] text-ink-2 font-bold whitespace-nowrap">C-2612/0033</div>
-            <div className="flex-1 h-[1px] flex items-start" />
-            <div className="w-fit shrink-0 h-fit flex gap-[6px] py-[2px] px-[8px] items-center bg-success-tint rounded-full">
-              <div className="size-[6px] shrink-0 bg-success-dark rounded-[50%]" />
-              <div className="text-[11px] text-success-dark font-semibold whitespace-nowrap">Lengkap</div>
-            </div>
-          </div>
-          <div className="text-[14px] leading-[21px] w-full text-ink font-semibold">ATK – Tambah approval Finance</div>
-          <div className="w-full h-fit shrink-0 flex gap-[10px] items-start flex-wrap">
-            <div className="flex-1 h-fit flex flex-col gap-[6px] items-start min-w-0">
-              <div className="w-fit h-fit shrink-0 flex gap-[4px] items-start">
-                <div className="text-[13px] text-ink font-semibold whitespace-nowrap">Mandays</div>
-              </div>
-              <label className="w-full h-[44px] shrink-0 flex gap-[8px] px-[12px] items-center bg-surface outline outline-line outline-offset-[-0.5px] rounded-[10px] focus-within:outline-primary focus-within:outline-[1.5px] cursor-text">
-                <input type="text" defaultValue={"2"} className="text-[14px] min-w-0 flex-1 bg-transparent text-ink outline-none placeholder:text-ink-3" />
-              </label>
-            </div>
-            <div className="flex-1 h-fit flex flex-col gap-[6px] items-start min-w-0">
-              <div className="w-fit h-fit shrink-0 flex gap-[4px] items-start">
-                <div className="text-[13px] text-ink font-semibold whitespace-nowrap">Jadwal</div>
-              </div>
-              <label className="w-full h-[44px] shrink-0 flex gap-[8px] px-[12px] items-center bg-surface outline outline-line outline-offset-[-0.5px] rounded-[10px] focus-within:outline-primary focus-within:outline-[1.5px] cursor-text">
-                <CalendarIcon className="size-[16px] shrink-0 text-ink-3" />
-                <input type="text" defaultValue={"10–11 Des"} className="text-[14px] min-w-0 flex-1 bg-transparent text-ink outline-none placeholder:text-ink-3" />
-              </label>
-            </div>
-          </div>
-        </div>
-        {/* Card */}
-        <div className="w-full h-fit shrink-0 flex flex-col gap-[10px] p-[14px] items-start bg-surface outline-[1.5px] outline-warning outline-offset-[-0.75px] rounded-[12px]">
-          <div className="w-full h-fit shrink-0 flex gap-[8px] items-center">
-            <div className="text-[12px] text-ink-2 font-bold whitespace-nowrap">C-2612/0035</div>
-            <div className="flex-1 h-[1px] flex items-start" />
-            <div className="w-fit shrink-0 h-fit flex gap-[6px] py-[2px] px-[8px] items-center bg-warning-tint rounded-full">
-              <div className="size-[6px] shrink-0 bg-warning-dark rounded-[50%]" />
-              <div className="text-[11px] text-warning-dark font-semibold whitespace-nowrap">Perlu diisi L3</div>
-            </div>
-          </div>
-          <div className="text-[14px] leading-[21px] w-full text-ink font-semibold">Training – Laporan per departemen</div>
-          <div className="w-full h-fit shrink-0 flex gap-[10px] items-start flex-wrap">
-            <div className="flex-1 h-fit flex flex-col gap-[6px] items-start min-w-0">
-              <div className="w-fit h-fit shrink-0 flex gap-[4px] items-start">
-                <div className="text-[13px] text-ink font-semibold whitespace-nowrap">Mandays</div>
-              </div>
-              <div className="w-full h-[44px] shrink-0 flex gap-[8px] px-[12px] items-center bg-surface outline-[2px] outline-primary outline-offset-[-1px] rounded-[10px]">
-                <div className="text-[14px] text-ink-3 font-normal whitespace-nowrap">0</div>
-              </div>
-            </div>
-            <div className="flex-1 h-fit flex flex-col gap-[6px] items-start min-w-0">
-              <div className="w-fit h-fit shrink-0 flex gap-[4px] items-start">
-                <div className="text-[13px] text-ink font-semibold whitespace-nowrap">Jadwal</div>
-              </div>
-              <label className="w-full h-[44px] shrink-0 flex gap-[8px] px-[12px] items-center bg-surface outline outline-line outline-offset-[-0.5px] rounded-[10px] focus-within:outline-primary focus-within:outline-[1.5px] cursor-text">
-                <CalendarIcon className="size-[16px] shrink-0 text-ink-3" />
-                <input type="text" placeholder={"Pilih tanggal"} aria-label={"Pilih tanggal"} className="text-[14px] min-w-0 flex-1 bg-transparent text-ink outline-none placeholder:text-ink-3" />
-              </label>
-            </div>
-          </div>
-        </div>
+        )}
+        {m.items.length === 0 && <div className="w-full rounded-[12px] bg-surface px-[14px] py-[20px] text-center text-[13px] text-ink-2 outline outline-line outline-offset-[-0.5px]">{t("empty")}</div>}
+        {m.items.map((i) => (
+          <MouItemEditor
+            key={i.id}
+            item={{ id: i.id, ticketNumber: i.ticketNumber, title: i.title, module: i.module, scope: i.scope, outOfScope: i.outOfScope, mandays: i.mandays, scheduleStart: i.scheduleStart, scheduleEnd: i.scheduleEnd }}
+            editScope={m.can.editScope}
+            editMandays={m.can.editMandays}
+          />
+        ))}
       </div>
       <div className="w-full flex-1 flex items-start" />
       {/* Sticky Footer */}
-      <div className="mt-auto sticky bottom-0 z-20 w-full h-[107.5px] shrink-0 flex flex-col gap-[6px] pt-[12px] px-[16px] pb-[28px] items-start bg-surface border-t border-line -mt-[0.5px]">
-        {/* Button Kirim ke Customer */}
-        <DialogTrigger dialog="kirim-mou" className="w-full h-[48px] shrink-0 flex gap-[8px] py-[10px] px-[16px] justify-center items-center bg-primary rounded-[10px]">
-          <SendIcon className="size-[16px] shrink-0 text-white" />
-          <div className="text-[14px] text-white font-semibold whitespace-nowrap">Kirim ke Customer</div>
-        </DialogTrigger>
-        <div className="text-[11px] text-ink-3 font-normal whitespace-nowrap">{"Aktif setelah semua mandays & jadwal diisi."}</div>
-      </div>
+      {m.can.send && <MouSendBar mouId={m.id} number={m.number} ready={ready} total={m.totalMandays} signer={signer} itemCount={m.items.length} />}
     </div>
   );
 }

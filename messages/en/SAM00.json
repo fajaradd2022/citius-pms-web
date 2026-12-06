@@ -1,0 +1,19 @@
+{
+  "hello": "Hello, {name}",
+  "more": "More menu",
+  "navLabel": "Super Admin menu",
+  "adminSection": "SUPER ADMIN",
+  "roleFallback": "Super Admin",
+  "hint": "Manage Master Data, Settings and the Audit Log from the ⋮ menu at the top right.",
+  "menu": {
+    "account": "Account",
+    "mou": "MoU",
+    "credit": "Mandays Credit",
+    "release": "Release",
+    "reports": "Reports",
+    "masterData": "Master Data",
+    "settings": "Settings",
+    "auditLog": "Audit Log"
+  },
+  "tiles": { "tasks": "My tasks", "inbox": "New tickets", "mou": "MoUs in progress" }
+}

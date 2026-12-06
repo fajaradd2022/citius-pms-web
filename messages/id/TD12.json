@@ -1,0 +1,49 @@
+{
+  "title": "Laporan",
+  "subtitle": "Kinerja layanan M&E · khusus Tim Citius",
+  "prevDays": "{days} hari sebelumnya",
+  "diff": {
+    "none": "Pembanding {label}: —",
+    "same": "Sama dengan {label}",
+    "change": "{sign}{value} dari {label}"
+  },
+  "md": "{value} md",
+  "kpi": {
+    "in": "Tiket masuk",
+    "done": "Selesai",
+    "doneNote": "{pct}% dari tiket masuk",
+    "onTime": "Respon awal tepat waktu",
+    "onTimeNote": "{onTime}/{total} · target sesuai SLA",
+    "onTimeNone": "Belum ada respon",
+    "avg": "Rata-rata respon awal",
+    "credit": "Kredit terpakai",
+    "creditPeriod": "periode laporan",
+    "creditAvailable": "{md} md tersedia"
+  },
+  "fixPriority": "Perbaikan Bug {priority}",
+  "sla": {
+    "title": "Kepatuhan SLA",
+    "teamOnly": "Hanya Tim Citius",
+    "noData": "Belum ada data"
+  },
+  "members": {
+    "title": "Respon awal per penanggung jawab",
+    "none": "Belum ada respon pada periode ini.",
+    "nameLevel": "{name} ({level})",
+    "stat": "{count} tiket · rata-rata {avg}",
+    "noTickets": "Belum ada tiket"
+  },
+  "trend": {
+    "title": "Tiket per bulan",
+    "other": "Bug & lainnya",
+    "cr": "CR",
+    "aria": "Grafik tiket masuk per bulan",
+    "barTitle": "{month}: {other} Bug & lainnya, {cr} CR"
+  },
+  "load": {
+    "title": "Beban developer (L3)",
+    "none": "Belum ada developer L3 aktif.",
+    "stat": "{cards} kartu · {md} md",
+    "overdue": "{count} lewat"
+  }
+}

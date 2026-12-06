@@ -1,0 +1,29 @@
+{
+  "title": "Modules & Keywords",
+  "subtitle": "{count, plural, one {# active module} other {# active modules}}",
+  "add": "Add module",
+  "edit": "Edit module",
+  "search": "Search modules / keywords…",
+  "searchLabel": "Search modules",
+  "noMatch": "No matching modules",
+  "empty": "No modules yet",
+  "keywordsLine": "Keywords: {keywords}",
+  "tickets": "{count, plural, one {# ticket} other {# tickets}}",
+  "usedBy": "{count, plural, one {# ticket uses} other {# tickets use}} this module",
+  "name": "Module name",
+  "keywords": "Keywords",
+  "keywordsPlaceholder": "overtime, overtime hours, ot",
+  "keywordsHint": "Separate with commas. Used to guess the module when a customer creates a ticket.",
+  "activeHint": "Inactive modules don't appear in the Create Ticket options.",
+  "delete": {
+    "title": "Delete module {name}?",
+    "used": "This module is already used by {count, plural, one {# ticket} other {# tickets}}, so it will only be deactivated (history stays intact).",
+    "unused": "This module isn't used by any ticket and will be deleted permanently.",
+    "deactivate": "Deactivate"
+  },
+  "toast": {
+    "updated": "Module updated",
+    "added": "Module added (#{id})",
+    "removed": "Module deleted / deactivated"
+  }
+}

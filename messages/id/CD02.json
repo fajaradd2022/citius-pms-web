@@ -1,0 +1,14 @@
+{
+  "breadcrumb": "Beranda / Buat Tiket",
+  "breadcrumbReplace": "Tiket / Ubah Permintaan",
+  "title": "Buat Tiket",
+  "titleReplace": "Ubah Permintaan {number}",
+  "done": "Selesai · Tiket terkirim",
+  "typeAnswer": "Ketik jawaban Anda…",
+  "typeAnswerLabel": "Ketik jawaban Anda",
+  "checkSummary": "Periksa Kartu Ringkasan di atas",
+  "success": "<b>Tiket {number} berhasil dibuat.</b> Tim kami merespon maks. 1 jam kerja.",
+  "replaced": "CR {number} dihentikan dan diganti dengan tiket ini.",
+  "viewTicket": "Lihat Tiket",
+  "createAnother": "Buat Tiket Lain"
+}

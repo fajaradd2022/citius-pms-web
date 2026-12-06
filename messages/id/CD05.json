@@ -1,0 +1,36 @@
+{
+  "breadcrumb": "MoU / Detail",
+  "downloadPdf": "Unduh PDF",
+  "revision": "Revisi {n}",
+  "authorBy": "Disusun oleh {name} (Tim Citius)",
+  "authorTeam": "Disusun Tim Citius",
+  "sentAt": "dikirim {date} WIB",
+  "crCount": "Jumlah CR",
+  "tickets": "tiket",
+  "totalMandays": "Total mandays",
+  "schedule": "Jadwal",
+  "workDays": "{days} HK",
+  "balanceAfter": "Saldo setelah MoU",
+  "fromBalance": "dari {value}",
+  "col": {
+    "ticket": "NO. TIKET",
+    "titleModule": "JUDUL & MODUL",
+    "scope": "RUANG LINGKUP",
+    "outOfScope": "DI LUAR LINGKUP",
+    "mandays": "MANDAYS",
+    "schedule": "JADWAL"
+  },
+  "total": "Total",
+  "mandaysValue": "{value} mandays",
+  "credit": {
+    "title": "Kredit mandays",
+    "current": "Saldo tersedia saat ini",
+    "thisMou": "Total MoU ini",
+    "afterRelease": "Perkiraan sisa setelah rilis",
+    "note": "Mandays MoU tetap terhitung di saldo tersedia, dan baru dipotong saat rilis dipublish."
+  },
+  "terms": "Syarat & ketentuan",
+  "termsAudit": "Persetujuan dengan klik tombol tercatat lengkap: user, waktu, IP, perangkat & hash dokumen.",
+  "decisionAll": "Keputusan berlaku untuk seluruh MoU ({count} CR)",
+  "rejectHint": "Tidak setuju? Sebutkan alasan & item yang dimaksud."
+}

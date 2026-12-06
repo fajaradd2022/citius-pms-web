@@ -1,0 +1,30 @@
+{
+  "title": "Jam Kerja",
+  "banner": "Dipakai untuk menghitung semua SLA (jam & hari kerja, zona waktu WIB).",
+  "workdays": "HARI KERJA",
+  "monFri": "Senin – Jumat",
+  "partial": "Sebagian hari aktif",
+  "start": "Jam mulai",
+  "end": "Jam selesai",
+  "sat": "Sabtu",
+  "sun": "Minggu",
+  "holiday": {
+    "group": "HARI LIBUR · {count} MENDATANG",
+    "hidePast": "Sembunyikan lewat",
+    "showPast": "Tampilkan {count} lewat",
+    "empty": "Belum ada hari libur mendatang.",
+    "collective": "Cuti bersama",
+    "holiday": "Libur",
+    "deleteTitle": "Hapus hari libur {date}?",
+    "deleteDesc": "{name} tidak lagi dihitung sebagai hari libur.",
+    "deleteLabel": "Hapus {name}",
+    "add": "Tambah libur",
+    "addTitle": "Tambah hari libur",
+    "addHint": "Tanggal yang sama akan diperbarui namanya",
+    "date": "Tanggal",
+    "name": "Keterangan",
+    "namePlaceholder": "Hari Raya Natal / Cuti bersama",
+    "saved": "Hari libur disimpan",
+    "deleted": "Hari libur dihapus"
+  }
+}

@@ -1,0 +1,120 @@
+# Citius PMS - layanan (PRD §13.1).
+# Dev   : `docker compose up -d postgres`                   (cukup database; app & worker jalan via npm)
+#         `docker compose --profile dev up -d`              (dev server Next.js di container, port DEV_PORT/3005,
+#                                                            kode di-mount → hot reload; node_modules & .next di volume)
+#         `docker compose --profile wa up -d`               (+ WAHA untuk kirim WhatsApp sungguhan)
+# Prod  : `docker compose --profile prod up -d --build`             (app + worker + migrasi otomatis)
+#         `docker compose --profile prod --profile wa up -d --build` (+ WAHA; isi WAHA_URL=http://waha:3000 di .env)
+#         Port & URL publik: APP_PORT (default 3000) dan PUBLIC_URL di .env. Produksi sungguhan: reverse proxy HTTPS
+#         (Nginx/Caddy) ke port tersebut dan PUBLIC_URL=https://domain-anda.
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: pms
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-pms}
+      POSTGRES_DB: pms
+      TZ: Asia/Jakarta
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pms -d pms"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  # Dev server (next dev) di container. node_modules & .next memakai volume sendiri (biner native Linux,
+  # bukan milik Windows host). File watching lewat bind mount Docker Desktop bisa telat → NEXT_DEV_POLL_MS.
+  dev:
+    image: node:24-alpine
+    profiles: ["dev"]
+    working_dir: /app
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://pms:${POSTGRES_PASSWORD:-pms}@postgres:5432/pms
+      BETTER_AUTH_URL: http://localhost:${DEV_PORT:-3005}
+      APP_URL: http://localhost:${DEV_PORT:-3005}
+      STORAGE_DIR: /app/storage
+      NEXT_PUBLIC_DEVICE_FRAME: ${DEV_DEVICE_FRAME:-false}
+      NEXT_DEV_POLL_MS: ${NEXT_DEV_POLL_MS:-}
+      NEXT_TELEMETRY_DISABLED: "1"
+      NODE_OPTIONS: --max-old-space-size=4096
+      TZ: Asia/Jakarta
+    command: ["sh", "-c", "npm install --no-audit --no-fund && npx next dev -H 0.0.0.0 -p 3005"]
+    ports:
+      - "${DEV_PORT:-3005}:3005"
+    volumes:
+      - .:/app
+      - dev_node_modules:/app/node_modules
+      - dev_next:/app/.next
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  migrate:
+    build: .
+    image: citius-pms-web:latest
+    profiles: ["prod"]
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://pms:${POSTGRES_PASSWORD:-pms}@postgres:5432/pms
+    command: ["npx", "tsx", "src/server/db/migrate.ts"]
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  app:
+    build: .
+    image: citius-pms-web:latest
+    profiles: ["prod"]
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://pms:${POSTGRES_PASSWORD:-pms}@postgres:5432/pms
+      STORAGE_DIR: /data/storage
+      BETTER_AUTH_URL: ${PUBLIC_URL:-http://localhost:3000}
+      APP_URL: ${PUBLIC_URL:-http://localhost:3000}
+    ports:
+      - "${APP_PORT:-3000}:3000"
+    volumes:
+      - storage:/data/storage
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+
+  worker:
+    build: .
+    image: citius-pms-web:latest
+    profiles: ["prod"]
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://pms:${POSTGRES_PASSWORD:-pms}@postgres:5432/pms
+      STORAGE_DIR: /data/storage
+      BETTER_AUTH_URL: ${PUBLIC_URL:-http://localhost:3000}
+      APP_URL: ${PUBLIC_URL:-http://localhost:3000}
+    # WAHA_URL dari .env: kosong = dry-run (pesan WA hanya dicatat di wa_outbox).
+    command: ["npx", "tsx", "src/worker/index.ts"]
+    volumes:
+      - storage:/data/storage
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+
+  waha:
+    image: devlikeapro/waha:latest
+    profiles: ["wa"]
+    restart: unless-stopped
+    environment:
+      WHATSAPP_API_KEY: ${WAHA_API_KEY:-change-me}
+      WHATSAPP_DEFAULT_ENGINE: WEBJS
+    ports:
+      - "3100:3000"
+    volumes:
+      - waha:/app/.sessions
+
+volumes:
+  dev_node_modules:
+  dev_next:
+  pgdata:
+  storage:
+  waha:
