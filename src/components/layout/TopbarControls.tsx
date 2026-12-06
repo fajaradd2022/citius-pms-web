@@ -17,7 +17,6 @@ import type { Locale } from "@/i18n/config";
 // --------------------------------------------------------------------------
 export function LanguageToggle() {
   const app = useApp();
-  const router = useRouter();
   const locale = useLocale() as Locale;
   const t = useTranslations("topbar");
   const [pending, start] = useTransition();
@@ -27,14 +26,15 @@ export function LanguageToggle() {
     if (l === shown || pending) return;
     setShown(l);
     start(async () => {
+      // Action menulis cookie bahasa (+ revalidate) → Next.js langsung me-render ulang halaman dengan bahasa baru;
+      // router.refresh() tambahan hanya menggandakan render (≈2× lebih lambat).
       if (app) await setLanguageAction(l);
       else await setGuestLocaleAction(l);
-      router.refresh();
       toast(l === "en" ? "Language: English" : "Bahasa: Indonesia", { tone: "info", duration: 2000 });
     });
   };
   return (
-    <div role="group" aria-label={t("language")} className="relative flex shrink-0 gap-[2px] rounded-[8px] bg-line-2 p-[3px]">
+    <div role="group" aria-label={t("language")} aria-busy={pending || undefined} className={`relative flex shrink-0 gap-[2px] rounded-[8px] bg-line-2 p-[3px] transition-opacity ${pending ? "animate-pulse cursor-wait" : ""}`}>
       <span
         aria-hidden
         className={`absolute top-[3px] h-[calc(100%-6px)] w-[calc(50%-4px)] rounded-[6px] bg-surface shadow-[0_1px_2px_#1118271a] transition-transform duration-200 ${shown === "en" ? "translate-x-[calc(100%+2px)]" : ""}`}
@@ -46,7 +46,8 @@ export function LanguageToggle() {
           lang={l}
           aria-pressed={shown === l}
           onClick={() => choose(l)}
-          className={`relative z-1 min-w-[30px] rounded-[6px] px-[8px] py-[4px] text-[12px] font-semibold ${shown === l ? "text-ink" : "text-ink-3"}`}
+          disabled={pending}
+          className={`relative z-1 min-w-[30px] disabled:cursor-wait rounded-[6px] px-[8px] py-[4px] text-[12px] font-semibold ${shown === l ? "text-ink" : "text-ink-3"}`}
         >
           {l.toUpperCase()}
         </button>

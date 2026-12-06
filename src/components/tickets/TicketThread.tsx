@@ -32,7 +32,15 @@ export function TicketThread({ detail, audience, compact = false }: { detail: Ti
   const items: Item[] = [
     ...detail.messages.filter((m) => m.kind !== "system" || audience === "team" || !m.isInternal).map((m) => ({ type: "msg" as const, at: m.createdAt, m })),
     ...detail.timeline.filter((e) => e.fromStatus !== e.toStatus).map((e) => ({ type: "event" as const, at: e.createdAt, e })),
-  ].sort((a, b) => a.at.localeCompare(b.at));
+  ]
+    .sort((a, b) => a.at.localeCompare(b.at))
+    // Customer: beberapa status internal berlabel sama (mis. TRIAGE & ANALYSIS = "Sedang Ditinjau") →
+    // tampilkan sekali saja bila berurutan (PRD §7.3 label sederhana untuk customer).
+    .filter((it, i, all) => {
+      if (audience !== "customer" || it.type !== "event" || !it.e.fromStatus || it.e.fromStatus === "DRAFT") return true;
+      const prev = all.slice(0, i).reverse().find((x) => x.type === "event");
+      return !(prev?.type === "event" && prev.e.toStatus && it.e.toStatus && L.status(prev.e.toStatus, "customer") === L.status(it.e.toStatus, "customer"));
+    });
   const attachmentsOf = (id: number) => detail.attachments.filter((a) => a.ownerType === "message" && a.ownerId === id);
 
   return (

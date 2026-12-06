@@ -74,6 +74,12 @@ export function AccountSettings({ account }: { account: Account }) {
   const d = useDocText();
   const [wa, setWa] = useState(account.wa.number ?? "");
   const [lang, setLang] = useState(account.profile.language);
+  // Bahasa bisa diganti dari toggle ID/EN di topbar → ikuti nilai server terbaru setelah refresh.
+  const [prevLang, setPrevLang] = useState(account.profile.language);
+  if (account.profile.language !== prevLang) {
+    setPrevLang(account.profile.language);
+    setLang(account.profile.language);
+  }
   const dirty = wa.trim() !== (account.wa.number ?? "");
   const saveWa = useAction(updateWaAction, { success: t("waSaved"), description: (n) => t("waSavedDesc", { number: String(n) }) });
   const test = useAction(sendWaTestAction, { success: t("testSent"), description: t("testSentDesc") });

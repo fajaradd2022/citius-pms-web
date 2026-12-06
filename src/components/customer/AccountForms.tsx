@@ -115,6 +115,12 @@ export function NotificationSwitches({ items }: { items: { event: NotifyEvent; n
 export function LanguagePicker({ value }: { value: "id" | "en" }) {
   const t = useTranslations("customer.account");
   const [lang, setLang] = useState(value);
+  // Bahasa bisa diganti dari toggle ID/EN di topbar → ikuti nilai server terbaru setelah refresh.
+  const [prevValue, setPrevValue] = useState(value);
+  if (value !== prevValue) {
+    setPrevValue(value);
+    setLang(value);
+  }
   const { call, pending } = useAction(setLanguageAction, { success: t("languageSaved") });
   const opts = [
     { key: "id" as const, label: "Bahasa Indonesia", hint: t("languageIdHint") },
