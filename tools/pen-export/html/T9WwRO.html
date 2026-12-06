@@ -1,0 +1,659 @@
+<div
+  data-pencil-name="P-04 Empty, Loading &amp; Error State"
+  class="box-border w-[1500px] h-fit flex flex-col gap-[32px] p-[48px] justify-start items-start bg-[#F9FAFB] rounded-[24px]"
+>
+  <div
+    data-pencil-name="Section Head"
+    class="box-border w-full h-fit shrink-0 flex flex-col gap-[6px] justify-start items-start"
+  >
+    <div
+      data-pencil-name="Empty, Loading &amp; Error State"
+      class="text-[28px]/[normal] box-border text-[#111827] font-[Inter,system-ui,sans-serif] font-bold text-left [white-space:nowrap]"
+    >
+      Empty, Loading &amp; Error State
+    </div>
+    <div
+      data-pencil-name="Setiap daftar/halaman punya stat"
+      class="text-[15px]/[23px] box-border w-full text-[#6B7280] font-[Inter,system-ui,sans-serif] font-normal text-left"
+    >
+      Setiap daftar/halaman punya state kosong, memuat, dan gagal yang konsisten.
+    </div>
+  </div>
+  <div
+    data-pencil-name="Row 1"
+    class="box-border w-full h-fit shrink-0 flex flex-row gap-[32px] justify-start items-start"
+  >
+    <div
+      data-pencil-name="Empty – Belum ada tiket"
+      class="box-border [flex:1_1_0] h-[380px] flex flex-col gap-[12px] p-[32px] justify-center items-center bg-[#FFFFFF] [outline:1px_solid_#E5E7EB] [outline-offset:-0.5px] rounded-[16px]"
+    >
+      <div
+        data-pencil-name="Illustration"
+        class="box-border w-[88px] h-[88px] shrink-0 flex flex-row gap-0 justify-center items-center bg-[#F3F4F6] rounded-[999px]"
+      >
+        <svg
+          data-pencil-name="Icon inbox"
+          viewBox="0 0 38 38"
+          preserveAspectRatio="xMidYMid meet"
+          data-icon-name="inbox"
+          data-icon-set="lucide"
+          xmlns="http://www.w3.org/2000/svg"
+          class="box-border w-[38px] shrink-0 h-[38px] overflow-visible"
+        >
+          <path
+            d="M10.79 4.787q-.947 .148-1.847 .705-.89 .547-1.382 1.308-.269 .381-3.08 6.049-2.811 5.659-2.867 5.873-.055 .204-.018 5.334v4.333q.037 .872 .074 1.094 .343 1.448 1.382 2.44 1.049 .984 2.496 1.253 .454 .074 13.452 .074 12.998 0 13.452-.074 1.448-.269 2.487-1.253 1.048-.992 1.391-2.44 .037-.222 .074-1.094v-4.333q.038-5.13-.018-5.334-.056-.214-2.867-5.873-2.811-5.668-3.043-6.012-.529-.798-1.447-1.363-.909-.576-1.856-.687-.38-.037-8.21-.037-7.83 0-8.173 .037zM27.09 8.016q.269 .12 .501 .343 .185 .158 .529 .826 .343 .658 1.939 3.775 2.198 4.407 2.198 4.444 0 .037-3.608 .037h-3.155q-.529 0-.76 .102-.223 .093-.437 .288-.204 .186-1.577 2.273l-1.401 2.087h-4.638l-1.401-2.087q-1.373-2.087-1.587-2.273-.204-.195-.436-.288-.222-.102-.751-.102h-3.154q-3.619 0-3.619-.037 0-.037 2.208-4.444 1.596-3.117 1.939-3.775 .344-.668 .529-.826 .232-.223 .436-.297 .214-.084 1.281-.121h6.874 6.875q1.029 0 1.215 .075zM13.22 22.646q1.373 2.087 1.577 2.282 .214 .186 .436 .288 .232 .093 .724 .093h3.043 3.043q.492 0 .714-.093 .232-.102 .436-.288 .214-.195 1.587-2.282l1.401-2.087h7.069l-.037 8.359-.111 .269q-.306 .565-.882 .797l-.259 .075h-25.921l-.26-.075q-.575-.232-.882-.797l-.111-.269-.037-8.359h7.069z"
+            fill="#9ca3af"
+          />
+        </svg>
+      </div>
+      <div
+        data-pencil-name="Belum ada tiket"
+        class="text-[17px]/[normal] box-border text-[#111827] font-[Inter,system-ui,sans-serif] font-bold text-left [white-space:nowrap]"
+      >
+        Belum ada tiket
+      </div>
+      <div
+        data-pencil-name="Laporkan kendala atau ajukan per"
+        class="text-[13px]/[20px] box-border w-[300px] text-[#6B7280] font-[Inter,system-ui,sans-serif] font-normal text-center"
+      >
+        Laporkan kendala atau ajukan perubahan aplikasi. Tim Citius siap membantu.
+      </div>
+      <div
+        data-pencil-name="Button Buat Tiket"
+        class="box-border w-fit h-fit shrink-0 flex flex-row gap-[8px] p-[10px_16px] justify-center items-center bg-[#DC2626] rounded-[10px]"
+      >
+        <svg
+          data-pencil-name="Icon plus"
+          viewBox="0 0 16 16"
+          preserveAspectRatio="xMidYMid meet"
+          data-icon-name="plus"
+          data-icon-set="lucide"
+          xmlns="http://www.w3.org/2000/svg"
+          class="box-border w-[16px] shrink-0 h-[16px] overflow-visible"
+        >
+          <path
+            d="M7.887 2.687q-.11 .016-.199 .059-.086 .039-.176 .145-.086 .101-.129 .191-.039 .086-.039 .375v3.887h-4.192l-.097 .047q-.254 .129-.344 .386-.086 .254 .008 .496 .066 .11 .16 .207 .098 .094 .191 .137 .098 .039 .387 .039h3.887v3.887q0 .289 .039 .387 .043 .093 .137 .191 .097 .094 .214 .152 .122 .055 .266 .055 .145 0 .262-.055 .121-.058 .215-.152 .097-.098 .136-.191 .043-.098 .043-.387v-3.887h3.887q.289 0 .383-.039 .097-.043 .191-.137 .098-.097 .153-.214 .058-.121 .058-.266 0-.145-.047-.273-.113-.223-.336-.336l-.097-.047h-4.192v-3.871q0-.305-.031-.368-.082-.226-.289-.343-.207-.121-.449-.075z"
+            fill="#ffffff"
+          />
+        </svg>
+        <div
+          data-pencil-name="Buat Tiket"
+          class="text-[14px]/[normal] box-border text-[#FFFFFF] font-[Inter,system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+        >
+          Buat Tiket
+        </div>
+      </div>
+    </div>
+    <div
+      data-pencil-name="Empty – Pencarian"
+      class="box-border [flex:1_1_0] h-[380px] flex flex-col gap-[12px] p-[32px] justify-center items-center bg-[#FFFFFF] [outline:1px_solid_#E5E7EB] [outline-offset:-0.5px] rounded-[16px]"
+    >
+      <div
+        data-pencil-name="Illustration"
+        class="box-border w-[88px] h-[88px] shrink-0 flex flex-row gap-0 justify-center items-center bg-[#F3F4F6] rounded-[999px]"
+      >
+        <svg
+          data-pencil-name="Icon search-x"
+          viewBox="0 0 38 38"
+          preserveAspectRatio="xMidYMid meet"
+          data-icon-name="search-x"
+          data-icon-set="lucide"
+          xmlns="http://www.w3.org/2000/svg"
+          class="box-border w-[38px] shrink-0 h-[38px] overflow-visible"
+        >
+          <path
+            d="M16.3 3.191q-.111 .037-.64 .075-1.558 .194-3.154 .788-1.596 .585-2.969 1.494-1.067 .723-2.032 1.66-.964 .928-1.688 1.912-1.754 2.504-2.357 5.51-.157 .761-.213 1.253-.056 .492-.056 1.558 0 1.179 .075 1.847 .074 .658 .343 1.614 .529 2.05 1.633 3.896 1.104 1.837 2.625 3.21 1.104 .984 2.218 1.633 1.122 .65 2.495 1.178 2.885 1.067 6.021 .798 3.136-.269 5.836-1.79 .343-.186 .909-.566 .566-.381 .798-.575l.148-.149 3.006 3.006q3.043 2.997 3.266 3.136 .232 .13 .649 .13 .418 0 .64-.093 .232-.102 .492-.362 .269-.269 .362-.492 .102-.232 .102-.649 0-.418-.139-.64-.13-.232-3.127-3.275l-3.006-3.006 .149-.186q.157-.148 .538-.686 2.236-3.34 2.421-7.348 .195-4.008-1.735-7.505-1.447-2.626-3.859-4.463-2.412-1.846-5.307-2.532-.798-.186-1.466-.26-.658-.084-1.642-.121-1.178 0-1.336 0zM18.314 6.383q1.029 .037 2.152 .38 1.122 .343 2.143 .872 2.013 1.067 3.498 2.932 1.484 1.855 2.05 4.063 .195 .761 .25 1.355 .056 .584 .056 1.382 0 1.902-.529 3.535-1.067 3.154-3.637 5.186-2.56 2.032-5.863 2.375-.538 .037-1.336 .018-.798-.018-1.326-.092-1.448-.232-2.821-.835-1.364-.613-2.542-1.522-.38-.343-.955-.927-.566-.594-.9-1.012-1.559-2.087-2.013-4.601-.232-1.179-.177-2.468 .056-1.29 .325-2.431 .798-3.117 3.229-5.316 2.43-2.208 5.585-2.783 .491-.074 1.141-.111 .649-.037 .946-.037zM13.072 11.931q-.529 .111-.872 .593-.344 .474-.306 1.039 0 .307 .111 .52 .121 .204 .455 .622 .306 .306 1.224 1.215l1.475 1.521-1.595 1.633q-.947 .909-1.179 1.178-.343 .381-.417 .576-.074 .185-.074 .528v.038q0 .38 .148 .649 .269 .566 .835 .798 .575 .222 1.188 0 .185-.074 .445-.325 .269-.25 1.373-1.308l1.521-1.521 1.559 1.521q.946 .946 1.252 1.215 .381 .344 .566 .418 .195 .074 .576 .074 .417 0 .64-.093 .232-.102 .473-.343 .25-.25 .343-.473 .102-.232 .102-.65 0-.38-.083-.565-.075-.195-.409-.576-.269-.306-1.215-1.252l-1.521-1.559 1.521-1.558q1.058-1.067 1.299-1.327 .25-.269 .334-.455 .223-.612-.009-1.178-.223-.575-.789-.844-.269-.148-.649-.148h-.037q-.344 0-.539 .074-.185 .074-.565 .417-.27 .269-1.216 1.178l-1.596 1.596-1.521-1.475q-.946-.956-1.271-1.252-.325-.307-.538-.399-.204-.102-.51-.139-.297-.038-.529 .037z"
+            fill="#9ca3af"
+          />
+        </svg>
+      </div>
+      <div
+        data-pencil-name="Tidak ditemukan"
+        class="text-[17px]/[normal] box-border text-[#111827] font-[Inter,system-ui,sans-serif] font-bold text-left [white-space:nowrap]"
+      >
+        Tidak ditemukan
+      </div>
+      <div
+        data-pencil-name='Tidak ada hasil untuk "vegetaria'
+        class="text-[13px]/[20px] box-border w-[300px] text-[#6B7280] font-[Inter,system-ui,sans-serif] font-normal text-center"
+      >
+        Tidak ada hasil untuk "vegetarian; C-2612/0099". Coba kata kunci lain atau hapus filter.
+      </div>
+      <div
+        data-pencil-name="Button Hapus Filter"
+        class="box-border w-fit h-fit shrink-0 flex flex-row gap-[8px] p-[10px_16px] justify-center items-center bg-[#FFFFFF] [outline:1px_solid_#E5E7EB] [outline-offset:-0.5px] rounded-[10px]"
+      >
+        <svg
+          data-pencil-name="Icon x"
+          viewBox="0 0 16 16"
+          preserveAspectRatio="xMidYMid meet"
+          data-icon-name="x"
+          data-icon-set="lucide"
+          xmlns="http://www.w3.org/2000/svg"
+          class="box-border w-[16px] shrink-0 h-[16px] overflow-visible"
+        >
+          <path
+            d="M3.824 3.359q-.289 .098-.433 .352-.047 .098-.047 .289 0 .191 .047 .289 .05 .094 1.855 1.902l1.809 1.809-1.809 1.809q-1.805 1.808-1.855 1.906-.047 .094-.047 .269 0 .176 .039 .274 .043 .094 .152 .207 .113 .109 .207 .152 .098 .039 .274 .039 .175 0 .269-.047 .098-.05 1.906-1.855l1.809-1.809 1.809 1.809q1.808 1.805 1.902 1.855 .098 .047 .273 .047 .176 0 .27-.039 .098-.043 .207-.152 .113-.113 .152-.207 .043-.098 .043-.274 0-.175-.05-.269-.047-.098-1.852-1.906l-1.809-1.809 1.809-1.809q1.805-1.808 1.852-1.902 .05-.098 .05-.289 0-.191-.047-.289-.113-.191-.32-.305-.066-.031-.113-.047-.047-.015-.176-.015-.129 0-.176 .015-.047 .016-.129 .047-.113 .067-1.902 1.86l-1.793 1.789-3.23-3.215q-.356-.336-.481-.434-.098-.062-.226-.062h-.032q-.16 0-.207 .015z"
+            fill="#111827"
+          />
+        </svg>
+        <div
+          data-pencil-name="Hapus Filter"
+          class="text-[14px]/[normal] box-border text-[#111827] font-[Inter,system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+        >
+          Hapus Filter
+        </div>
+      </div>
+    </div>
+    <div
+      data-pencil-name="Empty – Semua beres"
+      class="box-border [flex:1_1_0] h-[380px] flex flex-col gap-[12px] p-[32px] justify-center items-center bg-[#FFFFFF] [outline:1px_solid_#E5E7EB] [outline-offset:-0.5px] rounded-[16px]"
+    >
+      <div
+        data-pencil-name="Illustration"
+        class="box-border w-[88px] h-[88px] shrink-0 flex flex-row gap-0 justify-center items-center bg-[#DCFCE7] rounded-[999px]"
+      >
+        <svg
+          data-pencil-name="Icon party-popper"
+          viewBox="0 0 38 38"
+          preserveAspectRatio="xMidYMid meet"
+          data-icon-name="party-popper"
+          data-icon-set="lucide"
+          xmlns="http://www.w3.org/2000/svg"
+          class="box-border w-[38px] shrink-0 h-[38px] overflow-visible"
+        >
+          <path
+            d="M17.135 1.633q-.38 .037-.686 .287-.297 .242-.473 .622-.167 .38-.13 .705 .037 .325 .38 1.197 .186 .538 .241 .686 .065 .149 .028 .325-.037 .167-.195 .343-.148 .167-.343 .204l-.454 .112q-.223 .083-.566 .232-.724 .343-1.262 .937-.529 .584-.789 1.382l-.195 .417v1.142q0 .835 0 1.048 0 .204 .075 .39 .12 .269 .343 .501 .492 .491 1.141 .491 .649 0 1.104-.454 .306-.306 .38-.548 .075-.25 .075-1.048 .037-.649 .055-.816 .019-.177 .093-.307 .084-.129 .213-.204 .13-.083 .437-.157 .76-.186 1.289-.529 1.336-.882 1.716-2.477 .037-.297 .037-.807 0-.52-.064-.845-.056-.324-.399-1.159-.334-.835-.492-1.021-.223-.38-.668-.547-.436-.176-.891-.102zM23.481 1.633q-.492 .074-.872 .454-.566 .576-.417 1.373 .148 .798 .872 1.141 .269 .112 .686 .112 .687 0 1.141-.455 .343-.343 .418-.835 .148-.798-.427-1.364-.566-.575-1.401-.426zM34.54 1.633q-.26 .037-2.255 .723-1.994 .687-2.3 .835-1.067 .492-1.884 1.448-.816 .946-1.234 2.124-.195 .529-.232 .928-.037 .399-.074 1.16 0 .686 0 .862 0 .167-.074 .242-.195 .231-.362 .287-.167 .056-.853 .074-.687 .019-1.086 .121-.399 .093-.816 .278-.65 .344-1.141 .835-.872 .835-1.179 1.902-.148 .566-.324 1.485-.167 .909-.13 1.057 .074 .501 .399 .881 .324 .381 .835 .511 .51 .13 1.02-.112 .52-.25 .752-.742 .111-.269 .297-1.252 .157-.798 .269-1.086 .111-.287 .315-.454 .213-.177 .464-.232 .25-.056 .891-.056 .834-.037 1.215-.185 .918-.269 1.558-.91 .65-.649 .956-1.493 .148-.455 .186-.817 .037-.361 0-.965-.038-.686 .037-1.029 .157-.64 .575-1.188 .417-.556 .983-.826 .306-.148 2.245-.788 1.939-.65 2.162-.807 .343-.223 .529-.677 .195-.464 .12-.845-.111-.566-.491-.872-.269-.26-.65-.371-.38-.12-.723-.046zM5.78 3.266q-.269 .12-.52 .352-.241 .223-.343 .436-.093 .204-.111 .316-.019 .111-.019 .38 0 .417 .111 .686 .307 .566 .873 .78 .575 .204 1.141 0 .575-.214 .881-.78 .111-.269 .111-.686 0-.269-.018-.38-.019-.112-.093-.307-.158-.222-.39-.445-.222-.232-.491-.325-.26-.102-.585-.102-.325 0-.547 .075zM34.54 11.133q-.492 .074-.872 .491-.381 .418-.418 .956-.037 .64 .436 1.16 .473 .51 1.16 .51 .529 0 .946-.325 .418-.324 .566-.835 .158-.51-.056-1.02-.204-.52-.677-.78-.473-.269-1.085-.157zM10.112 15.428q-.798 .149-1.465 .668-.668 .51-.937 1.197-.186 .529-3.136 8.832-2.941 8.303-2.978 8.452-.075 .306 .055 .686 .14 .381 .381 .668 .25 .279 .649 .399 .399 .111 .742 .074 .149-.037 8.09-2.829 7.942-2.793 9.157-3.247 .232-.084 .575-.344 .343-.269 .529-.454 1.141-1.262 .798-3.192-.455-2.894-3.266-6.048-2.245-2.505-4.796-3.851-2.542-1.354-4.398-1.011zM31.886 18.388q-.76 .195-1.41 .631-.649 .436-1.067 1.085-.343 .529-.529 1.29-.074 .343-.157 .454-.074 .111-.204 .195-.13 .074-.306 .093-.167 .018-.817 .037-.64 .018-.816 .037-.167 .019-.325 .093-.603 .306-.816 .918-.205 .603 .018 1.178 .158 .26 .381 .492 .231 .223 .473 .325 .25 .093 .436 .093 .195 0 1.029 0 .835 0 1.021-.019 .195-.018 .538-.13 .993-.343 1.651-1.085 .668-.742 .9-1.689 .075-.343 .149-.473 .074-.139 .222-.25 .195-.195 .418-.177 .232 .019 .872 .288 .649 .269 .937 .343 .288 .074 .529 .037 .25-.037 .51-.167 .269-.139 .436-.306 .176-.176 .288-.436 .12-.269 .157-.501 .075-.334-.139-.788-.204-.464-.51-.65-.223-.158-1.104-.492-.872-.343-1.197-.398-.315-.065-.798-.065-.473 0-.77 .037zM11.856 18.694q1.902 .649 3.953 2.551 2.05 1.893 3.043 3.915 .566 1.095 .603 1.819l.037 .38-.149 .037q-.343 .074-1.159-.204-.817-.288-1.652-.779-1.336-.798-2.774-2.245-1.141-1.179-1.902-2.283-.269-.38-.612-1.057-.334-.687-.454-1.012-.112-.324-.167-.686-.056-.362-.019-.473l.037-.149 .381 .037q.417 0 .834 .149zM9.314 23.787q.873 1.253 2.255 2.644 1.392 1.383 2.644 2.255l.529 .343-.149 .083q-.306 .112-4.546 1.596-4.23 1.475-4.23 1.475 0 0 1.559-4.462 1.558-4.463 1.595-4.463zM34.54 30.133q-.492 .074-.872 .492-.381 .417-.418 .955-.037 .64 .436 1.16 .473 .51 1.16 .51 .529 0 .946-.325 .418-.324 .566-.835 .158-.51-.056-1.02-.204-.52-.677-.779-.473-.269-1.085-.158z"
+            fill="#166534"
+          />
+        </svg>
+      </div>
+      <div
+        data-pencil-name="Semua tugas beres!"
+        class="text-[17px]/[normal] box-border text-[#111827] font-[Inter,system-ui,sans-serif] font-bold text-left [white-space:nowrap]"
+      >
+        Semua tugas beres!
+      </div>
+      <div
+        data-pencil-name="Tidak ada kartu yang ditugaskan "
+        class="text-[13px]/[20px] box-border w-[300px] text-[#6B7280] font-[Inter,system-ui,sans-serif] font-normal text-center"
+      >
+        Tidak ada kartu yang ditugaskan ke Anda hari ini.
+      </div>
+    </div>
+  </div>
+  <div
+    data-pencil-name="Row 2"
+    class="box-border w-full h-fit shrink-0 flex flex-row gap-[32px] justify-start items-start"
+  >
+    <div
+      data-pencil-name="Loading – Skeleton Tabel"
+      class="box-border [flex:1_1_0] h-[380px] flex flex-col gap-[14px] p-[24px] justify-start items-start bg-[#FFFFFF] [outline:1px_solid_#E5E7EB] [outline-offset:-0.5px] rounded-[16px]"
+    >
+      <div
+        data-pencil-name="Skel Toolbar"
+        class="box-border w-full h-fit shrink-0 flex flex-row gap-[8px] justify-start items-start"
+      >
+        <div
+          data-pencil-name="Skel Btn"
+          class="box-border w-[70px] shrink-0 h-[30px] flex flex-row gap-0 justify-start items-start bg-[#F3F4F6] rounded-[8px]"
+        ></div>
+        <div
+          data-pencil-name="Skel Btn"
+          class="box-border w-[60px] shrink-0 h-[30px] flex flex-row gap-0 justify-start items-start bg-[#F3F4F6] rounded-[8px]"
+        ></div>
+        <div
+          data-pencil-name="Skel Btn"
+          class="box-border w-[50px] shrink-0 h-[30px] flex flex-row gap-0 justify-start items-start bg-[#F3F4F6] rounded-[8px]"
+        ></div>
+        <div
+          data-pencil-name="Skel Btn"
+          class="box-border w-[90px] shrink-0 h-[30px] flex flex-row gap-0 justify-start items-start bg-[#F3F4F6] rounded-[8px]"
+        ></div>
+      </div>
+      <div
+        data-pencil-name="Skel Row"
+        class="box-border w-full h-fit shrink-0 flex flex-row gap-[12px] justify-start items-center"
+      >
+        <div
+          data-pencil-name="Skel A"
+          class="box-border w-[90px] shrink-0 h-[12px] flex flex-row gap-0 justify-start items-start bg-[#F3F4F6] rounded-[6px]"
+        ></div>
+        <div
+          data-pencil-name="Skel B"
+          class="box-border [flex:1_1_0] h-[12px] flex flex-row gap-0 justify-start items-start bg-[#F3F4F6] rounded-[6px]"
+        ></div>
+        <div
+          data-pencil-name="Skel C"
+          class="box-border w-[70px] shrink-0 h-[20px] flex flex-row gap-0 justify-start items-start bg-[#F3F4F6] rounded-[999px]"
+        ></div>
+      </div>
+      <div
+        data-pencil-name="Skel Row"
+        class="box-border w-full h-fit shrink-0 flex flex-row gap-[12px] justify-start items-center"
+      >
+        <div
+          data-pencil-name="Skel A"
+          class="box-border w-[90px] shrink-0 h-[12px] flex flex-row gap-0 justify-start items-start bg-[#F3F4F6] rounded-[6px]"
+        ></div>
+        <div
+          data-pencil-name="Skel B"
+          class="box-border [flex:1_1_0] h-[12px] flex flex-row gap-0 justify-start items-start bg-[#F3F4F6] rounded-[6px]"
+        ></div>
+        <div
+          data-pencil-name="Skel C"
+          class="box-border w-[70px] shrink-0 h-[20px] flex flex-row gap-0 justify-start items-start bg-[#F3F4F6] rounded-[999px]"
+        ></div>
+      </div>
+      <div
+        data-pencil-name="Skel Row"
+        class="box-border w-full h-fit shrink-0 flex flex-row gap-[12px] justify-start items-center"
+      >
+        <div
+          data-pencil-name="Skel A"
+          class="box-border w-[90px] shrink-0 h-[12px] flex flex-row gap-0 justify-start items-start bg-[#F3F4F6] rounded-[6px]"
+        ></div>
+        <div
+          data-pencil-name="Skel B"
+          class="box-border [flex:1_1_0] h-[12px] flex flex-row gap-0 justify-start items-start bg-[#F3F4F6] rounded-[6px]"
+        ></div>
+        <div
+          data-pencil-name="Skel C"
+          class="box-border w-[70px] shrink-0 h-[20px] flex flex-row gap-0 justify-start items-start bg-[#F3F4F6] rounded-[999px]"
+        ></div>
+      </div>
+      <div
+        data-pencil-name="Skel Row"
+        class="box-border w-full h-fit shrink-0 flex flex-row gap-[12px] justify-start items-center"
+      >
+        <div
+          data-pencil-name="Skel A"
+          class="box-border w-[90px] shrink-0 h-[12px] flex flex-row gap-0 justify-start items-start bg-[#F3F4F6] rounded-[6px]"
+        ></div>
+        <div
+          data-pencil-name="Skel B"
+          class="box-border [flex:1_1_0] h-[12px] flex flex-row gap-0 justify-start items-start bg-[#F3F4F6] rounded-[6px]"
+        ></div>
+        <div
+          data-pencil-name="Skel C"
+          class="box-border w-[70px] shrink-0 h-[20px] flex flex-row gap-0 justify-start items-start bg-[#F3F4F6] rounded-[999px]"
+        ></div>
+      </div>
+      <div
+        data-pencil-name="Skel Row"
+        class="box-border w-full h-fit shrink-0 flex flex-row gap-[12px] justify-start items-center"
+      >
+        <div
+          data-pencil-name="Skel A"
+          class="box-border w-[90px] shrink-0 h-[12px] flex flex-row gap-0 justify-start items-start bg-[#F3F4F6] rounded-[6px]"
+        ></div>
+        <div
+          data-pencil-name="Skel B"
+          class="box-border [flex:1_1_0] h-[12px] flex flex-row gap-0 justify-start items-start bg-[#F3F4F6] rounded-[6px]"
+        ></div>
+        <div
+          data-pencil-name="Skel C"
+          class="box-border w-[70px] shrink-0 h-[20px] flex flex-row gap-0 justify-start items-start bg-[#F3F4F6] rounded-[999px]"
+        ></div>
+      </div>
+      <div
+        data-pencil-name="Skel Row"
+        class="box-border w-full h-fit shrink-0 flex flex-row gap-[12px] justify-start items-center"
+      >
+        <div
+          data-pencil-name="Skel A"
+          class="box-border w-[90px] shrink-0 h-[12px] flex flex-row gap-0 justify-start items-start bg-[#F3F4F6] rounded-[6px]"
+        ></div>
+        <div
+          data-pencil-name="Skel B"
+          class="box-border [flex:1_1_0] h-[12px] flex flex-row gap-0 justify-start items-start bg-[#F3F4F6] rounded-[6px]"
+        ></div>
+        <div
+          data-pencil-name="Skel C"
+          class="box-border w-[70px] shrink-0 h-[20px] flex flex-row gap-0 justify-start items-start bg-[#F3F4F6] rounded-[999px]"
+        ></div>
+      </div>
+      <div
+        data-pencil-name="Spinner Row"
+        class="box-border w-full h-fit shrink-0 flex flex-row gap-[8px] justify-center items-center"
+      >
+        <svg
+          data-pencil-name="Icon loader-circle"
+          viewBox="0 0 16 16"
+          preserveAspectRatio="xMidYMid meet"
+          data-icon-name="loader-circle"
+          data-icon-set="lucide"
+          xmlns="http://www.w3.org/2000/svg"
+          class="box-border w-[16px] shrink-0 h-[16px] overflow-visible"
+        >
+          <path
+            d="M7.391 1.359q-1.711 .161-3.145 1.137-1.43 .977-2.199 2.512-.512 1.023-.672 2.207-.031 .191-.031 .785 0 .594 .031 .785 .191 1.391 .863 2.559 .672 1.168 1.778 2 .687 .527 1.543 .855 .855 .328 1.738 .426 .269 .031 .703 .031 .434 0 .703-.031 1.281-.145 2.406-.734 1.129-.594 1.961-1.563 .832-.969 1.25-2.199 .161-.512 .254-1.047 .098-.539 .082-.984 0-.196-.007-.258-.008-.063-.04-.129-.113-.191-.32-.305-.066-.031-.113-.047-.047-.015-.176-.015-.129 0-.176 .015-.047 .016-.113 .047-.207 .114-.297 .289-.086 .176-.094 .539-.007 .36-.105 .836-.32 1.586-1.488 2.739-1.278 1.261-3.153 1.488-.207 .031-.609 .031-.399 0-.621-.031-.895-.129-1.688-.512-.793-.387-1.418-1.008-.75-.754-1.16-1.73-.406-.977-.406-2.047 0-.641 .137-1.207 .136-.57 .406-1.145 .387-.769 1.008-1.398 .625-.633 1.425-1.035 .575-.27 1.141-.406 .57-.137 1.211-.137 .414 0 .758 .051 .348 .047 .762 .172 .273 .066 .382 .066 .243-.031 .418-.199 .176-.168 .192-.41 .015-.176-.059-.336-.07-.161-.195-.254-.18-.114-.676-.235-.492-.121-1.008-.168-.191-.015-.59-.015-.398 0-.593 .015z"
+            fill="#dc2626"
+          />
+        </svg>
+        <div
+          data-pencil-name="Memuat data…"
+          class="text-[12px]/[normal] box-border text-[#6B7280] font-[Inter,system-ui,sans-serif] font-normal text-left [white-space:nowrap]"
+        >
+          Memuat data…
+        </div>
+      </div>
+    </div>
+    <div
+      data-pencil-name="Error – Gagal memuat"
+      class="box-border [flex:1_1_0] h-[380px] flex flex-col gap-[12px] p-[32px] justify-center items-center bg-[#FFFFFF] [outline:1px_solid_#E5E7EB] [outline-offset:-0.5px] rounded-[16px]"
+    >
+      <div
+        data-pencil-name="Illustration"
+        class="box-border w-[88px] h-[88px] shrink-0 flex flex-row gap-0 justify-center items-center bg-[#FEE2E2] rounded-[999px]"
+      >
+        <svg
+          data-pencil-name="Icon server-crash"
+          viewBox="0 0 38 38"
+          preserveAspectRatio="xMidYMid meet"
+          data-icon-name="server-crash"
+          data-icon-set="lucide"
+          xmlns="http://www.w3.org/2000/svg"
+          class="box-border w-[38px] shrink-0 h-[38px] overflow-visible"
+        >
+          <path
+            d="M5.854 1.633q-.798 .074-1.596 .454-.798 .381-1.373 .993-.835 .909-1.178 2.199-.074 .343-.111 .881v7.181l.111 .454q.195 .687 .492 1.197 .306 .51 .798 1.011 .501 .492 1.011 .798 .51 .297 1.197 .492l.454 .111h4.184l.306-.111q.566-.306 .789-.872 .232-.575 .019-1.141-.205-.575-.77-.882l-.269-.111-1.977-.037q-1.976-.037-2.124-.074-.612-.232-.956-.909l-.074-.232v-7.07l.149-.343q.232-.492 .76-.724l.269-.111h26.07l.269 .111q.529 .269 .798 .798l.111 .269v7.07l-.074 .232q-.343 .677-.956 .909-.148 .037-2.124 .074l-1.976 .037-.269 .111q-.724 .344-.854 1.142-.13 .797 .399 1.373 .232 .222 .492 .38l.306 .111h4.184l.455-.111q.686-.195 1.196-.492 .511-.306 1.002-.798 .501-.501 .798-1.011 .306-.51 .501-1.197l.111-.454v-7.682l-.111-.454q-.343-1.253-1.178-2.088-1.215-1.327-3.08-1.521-.455-.037-13.072-.037-12.617 0-13.109 .074zM9.083 7.978q-.687 .232-1.03 .835-.112 .232-.112 .65 0 .417 .093 .649 .102 .223 .362 .492 .418 .417 1.085 .455 .668 .037 1.142-.436 .473-.474 .473-1.123 0-.649-.455-1.085-.454-.437-1.067-.474-.38 0-.491 .037zM19.983 8.053q-.296 .12-.473 .297-.167 .167-3.46 5.084-3.284 4.917-3.34 5.13-.056 .204-.019 .566 .038 .362 .149 .557 .232 .454 .724 .723l.231 .149 6.309 .037q.64 0 .622 .055-.019 .056-2.338 3.535-2.31 3.479-2.394 3.628-.297 .612-.037 1.261 .269 .64 .919 .909 .38 .149 .835 .056 .454-.093 .723-.362 .149-.111 3.34-4.88 3.191-4.768 3.423-5.149 .112-.194 .112-.649 0-.455-.112-.687-.269-.454-.76-.723l-.232-.149-6.309-.037q-.64 0-.622-.055 .019-.056 2.329-3.535 2.319-3.479 2.403-3.628 .26-.454 .102-1.02-.148-.575-.566-.918-.334-.27-.761-.307-.417-.037-.798 .112zM5.854 20.633q-.798 .074-1.596 .454-.798 .381-1.373 1.03-.835 .872-1.178 2.162-.074 .343-.111 .881v7.181l.111 .454q.195 .687 .492 1.197 .306 .511 .798 1.011 .501 .492 1.011 .798 .51 .297 1.197 .492l.454 .111h26.682l.455-.111q.686-.195 1.196-.492 .511-.306 1.002-.798 .501-.5 .798-1.011 .306-.51 .501-1.197l.111-.454v-7.682l-.111-.454q-.343-1.253-1.178-2.125-1.215-1.289-3.08-1.484-.492-.037-1.976-.037-1.485 0-1.791 .074-.529 .074-.909 .454-.566 .576-.417 1.373 .148 .798 .872 1.142l.269 .111 3.952 .074 .269 .111q.529 .27 .798 .798l.111 .269v7.07l-.074 .232q-.343 .714-1.03 .909-.223 .074-13.109 .074-12.886 0-13.109-.074-.686-.195-1.03-.909l-.074-.232v-7.07l.149-.343q.232-.492 .76-.724l.269-.111 3.953-.074 .269-.111q.723-.344 .872-1.142 .148-.797-.418-1.373-.38-.38-.909-.454-.269-.074-1.828-.074-1.558 0-2.05 .074zM9.083 26.979q-.687 .231-1.03 .835-.112 .231-.112 .649 0 .417 .093 .649 .102 .223 .362 .492 .418 .418 1.085 .455 .668 .037 1.142-.436 .473-.474 .473-1.123 0-.649-.455-1.085-.454-.436-1.067-.474-.38 0-.491 .038z"
+            fill="#991b1b"
+          />
+        </svg>
+      </div>
+      <div
+        data-pencil-name="Gagal memuat data"
+        class="text-[17px]/[normal] box-border text-[#111827] font-[Inter,system-ui,sans-serif] font-bold text-left [white-space:nowrap]"
+      >
+        Gagal memuat data
+      </div>
+      <div
+        data-pencil-name="Terjadi kesalahan di server (500"
+        class="text-[13px]/[20px] box-border w-[300px] text-[#6B7280] font-[Inter,system-ui,sans-serif] font-normal text-center"
+      >
+        Terjadi kesalahan di server (500). Tim kami sudah diberi tahu.
+      </div>
+      <div
+        data-pencil-name="Err Btns"
+        class="box-border w-fit h-fit shrink-0 flex flex-row gap-[8px] justify-start items-start"
+      >
+        <div
+          data-pencil-name="Button Coba Lagi"
+          class="box-border w-fit shrink-0 h-fit flex flex-row gap-[8px] p-[10px_16px] justify-center items-center bg-[#DC2626] rounded-[10px]"
+        >
+          <svg
+            data-pencil-name="Icon refresh-cw"
+            viewBox="0 0 16 16"
+            preserveAspectRatio="xMidYMid meet"
+            data-icon-name="refresh-cw"
+            data-icon-set="lucide"
+            xmlns="http://www.w3.org/2000/svg"
+            class="box-border w-[16px] shrink-0 h-[16px] overflow-visible"
+          >
+            <path
+              d="M7.504 1.359q-1.281 .098-2.434 .657-1.086 .527-1.902 1.394-.816 .863-1.297 1.965-.254 .625-.398 1.297-.145 .672-.129 1.265 0 .223 .039 .321 .043 .094 .152 .207 .113 .109 .207 .152 .098 .039 .258 .039 .16 0 .254-.039 .098-.043 .219-.152 .121-.113 .16-.274 .039-.16 .039-.449 .016-.351 .109-.82 .098-.473 .258-.86 .481-1.246 1.504-2.117 1.023-.875 2.336-1.16 .352-.082 .832-.105 .48-.024 .863 .023 2.02 .207 3.555 1.695l.254 .258h-.848q-.847 0-.976 .031-.286 .032-.438 .266-.152 .231-.113 .496 .039 .262 .281 .422l.016 .016q.093 .066 .176 .082 .128 .015 .496 .031l3.199-.016 .113-.047q.207-.097 .32-.32l.047-.082v-3.726l-.047-.098q-.113-.191-.32-.305-.066-.031-.113-.047-.047-.015-.176-.015-.129 0-.176 .015-.047 .016-.113 .047-.207 .114-.32 .305l-.047 .098v1.918l-.321-.301q-.414-.418-.824-.711-.406-.297-.902-.555-1.266-.672-2.723-.801-.176-.015-.543-.015-.367 0-.527 .015zM13.824 7.359q-.129 .047-.25 .145-.117 .098-.168 .207-.047 .066-.047 .176l-.062 .625q-.051 .754-.352 1.472-.547 1.36-1.691 2.243-1.141 .878-2.566 1.07-.848 .094-1.719-.067-.871-.16-1.641-.558-.832-.449-1.586-1.184l-.125-.144h.863q.575 0 .766-.016 .258-.015 .352-.047 .097-.035 .195-.144 .254-.258 .191-.594-.062-.336-.398-.496l-.098-.031h-3.664l-.097 .047q-.223 .097-.336 .32l-.047 .082v3.726l.047 .098q.05 .078 .144 .176 .098 .094 .184 .144 .09 .047 .281 .047 .191 0 .277-.047 .09-.05 .184-.144 .098-.098 .148-.176l.047-.098v-1.918l.289 .286q.285 .273 .496 .449 1.567 1.312 3.664 1.601 .239 .032 .727 .039 .488 .008 .742-.007 1.586-.145 2.946-.977 1.312-.832 2.144-2.144 .832-1.344 .977-2.946 .031-.254 .015-.511 0-.223-.043-.317-.039-.098-.132-.211-.192-.176-.45-.191-.16 0-.207 .015z"
+              fill="#ffffff"
+            />
+          </svg>
+          <div
+            data-pencil-name="Coba Lagi"
+            class="text-[14px]/[normal] box-border text-[#FFFFFF] font-[Inter,system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+          >
+            Coba Lagi
+          </div>
+        </div>
+        <div
+          data-pencil-name="Button Laporkan"
+          class="box-border w-fit shrink-0 h-fit flex flex-row gap-[8px] p-[10px_16px] justify-center items-center bg-[#FFFFFF] [outline:1px_solid_#E5E7EB] [outline-offset:-0.5px] rounded-[10px]"
+        >
+          <div
+            data-pencil-name="Laporkan"
+            class="text-[14px]/[normal] box-border text-[#111827] font-[Inter,system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+          >
+            Laporkan
+          </div>
+        </div>
+      </div>
+    </div>
+    <div
+      data-pencil-name="Error – Akses ditolak"
+      class="box-border [flex:1_1_0] h-[380px] flex flex-col gap-[12px] p-[32px] justify-center items-center bg-[#FFFFFF] [outline:1px_solid_#E5E7EB] [outline-offset:-0.5px] rounded-[16px]"
+    >
+      <div
+        data-pencil-name="Illustration"
+        class="box-border w-[88px] h-[88px] shrink-0 flex flex-row gap-0 justify-center items-center bg-[#FEF3C7] rounded-[999px]"
+      >
+        <svg
+          data-pencil-name="Icon shield-alert"
+          viewBox="0 0 38 38"
+          preserveAspectRatio="xMidYMid meet"
+          data-icon-name="shield-alert"
+          data-icon-set="lucide"
+          xmlns="http://www.w3.org/2000/svg"
+          class="box-border w-[38px] shrink-0 h-[38px] overflow-visible"
+        >
+          <path
+            d="M18.583 1.633q-.947 .074-1.865 .835-1.401 1.141-2.718 1.902-1.309 .76-2.756 1.289-.835 .306-1.596 .464-.76 .148-1.818 .223-.649 .037-.993 .194-.528 .186-1.029 .604-.492 .417-.715 .946l-.037 .083q-.195 .344-.232 .603-.037 .418-.074 1.633v4.834q0 6.113 .037 6.679 .381 4.491 3.006 7.83 .38 .455 1.178 1.253 .798 .798 1.327 1.215 2.505 2.013 6.197 3.461 1.253 .491 1.781 .649 .65 .149 1.179 .037 .454-.074 1.447-.417 3.683-1.41 6.188-3.266 1.03-.723 1.939-1.642 3.729-3.72 4.184-9.157 .037-.64 .037-6.679 0-6.049-.074-6.393-.195-.872-.863-1.53-.659-.668-1.494-.863-.269-.074-1.029-.111-1.327-.075-2.617-.492-2.208-.724-4.221-2.097-.723-.492-1.744-1.327-1.141-.909-2.625-.76zM19.761 5.279q1.744 1.41 3.609 2.356 3.302 1.679 6.114 1.865h.575l-.037 11.708q0 .909-.075 1.364-.612 3.646-3.098 6.179-2.487 2.523-7.237 4.267l-.575 .232-.492-.148q-6.308-2.32-8.776-6.049-1.299-1.939-1.716-4.444-.074-.492-.074-1.364l-.038-11.745h.529q2.357-.148 5.019-1.308 2.663-1.16 4.982-3.062 .455-.38 .529-.38 .074 0 .761 .529zM18.731 11.133q-.26 .037-.473 .139-.204 .093-.418 .343-.204 .241-.306 .455-.093 .204-.093 .696v6.689l.112 .232q.12 .185 .343 .417 .232 .223 .436 .343 .213 .112 .668 .112 .455 0 .659-.112 .213-.12 .436-.343 .232-.232 .352-.417l.112-.232v-6.346q0-.724-.056-.928-.056-.213-.213-.436l-.037-.037q-.27-.343-.668-.492-.399-.157-.854-.083zM18.583 23.824q-.566 .158-.872 .613-.307 .454-.27 1.011 .038 .547 .418 .965 .232 .222 .417 .343 .576 .26 1.142 .093 .565-.177 .909-.668 .343-.492 .232-1.104-.037-.297-.139-.483-.093-.195-.325-.38-.223-.195-.436-.306-.204-.121-.529-.139-.315-.019-.547 .055z"
+            fill="#92400e"
+          />
+        </svg>
+      </div>
+      <div
+        data-pencil-name="Akses ditolak (403)"
+        class="text-[17px]/[normal] box-border text-[#111827] font-[Inter,system-ui,sans-serif] font-bold text-left [white-space:nowrap]"
+      >
+        Akses ditolak (403)
+      </div>
+      <div
+        data-pencil-name="Halaman ini hanya untuk Approver"
+        class="text-[13px]/[20px] box-border w-[300px] text-[#6B7280] font-[Inter,system-ui,sans-serif] font-normal text-center"
+      >
+        Halaman ini hanya untuk Approver. Hubungi admin perusahaan Anda.
+      </div>
+      <div
+        data-pencil-name="Button Kembali ke Beranda"
+        class="box-border w-fit h-fit shrink-0 flex flex-row gap-[8px] p-[10px_16px] justify-center items-center bg-[#FFFFFF] [outline:1px_solid_#E5E7EB] [outline-offset:-0.5px] rounded-[10px]"
+      >
+        <svg
+          data-pencil-name="Icon house"
+          viewBox="0 0 16 16"
+          preserveAspectRatio="xMidYMid meet"
+          data-icon-name="house"
+          data-icon-set="lucide"
+          xmlns="http://www.w3.org/2000/svg"
+          class="box-border w-[16px] shrink-0 h-[16px] overflow-visible"
+        >
+          <path
+            d="M7.793 .687q-.547 .032-.977 .368-.144 .113-2.527 2.16l-1.84 1.586q-.511 .445-.672 .64-.129 .125-.226 .321v.015q-.094 .176-.145 .352l-.062 .176 .015 6.238q0 .496 .032 .594 .16 .558 .535 .937 .379 .375 .937 .535 .098 .032 .817 .032l4.32 .015 4.32-.015q.719 0 .817-.032 .558-.16 .933-.535 .379-.379 .539-.937 .032-.098 .032-.594l.015-6.238-.062-.176q-.051-.176-.145-.352v-.015q-.097-.196-.211-.321-.16-.195-.672-.625l-4.32-3.711q-.605-.496-1.453-.418zM8.289 2.078q.094 .051 2.422 2.035 2.328 1.985 2.457 2.125l.031 .035q.082 .079 .098 .192 .016 .144 .031 .672v5.679l-.047 .114q-.16 .316-.496 .383-.113 .031-1.121 .031h-1.008v-4.383q0-.449-.031-.609-.016-.114-.082-.239l-.031-.05q-.114-.254-.344-.43-.23-.176-.504-.258-.113-.031-.351-.031h-1.313-1.312q-.239 0-.352 .031-.273 .082-.504 .258-.23 .176-.344 .43l-.031 .05q-.066 .125-.082 .239-.031 .16-.031 .609v4.383h-1.008q-1.008 0-1.121-.031-.336-.067-.496-.383l-.047-.114v-5.711q.016-.511 .047-.671 .015-.114 .097-.176l.063-.067q.098-.093 2.383-2.054 2.289-1.961 2.386-2.024 .129-.097 .313-.105 .184-.008 .328 .07zM9.344 10.992v2.352h-2.688v-4.688h2.688z"
+            fill="#111827"
+          />
+        </svg>
+        <div
+          data-pencil-name="Kembali ke Beranda"
+          class="text-[14px]/[normal] box-border text-[#111827] font-[Inter,system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+        >
+          Kembali ke Beranda
+        </div>
+      </div>
+    </div>
+  </div>
+  <div
+    data-pencil-name="Row 3"
+    class="box-border w-full h-fit shrink-0 flex flex-row gap-[32px] justify-start items-start"
+  >
+    <div
+      data-pencil-name="Dialog Sesi Berakhir"
+      class="box-border w-[420px] shrink-0 h-fit [box-shadow:0px_20px_50px_#11182733] flex flex-col gap-[20px] p-[24px] justify-start items-start bg-[#FFFFFF] rounded-[16px]"
+    >
+      <div
+        data-pencil-name="Dialog Head"
+        class="box-border w-full h-fit shrink-0 flex flex-row gap-[14px] justify-start items-start"
+      >
+        <div
+          data-pencil-name="Dialog Icon"
+          class="box-border w-[44px] shrink-0 h-[44px] flex flex-row gap-0 justify-center items-center bg-[#DBEAFE] rounded-[999px]"
+        >
+          <svg
+            data-pencil-name="Icon clock-3"
+            viewBox="0 0 22 22"
+            preserveAspectRatio="xMidYMid meet"
+            data-icon-name="clock-3"
+            data-icon-set="lucide"
+            xmlns="http://www.w3.org/2000/svg"
+            class="box-border w-[22px] shrink-0 h-[22px] overflow-visible"
+          >
+            <path
+              d="M10.517 .945q-1.827 .065-3.502 .795-1.671 .725-2.992 1.993-1.316 1.262-2.111 2.911-.768 1.585-.945 3.389-.043 .306-.043 .967 0 .661 .043 .967 .177 1.804 .945 3.389 1.037 2.202 2.981 3.674 1.95 1.472 4.324 1.89 .838 .156 1.783 .156 1.187 0 2.251-.241 1.068-.242 2.127-.747 1.981-.972 3.399-2.675 1.418-1.703 1.972-3.84 .462-1.757 .284-3.54-.177-1.783-.945-3.41-.924-1.891-2.546-3.277-1.617-1.386-3.636-2.003-1.585-.484-3.389-.398zM12.037 2.814q1.692 .221 3.131 1.069 1.439 .849 2.455 2.213 1.299 1.735 1.584 4.002 .022 .263 .022 .902 0 .639-.022 .902-.22 1.827-1.133 3.347-.913 1.514-2.412 2.551-.746 .526-1.649 .881-.902 .349-1.869 .483-.397 .065-1.144 .065-.747 0-1.144-.065-1.692-.242-3.078-1.079-1.385-.838-2.401-2.181-1.299-1.735-1.584-4.002-.022-.263-.022-.902 0-.639 .022-.902 .22-1.762 1.053-3.223 .838-1.461 2.25-2.498 .854-.639 1.896-1.052 1.048-.419 2.084-.511l.398-.043q.15-.021 .746 0 .596 .022 .817 .043zM10.758 4.619q-.397 .134-.596 .484l-.064 .134v6.026l.064 .134q.07 .108 .199 .242 .134 .129 .242 .199l.134 .064h3.872q.285 0 .414-.053 .134-.059 .263-.188 .134-.135 .21-.296 .08-.166 .08-.365 0-.199-.064-.376-.156-.306-.462-.462l-.134-.064h-3.014v-4.861l-.064-.134q-.156-.285-.44-.419-.135-.065-.355-.076-.22-.01-.285 .011z"
+              fill="#1e40af"
+            />
+          </svg>
+        </div>
+        <div
+          data-pencil-name="Dialog Text"
+          class="box-border [flex:1_1_0] h-fit flex flex-col gap-[6px] justify-start items-start"
+        >
+          <div
+            data-pencil-name="Sesi Anda berakhir"
+            class="text-[17px]/[23px] box-border w-full text-[#111827] font-[Inter,system-ui,sans-serif] font-bold text-left"
+          >
+            Sesi Anda berakhir
+          </div>
+          <div
+            data-pencil-name="Demi keamanan, Anda otomatis kel"
+            class="text-[14px]/[21px] box-border w-full text-[#6B7280] font-[Inter,system-ui,sans-serif] font-normal text-left"
+          >
+            Demi keamanan, Anda otomatis keluar setelah 8 jam tidak aktif. Draft tiket tetap
+            tersimpan.
+          </div>
+        </div>
+      </div>
+      <div
+        data-pencil-name="Dialog Actions"
+        class="box-border w-full h-fit shrink-0 flex flex-row gap-[10px] justify-end items-start"
+      >
+        <div
+          data-pencil-name="Button Login Ulang"
+          class="box-border w-fit shrink-0 h-fit flex flex-row gap-[8px] p-[10px_16px] justify-center items-center bg-[#DC2626] rounded-[10px]"
+        >
+          <svg
+            data-pencil-name="Icon log-in"
+            viewBox="0 0 16 16"
+            preserveAspectRatio="xMidYMid meet"
+            data-icon-name="log-in"
+            data-icon-set="lucide"
+            xmlns="http://www.w3.org/2000/svg"
+            class="box-border w-[16px] shrink-0 h-[16px] overflow-visible"
+          >
+            <path
+              d="M9.824 1.359q-.129 .032-.25 .137-.117 .106-.176 .211-.054 .102-.054 .293 0 .191 .047 .281 .05 .086 .144 .184 .098 .094 .176 .144l.098 .047 3.007 .016 .114 .047q.238 .113 .351 .351l.047 .114v9.632l-.047 .114q-.097 .191-.258 .3h-.015q-.078 .067-.168 .083-.086 .015-.391 .015l-2.64 .016-.098 .062q-.207 .114-.32 .305-.047 .098-.047 .289 0 .191 .047 .281 .05 .086 .144 .184 .098 .094 .176 .144l.098 .047 2.976-.015q.27 0 .352-.032 .558-.16 .933-.535 .379-.379 .539-.937 .032-.098 .032-.817l.015-4.32-.015-4.32q0-.719-.032-.817-.144-.558-.523-.933-.375-.379-.918-.539l-.16-.047h-1.567q-1.57 0-1.617 .015zM6.512 4.016q-.223 .062-.375 .265-.153 .199-.137 .422v.016q.016 .144 .063 .226 .066 .11 .304 .367l2.016 2.032h-6.574l-.098 .062q-.207 .114-.32 .305-.047 .098-.047 .289 0 .191 .047 .281 .05 .086 .144 .184 .098 .094 .176 .144l.098 .047h6.574l-1.137 1.137q-.75 .766-.949 .977-.199 .207-.234 .285-.125 .273-.016 .531 .113 .254 .367 .367 .258 .11 .531-.015 .078-.051 .383-.336 .305-.289 1.488-1.473 1.743-1.746 1.793-1.824 .032-.067 .039-.121 .008-.055 .008-.184 0-.129-.008-.184-.007-.054-.039-.121-.05-.078-1.793-1.824-1.152-1.168-1.472-1.461-.321-.297-.403-.336-.078-.043-.207-.058-.125-.016-.222 0z"
+              fill="#ffffff"
+            />
+          </svg>
+          <div
+            data-pencil-name="Login Ulang"
+            class="text-[14px]/[normal] box-border text-[#FFFFFF] font-[Inter,system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+          >
+            Login Ulang
+          </div>
+        </div>
+      </div>
+    </div>
+    <div
+      data-pencil-name="Dialog Perubahan Belum Disimpan"
+      class="box-border w-[420px] shrink-0 h-fit [box-shadow:0px_20px_50px_#11182733] flex flex-col gap-[20px] p-[24px] justify-start items-start bg-[#FFFFFF] rounded-[16px]"
+    >
+      <div
+        data-pencil-name="Dialog Head"
+        class="box-border w-full h-fit shrink-0 flex flex-row gap-[14px] justify-start items-start"
+      >
+        <div
+          data-pencil-name="Dialog Icon"
+          class="box-border w-[44px] shrink-0 h-[44px] flex flex-row gap-0 justify-center items-center bg-[#FEF3C7] rounded-[999px]"
+        >
+          <svg
+            data-pencil-name="Icon triangle-alert"
+            viewBox="0 0 22 22"
+            preserveAspectRatio="xMidYMid meet"
+            data-icon-name="triangle-alert"
+            data-icon-set="lucide"
+            xmlns="http://www.w3.org/2000/svg"
+            class="box-border w-[22px] shrink-0 h-[22px] overflow-visible"
+          >
+            <path
+              d="M10.801 1.826q-.725 .043-1.385 .484-.178 .134-.387 .354-.21 .22-.317 .371-.177 .263-3.851 6.703-3.674 6.434-3.738 6.585-.199 .462-.199 1.015-.022 .306 .011 .516 .032 .209 .123 .472 .242 .682 .79 1.155 .548 .473 1.278 .628 .129 .043 1.407 .043h6.467 6.644q1.08 0 1.252-.043 .795-.177 1.364-.752 .816-.811 .816-1.933 0-.661-.284-1.23-.092-.156-3.723-6.51-3.625-6.359-3.759-6.58-.285-.461-.779-.789-.494-.333-1.026-.446-.371-.064-.704-.043zM11.398 3.738q.15 .092 .247 .215 .102 .118 3.808 6.607 3.711 6.488 3.754 6.622 .108 .355-.08 .682-.183 .328-.559 .441-.107 .021-1.343 .021h-13.771l-.178-.086q-.306-.134-.462-.462-.064-.155-.064-.365 0-.209 .075-.36 .081-.156 3.706-6.526 3.631-6.37 3.722-6.499 .178-.241 .516-.327 .338-.092 .629 .059zM10.758 7.369q-.397 .134-.596 .484l-.064 .134v3.872q0 .285 .053 .419 .059 .129 .188 .264 .135 .128 .296 .209 .166 .075 .365 .075 .199 0 .36-.075 .166-.081 .295-.209 .135-.135 .188-.264 .059-.134 .059-.419v-3.872l-.064-.134q-.156-.285-.44-.419-.135-.065-.355-.076-.22-.01-.285 .011zM10.844 14.695q-.284 .043-.505 .264-.327 .333-.241 .794 .086 .462 .505 .661 .155 .065 .397 .065 .398 0 .661-.264 .198-.198 .241-.483 .086-.462-.247-.79-.327-.333-.811-.247z"
+              fill="#92400e"
+            />
+          </svg>
+        </div>
+        <div
+          data-pencil-name="Dialog Text"
+          class="box-border [flex:1_1_0] h-fit flex flex-col gap-[6px] justify-start items-start"
+        >
+          <div
+            data-pencil-name="Tinggalkan halaman?"
+            class="text-[17px]/[23px] box-border w-full text-[#111827] font-[Inter,system-ui,sans-serif] font-bold text-left"
+          >
+            Tinggalkan halaman?
+          </div>
+          <div
+            data-pencil-name="Perubahan pada MoU belum disimpa"
+            class="text-[14px]/[21px] box-border w-full text-[#6B7280] font-[Inter,system-ui,sans-serif] font-normal text-left"
+          >
+            Perubahan pada MoU belum disimpan dan akan hilang.
+          </div>
+        </div>
+      </div>
+      <div
+        data-pencil-name="Dialog Actions"
+        class="box-border w-full h-fit shrink-0 flex flex-row gap-[10px] justify-end items-start"
+      >
+        <div
+          data-pencil-name="Button Tetap di Sini"
+          class="box-border w-fit shrink-0 h-fit flex flex-row gap-[8px] p-[10px_16px] justify-center items-center bg-[#FFFFFF] [outline:1px_solid_#E5E7EB] [outline-offset:-0.5px] rounded-[10px]"
+        >
+          <div
+            data-pencil-name="Tetap di Sini"
+            class="text-[14px]/[normal] box-border text-[#111827] font-[Inter,system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+          >
+            Tetap di Sini
+          </div>
+        </div>
+        <div
+          data-pencil-name="Button Tinggalkan"
+          class="box-border w-fit shrink-0 h-fit flex flex-row gap-[8px] p-[10px_16px] justify-center items-center bg-[#FEE2E2] rounded-[10px]"
+        >
+          <div
+            data-pencil-name="Tinggalkan"
+            class="text-[14px]/[normal] box-border text-[#991B1B] font-[Inter,system-ui,sans-serif] font-semibold text-left [white-space:nowrap]"
+          >
+            Tinggalkan
+          </div>
+        </div>
+      </div>
+    </div>
+    <div
+      data-pencil-name="404 – Tidak ditemukan"
+      class="box-border [flex:1_1_0] h-[260px] flex flex-col gap-[12px] p-[32px] justify-center items-center bg-[#FFFFFF] [outline:1px_solid_#E5E7EB] [outline-offset:-0.5px] rounded-[16px]"
+    >
+      <div
+        data-pencil-name="404"
+        class="text-[44px]/[normal] box-border text-[#DC2626] font-[Inter,system-ui,sans-serif] font-extrabold text-left [white-space:nowrap]"
+      >
+        404
+      </div>
+      <div
+        data-pencil-name="Halaman tidak ditemukan"
+        class="text-[16px]/[normal] box-border text-[#111827] font-[Inter,system-ui,sans-serif] font-bold text-left [white-space:nowrap]"
+      >
+        Halaman tidak ditemukan
+      </div>
+      <div
+        data-pencil-name="Link mungkin sudah kedaluwarsa a"
+        class="text-[13px]/[20px] box-border w-[280px] text-[#6B7280] font-[Inter,system-ui,sans-serif] font-normal text-center"
+      >
+        Link mungkin sudah kedaluwarsa atau tiket telah dihapus.
+      </div>
+    </div>
+  </div>
+</div>

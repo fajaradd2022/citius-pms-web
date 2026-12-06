@@ -1,0 +1,207 @@
+import Link from "next/link";
+import { BellIcon, CalendarIcon, EllipsisVerticalIcon, MessageCircleIcon, SquareCheckIcon, TicketIcon, TimerIcon } from "lucide-react";
+import { TimTabBar } from "@/components/layout/MobileTabBar";
+import { StatusBar } from "@/components/layout/StatusBar";
+
+/**
+ * T-M01 · Tugas Saya (Developer)
+ * Sumber: design-mockup-dssp.pen › 04 Mobile Tim (node Lva5q), 390x898 px.
+ * Dihasilkan otomatis dari export pen.dev - bebas direfactor (pecah jadi komponen, sambungkan ke data/API).
+ */
+export default function TM01TugasSayaDeveloper() {
+  return (
+    <div className="w-full min-h-full h-fit flex flex-col items-start bg-canvas overflow-clip relative">
+      <StatusBar />
+      {/* Greeting Header */}
+      <div className="w-full h-fit shrink-0 flex gap-[12px] pt-[8px] px-[20px] pb-[4px] items-center">
+        {/* Greeting */}
+        <div className="flex-1 h-fit flex flex-col gap-[2px] items-start min-w-0">
+          <div className="text-[12px] text-ink-2 font-normal whitespace-nowrap">Jumat, 5 Des 2026</div>
+          <div className="text-[24px] text-ink font-bold whitespace-nowrap">Halo, Dimas</div>
+        </div>
+        {/* Icon Button bell */}
+        <Link href="/t-m16" aria-label="Notifikasi" className="size-[40px] shrink-0 flex justify-center items-center rounded-full">
+          <BellIcon className="size-[18px] shrink-0 text-ink-2" />
+        </Link>
+        {/* Avatar DM */}
+        <div className="size-[40px] shrink-0 flex justify-center items-center bg-purple rounded-full">
+          <div className="text-[15px] text-white font-semibold whitespace-nowrap">DM</div>
+        </div>
+        {/* Icon Button ellipsis-vertical */}
+        <Link href="/t-m08" aria-label="Menu lainnya" className="size-[40px] shrink-0 flex justify-center items-center outline outline-line outline-offset-[-0.5px] rounded-full">
+          <EllipsisVerticalIcon className="size-[18px] shrink-0 text-ink" />
+        </Link>
+      </div>
+      {/* Content */}
+      <div className="w-full h-fit shrink-0 flex flex-col gap-[14px] pt-[4px] px-[16px] pb-[24px] items-start">
+        {/* Summary */}
+        <div className="w-full h-fit shrink-0 flex gap-[8px] items-start flex-wrap">
+          <div className="flex-1 h-fit flex flex-col gap-[2px] p-[12px] items-start bg-info-tint rounded-[12px] min-w-0">
+            <div className="text-[22px] text-info-dark font-bold whitespace-nowrap">3</div>
+            <div className="text-[12px] text-info-dark font-semibold whitespace-nowrap">Hari ini</div>
+          </div>
+          <div className="flex-1 h-fit flex flex-col gap-[2px] p-[12px] items-start bg-primary-tint rounded-[12px] min-w-0">
+            <div className="text-[22px] text-danger-dark font-bold whitespace-nowrap">1</div>
+            <div className="text-[12px] text-danger-dark font-semibold whitespace-nowrap">Terlambat</div>
+          </div>
+          <div className="flex-1 h-fit flex flex-col gap-[2px] p-[12px] items-start bg-purple-tint rounded-[12px] min-w-0">
+            <div className="text-[22px] text-[#5B21B6] font-bold whitespace-nowrap">2</div>
+            <div className="text-[12px] text-[#5B21B6] font-semibold whitespace-nowrap">Review</div>
+          </div>
+        </div>
+        {/* Segment */}
+        <div className="w-full h-fit shrink-0 flex gap-[4px] p-[4px] items-start bg-line-2 rounded-[12px] flex-wrap">
+          <div className="flex-1 h-[34px] flex justify-center items-center bg-surface rounded-[9px] min-w-0">
+            <div className="text-[13px] text-ink font-semibold whitespace-nowrap">Aktif · 5</div>
+          </div>
+          <div className="flex-1 h-[34px] flex justify-center items-center rounded-[9px] min-w-0">
+            <div className="text-[13px] text-ink-2 font-medium whitespace-nowrap">Review · 2</div>
+          </div>
+          <div className="flex-1 h-[34px] flex justify-center items-center rounded-[9px] min-w-0">
+            <div className="text-[13px] text-ink-2 font-medium whitespace-nowrap">Selesai</div>
+          </div>
+        </div>
+        {/* Head Terlambat */}
+        <div className="w-full h-fit shrink-0 flex gap-[12px] items-center">
+          <div className="text-[16px] text-ink font-bold whitespace-nowrap">Terlambat</div>
+          <div className="flex-1 h-[1px] flex items-start" />
+        </div>
+        {/* Card C-2612/0008 */}
+        <Link href="/t-m05" className="w-full h-fit shrink-0 shadow-[0px_1px_2px_#1118270D] flex flex-col items-start bg-surface outline outline-line outline-offset-[-0.5px] rounded-[10px] overflow-hidden">
+          <div className="w-full h-[126px] shrink-0 flex flex-col gap-[10px] py-[12px] px-[14px] items-start border-l-[4px] border-primary -ml-[2px]">
+            <div className="w-full h-fit shrink-0 flex gap-[6px] items-center">
+              <div className="w-fit shrink-0 h-fit flex gap-[6px] py-[2px] px-[8px] items-center bg-primary-tint rounded-full">
+                <div className="text-[11px] text-danger-dark font-semibold whitespace-nowrap">Bug</div>
+              </div>
+              <div className="w-fit shrink-0 h-fit flex gap-[6px] py-[2px] px-[8px] items-center bg-line-2 rounded-full">
+                <div className="text-[11px] text-ink-soft font-semibold whitespace-nowrap">Canteen</div>
+              </div>
+              <div className="flex-1 h-[1px] flex items-start" />
+              <div className="w-fit shrink-0 h-fit flex gap-[6px] py-[2px] px-[8px] items-center bg-primary-tint rounded-full">
+                <TimerIcon className="size-[12px] shrink-0 text-danger-dark" />
+                <div className="text-[11px] text-danger-dark font-semibold whitespace-nowrap">Lewat 2h</div>
+              </div>
+            </div>
+            <div className="text-[13px] leading-[18px] w-full text-ink font-semibold">Laporan kantin tidak bisa di-export ke Excel</div>
+            <div className="w-fit h-fit shrink-0 flex gap-[6px] items-center">
+              <TicketIcon className="size-[12px] shrink-0 text-ink-3" />
+              <div className="text-[11px] text-ink-2 font-semibold whitespace-nowrap">C-2612/0008</div>
+              <div className="text-[11px] text-ink-2 font-normal whitespace-nowrap">· 1 md</div>
+            </div>
+            <div className="w-full h-fit shrink-0 flex gap-[8px] items-center">
+              <div className="w-fit shrink-0 h-fit flex gap-[-6px] items-start">
+                <div className="size-[24px] shrink-0 flex justify-center items-center bg-purple rounded-full">
+                  <div className="text-[9px] text-white font-semibold whitespace-nowrap">DM</div>
+                </div>
+              </div>
+              <div className="flex-1 h-[1px] flex items-start" />
+              <div className="w-fit shrink-0 h-fit flex gap-[4px] items-center">
+                <MessageCircleIcon className="size-[12px] shrink-0 text-ink-3" />
+                <div className="text-[11px] text-ink-3 font-normal whitespace-nowrap">4</div>
+              </div>
+              <div className="w-fit shrink-0 h-fit flex gap-[4px] py-[2px] px-[6px] items-center bg-primary-tint rounded-[6px]">
+                <CalendarIcon className="size-[12px] shrink-0 text-primary" />
+                <div className="text-[11px] text-primary font-semibold whitespace-nowrap">03 Des</div>
+              </div>
+            </div>
+          </div>
+        </Link>
+        {/* Head Hari ini */}
+        <div className="w-full h-fit shrink-0 flex gap-[12px] items-center">
+          <div className="text-[16px] text-ink font-bold whitespace-nowrap">Hari ini</div>
+          <div className="flex-1 h-[1px] flex items-start" />
+        </div>
+        {/* Card C-2612/0014 */}
+        <Link href="/t-m05" className="w-full h-fit shrink-0 shadow-[0px_1px_2px_#1118270D] flex flex-col items-start bg-surface outline outline-line outline-offset-[-0.5px] rounded-[10px] overflow-hidden">
+          <div className="w-full h-[157px] shrink-0 flex flex-col gap-[10px] py-[12px] px-[14px] items-start border-l-[4px] border-[#F97316] -ml-[2px]">
+            <div className="w-full h-fit shrink-0 flex gap-[6px] items-center">
+              <div className="w-fit shrink-0 h-fit flex gap-[6px] py-[2px] px-[8px] items-center bg-info-tint rounded-full">
+                <div className="text-[11px] text-info-dark font-semibold whitespace-nowrap">CR</div>
+              </div>
+              <div className="w-fit shrink-0 h-fit flex gap-[6px] py-[2px] px-[8px] items-center bg-line-2 rounded-full">
+                <div className="text-[11px] text-ink-soft font-semibold whitespace-nowrap">SLP</div>
+              </div>
+              <div className="flex-1 h-[1px] flex items-start" />
+            </div>
+            <div className="text-[13px] leading-[18px] w-full text-ink font-semibold">Ubah flow approval SLP</div>
+            <div className="w-fit h-fit shrink-0 flex gap-[6px] items-center">
+              <TicketIcon className="size-[12px] shrink-0 text-ink-3" />
+              <div className="text-[11px] text-ink-2 font-semibold whitespace-nowrap">C-2612/0014</div>
+              <div className="text-[11px] text-ink-2 font-normal whitespace-nowrap">· 2 md</div>
+            </div>
+            <div className="w-full h-fit shrink-0 flex flex-col gap-[4px] items-start">
+              <div className="w-full h-fit shrink-0 flex gap-[6px] items-center">
+                <SquareCheckIcon className="size-[12px] shrink-0 text-ink-3" />
+                <div className="text-[11px] text-ink-2 font-normal whitespace-nowrap">2/4</div>
+              </div>
+              <div className="w-full h-[4px] shrink-0 flex items-start bg-line-2 rounded-full">
+                <div className="w-[100px] shrink-0 h-[4px] bg-info rounded-full" />
+              </div>
+            </div>
+            <div className="w-full h-fit shrink-0 flex gap-[8px] items-center">
+              <div className="w-fit shrink-0 h-fit flex gap-[-6px] items-start">
+                <div className="size-[24px] shrink-0 flex justify-center items-center bg-purple rounded-full">
+                  <div className="text-[9px] text-white font-semibold whitespace-nowrap">DM</div>
+                </div>
+                <div className="size-[24px] shrink-0 flex justify-center items-center bg-[#0891B2] rounded-full">
+                  <div className="text-[9px] text-white font-semibold whitespace-nowrap">FJ</div>
+                </div>
+              </div>
+              <div className="flex-1 h-[1px] flex items-start" />
+              <div className="w-fit shrink-0 h-fit flex gap-[4px] items-center">
+                <MessageCircleIcon className="size-[12px] shrink-0 text-ink-3" />
+                <div className="text-[11px] text-ink-3 font-normal whitespace-nowrap">2</div>
+              </div>
+              <div className="w-fit shrink-0 h-fit flex gap-[4px] py-[2px] px-[6px] items-center rounded-[6px]">
+                <CalendarIcon className="size-[12px] shrink-0 text-ink-3" />
+                <div className="text-[11px] text-ink-2 font-semibold whitespace-nowrap">05 Des</div>
+              </div>
+            </div>
+          </div>
+        </Link>
+        {/* Card C-2612/0019 */}
+        <Link href="/t-m05" className="w-full h-fit shrink-0 shadow-[0px_1px_2px_#1118270D] flex flex-col items-start bg-surface outline outline-line outline-offset-[-0.5px] rounded-[10px] overflow-hidden">
+          <div className="w-full h-[157px] shrink-0 flex flex-col gap-[10px] py-[12px] px-[14px] items-start border-l-[4px] border-line-strong -ml-[2px]">
+            <div className="w-full h-fit shrink-0 flex gap-[6px] items-center">
+              <div className="w-fit shrink-0 h-fit flex gap-[6px] py-[2px] px-[8px] items-center bg-info-tint rounded-full">
+                <div className="text-[11px] text-info-dark font-semibold whitespace-nowrap">CR</div>
+              </div>
+              <div className="w-fit shrink-0 h-fit flex gap-[6px] py-[2px] px-[8px] items-center bg-line-2 rounded-full">
+                <div className="text-[11px] text-ink-soft font-semibold whitespace-nowrap">HR</div>
+              </div>
+              <div className="flex-1 h-[1px] flex items-start" />
+            </div>
+            <div className="text-[13px] leading-[18px] w-full text-ink font-semibold">Tambah kolom NIK di export karyawan</div>
+            <div className="w-fit h-fit shrink-0 flex gap-[6px] items-center">
+              <TicketIcon className="size-[12px] shrink-0 text-ink-3" />
+              <div className="text-[11px] text-ink-2 font-semibold whitespace-nowrap">C-2612/0019</div>
+              <div className="text-[11px] text-ink-2 font-normal whitespace-nowrap">· 1 md</div>
+            </div>
+            <div className="w-full h-fit shrink-0 flex flex-col gap-[4px] items-start">
+              <div className="w-full h-fit shrink-0 flex gap-[6px] items-center">
+                <SquareCheckIcon className="size-[12px] shrink-0 text-ink-3" />
+                <div className="text-[11px] text-ink-2 font-normal whitespace-nowrap">0/3</div>
+              </div>
+              <div className="w-full h-[4px] shrink-0 flex items-start bg-line-2 rounded-full">
+                <div className="w-0 shrink-0 h-[4px] bg-info rounded-full" />
+              </div>
+            </div>
+            <div className="w-full h-fit shrink-0 flex gap-[8px] items-center">
+              <div className="w-fit shrink-0 h-fit flex gap-[-6px] items-start">
+                <div className="size-[24px] shrink-0 flex justify-center items-center bg-purple rounded-full">
+                  <div className="text-[9px] text-white font-semibold whitespace-nowrap">DM</div>
+                </div>
+              </div>
+              <div className="flex-1 h-[1px] flex items-start" />
+              <div className="w-fit shrink-0 h-fit flex gap-[4px] py-[2px] px-[6px] items-center rounded-[6px]">
+                <CalendarIcon className="size-[12px] shrink-0 text-ink-3" />
+                <div className="text-[11px] text-ink-2 font-semibold whitespace-nowrap">05 Des</div>
+              </div>
+            </div>
+          </div>
+        </Link>
+      </div>
+      <TimTabBar active="Tugas" />
+    </div>
+  );
+}
