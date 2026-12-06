@@ -9,7 +9,9 @@ WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 ENV NEXT_TELEMETRY_DISABLED=1
-RUN npm run build
+# Nilai dummy hanya untuk tahap build (modul DB/auth membaca env saat diimpor; tidak ada koneksi dibuat).
+# Nilai sungguhan datang dari env_file saat container berjalan.
+RUN DATABASE_URL=postgres://build:build@localhost:5432/build     BETTER_AUTH_SECRET=build-only-secret-not-used-at-runtime-000000     BETTER_AUTH_URL=http://localhost:3000     npm run build
 
 FROM node:24-alpine AS runtime
 WORKDIR /app

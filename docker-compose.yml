@@ -1,8 +1,10 @@
 # Citius PMS - layanan (PRD §13.1).
 # Dev   : `docker compose up -d postgres`                   (cukup database; app & worker jalan via npm)
 #         `docker compose --profile wa up -d`               (+ WAHA untuk kirim WhatsApp sungguhan)
-# Prod  : `docker compose --profile prod --profile wa up -d --build`
-#         (app + worker + migrasi otomatis; pasang reverse proxy HTTPS (Nginx/Caddy) ke port 3000)
+# Prod  : `docker compose --profile prod up -d --build`             (app + worker + migrasi otomatis)
+#         `docker compose --profile prod --profile wa up -d --build` (+ WAHA; isi WAHA_URL=http://waha:3000 di .env)
+#         Port & URL publik: APP_PORT (default 3000) dan PUBLIC_URL di .env. Produksi sungguhan: reverse proxy HTTPS
+#         (Nginx/Caddy) ke port tersebut dan PUBLIC_URL=https://domain-anda.
 services:
   postgres:
     image: postgres:17-alpine
@@ -24,6 +26,7 @@ services:
 
   migrate:
     build: .
+    image: citius-pms-web:latest
     profiles: ["prod"]
     env_file: .env
     environment:
@@ -34,14 +37,17 @@ services:
 
   app:
     build: .
+    image: citius-pms-web:latest
     profiles: ["prod"]
     restart: unless-stopped
     env_file: .env
     environment:
       DATABASE_URL: postgres://pms:${POSTGRES_PASSWORD:-pms}@postgres:5432/pms
       STORAGE_DIR: /data/storage
+      BETTER_AUTH_URL: ${PUBLIC_URL:-http://localhost:3000}
+      APP_URL: ${PUBLIC_URL:-http://localhost:3000}
     ports:
-      - "3000:3000"
+      - "${APP_PORT:-3000}:3000"
     volumes:
       - storage:/data/storage
     depends_on:
@@ -49,13 +55,19 @@ services:
 
   worker:
     build: .
+    image: citius-pms-web:latest
     profiles: ["prod"]
     restart: unless-stopped
     env_file: .env
     environment:
       DATABASE_URL: postgres://pms:${POSTGRES_PASSWORD:-pms}@postgres:5432/pms
-      WAHA_URL: ${WAHA_URL:-http://waha:3000}
+      STORAGE_DIR: /data/storage
+      BETTER_AUTH_URL: ${PUBLIC_URL:-http://localhost:3000}
+      APP_URL: ${PUBLIC_URL:-http://localhost:3000}
+    # WAHA_URL dari .env: kosong = dry-run (pesan WA hanya dicatat di wa_outbox).
     command: ["npx", "tsx", "src/worker/index.ts"]
+    volumes:
+      - storage:/data/storage
     depends_on:
       migrate: { condition: service_completed_successfully }
 
