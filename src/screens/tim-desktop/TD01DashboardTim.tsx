@@ -31,10 +31,10 @@ function Kpi({ icon: Icon, label, value, note, noteTone = "text-ink-2", href }: 
     <>
       <div className="w-full h-fit shrink-0 flex gap-[8px] items-center">
         <Icon className="size-[16px] shrink-0 text-ink-3" />
-        <div className="text-[12px] text-ink-2 font-semibold whitespace-nowrap">{label}</div>
+        <div className="min-w-0 truncate text-[12px] text-ink-2 font-semibold" title={label}>{label}</div>
       </div>
       <div className="text-[26px] text-ink font-bold tracking-[-0.5px] whitespace-nowrap">{value}</div>
-      <div className={`max-w-full truncate text-[12px] font-medium ${noteTone}`}>{note}</div>
+      <div className={`max-w-full truncate text-[12px] font-medium ${noteTone}`} title={note}>{note}</div>
     </>
   );
   return href ? (
@@ -93,7 +93,7 @@ export default function TD01DashboardTim({ data, extras, now, canTickets }: TD01
             icon={FilePenLineIcon}
             label={t("kpi.scopeWaiting")}
             value={scope.count}
-            note={scope.oldest ? (scope.oldest.since ? t("kpi.scopeSince", { number: scope.oldest.number, date: f.date(scope.oldest.since) }) : scope.oldest.number) : t("kpi.none")}
+            note={scope.oldest ? (scope.oldest.since ? t("kpi.scopeSince", { number: scope.oldest.number, ago: f.timeAgo(scope.oldest.since) }) : scope.oldest.number) : t("kpi.none")}
             noteTone={scope.count ? "text-warning-dark" : "text-ink-2"}
           />
           {credit && (

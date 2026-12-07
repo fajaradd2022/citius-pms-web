@@ -10,8 +10,8 @@
     "pendingOk": "All within SLA",
     "breached": "SLA breached",
     "none": "None",
-    "scopeWaiting": "Scopes awaiting the customer",
-    "scopeSince": "{number} · pending since {date}",
+    "scopeWaiting": "Awaiting approval",
+    "scopeSince": "{number} · {ago}",
     "credit": "Available credit",
     "creditNote": "of {total} · until {date}"
   },
