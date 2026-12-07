@@ -27,7 +27,7 @@ const GROUP = "120363000000000001@g.us";
 
 let m: Awaited<ReturnType<typeof load>>;
 async function load() {
-  const [dbm, access, notify, settings, jobs, tickets, query, mou, release, board, credit, cr, admin, imp, integrations, wc, routes] = await Promise.all([
+  const [dbm, access, notify, settings, jobs, tickets, query, scope, release, board, credit, cr, admin, imp, integrations, wc, routes] = await Promise.all([
     import("@/server/db"),
     import("@/server/access"),
     import("@/server/notify"),
@@ -35,7 +35,7 @@ async function load() {
     import("@/server/jobs"),
     import("@/server/services/tickets"),
     import("@/server/services/ticket-query"),
-    import("@/server/services/mou"),
+    import("@/server/services/scope"),
     import("@/server/services/release"),
     import("@/server/services/board"),
     import("@/server/services/credit"),
@@ -52,7 +52,7 @@ async function load() {
     ]),
   ]);
   const [importRoute, exportRoute, releasePdfRoute, v1Tickets] = routes;
-  return { ...dbm, ...access, ...notify, ...settings, jobs, tickets, query, mou, release, board, credit, cr, admin, imp, integrations, wc, importRoute, exportRoute, releasePdfRoute, v1Tickets };
+  return { ...dbm, ...access, ...notify, ...settings, jobs, tickets, query, scope, release, board, credit, cr, admin, imp, integrations, wc, importRoute, exportRoute, releasePdfRoute, v1Tickets };
 }
 
 // ---------------------------------------------------------------------------
@@ -83,7 +83,7 @@ async function cardOf(ticketId: number) {
   return c;
 }
 /** Simulasi waktu: timer aktif dianggap sudah berjalan `daysAgo` hari & jatuh tempo `dueInMinutes` dari sekarang. */
-async function ageTimer(ticketId: number, kind: "response" | "classify" | "fix" | "mou_sign" | "uat", daysAgo: number, dueInMinutes: number) {
+async function ageTimer(ticketId: number, kind: "response" | "classify" | "fix" | "scope_approval" | "uat", daysAgo: number, dueInMinutes: number) {
   const r = await m.db
     .update(m.schema.slaTimers)
     .set({ startedAt: new Date(Date.now() - daysAgo * 86_400_000), dueAt: new Date(Date.now() + dueInMinutes * 60_000) })
@@ -228,35 +228,23 @@ describe("Kanban: assign kartu → WA japri developer (PRD §10.2 no. 12, §16)"
 // ---------------------------------------------------------------------------
 
 describe("SLA & tindakan otomatis (PRD §7.5, §10.2 no. 9/16/18, §16)", () => {
-  test("MoU tidak dijawab: reminder H+3/H+4 1x per MoU ke Approver; lewat batas → semua tiket tertutup otomatis + alasan", async () => {
-    const [mou7] = await m.db.select().from(m.schema.mous).where(eq(m.schema.mous.number, "MOU-2612-0007"));
-    assert.equal(mou7.status, "waiting_sign");
-    assert.equal(mou7.signerRole, "approver");
-    const items = await m.db.select({ ticketId: m.schema.mouItems.ticketId }).from(m.schema.mouItems).where(and(eq(m.schema.mouItems.mouId, mou7.id), isNull(m.schema.mouItems.removedAt)));
-    assert.equal(items.length, 3);
+  test("ruang lingkup belum disepakati: pengingat WA berkala ke PIC + Approver (tembusan L2), tidak pernah ditutup otomatis", async () => {
+    const t18 = await ticket("C-2612/0018");
+    assert.equal(t18.status, "SCOPE_WAITING_APPROVAL");
+    const [rina, budi, andi, sari] = [await viewer("rina.o"), await viewer("budi.s"), await viewer("andi.w"), await viewer("sari")];
 
     const from = await lastOutboxId();
-    for (const i of items) await ageTimer(i.ticketId, "mou_sign", 14, 60);
+    // Sudah ±3 minggu menunggu & "jatuh tempo" lewat - tetap tidak ada tindakan otomatis selain pengingat.
+    await ageTimer(t18.id, "scope_approval", 21, -60);
     await m.jobs.slaTick();
-    const reminders = (await outboxAfter(from)).filter((r) => r.event === "mou_sign_reminder");
-    const [budi, andi] = [await viewer("budi.s"), await viewer("andi.w")];
-    assert.deepEqual([...new Set(reminders.map((r) => r.recipientUserId))].sort(), [budi.id, andi.id].sort(), "japri ke Approver");
-    assert.equal(reminders.length, 4, "H+3 & H+4 × 2 Approver - bukan per tiket");
-    assert.ok(reminders.every((r) => r.message.includes("MOU-2612-0007") && r.message.includes(m.appUrl(m.links.mou("MOU-2612-0007")))));
-
-    for (const i of items) await ageTimer(i.ticketId, "mou_sign", 14, -1);
     await m.jobs.slaTick();
-    const [after] = await m.db.select().from(m.schema.mous).where(eq(m.schema.mous.id, mou7.id));
-    assert.equal(after.status, "expired");
-    const sla = await m.getSetting("sla");
-    for (const i of items) {
-      const [t] = await m.db.select().from(m.schema.tickets).where(eq(m.schema.tickets.id, i.ticketId));
-      assert.equal(t.status, "CLOSED");
-      assert.equal(t.closeReason, `MoU MOU-2612-0007 tidak ditandatangani dalam ${sla.mouSignDays} hari kerja`);
-    }
-    // MoU kedaluwarsa tidak menyentuh saldo (tidak pernah dialokasikan).
-    const bal = await m.db.transaction((tx) => m.credit.getBalance(tx, dsspOrgId));
-    assert.equal(bal.available, bal.total - bal.used);
+    const reminders = (await outboxAfter(from)).filter((r) => r.event === "scope_reminder");
+    assert.deepEqual([...new Set(reminders.map((r) => r.recipientUserId))].sort(), [rina.id, budi.id, andi.id, sari.id].sort(), "PIC tiket + Approver DSSP + tembusan L2");
+    assert.equal(reminders.length, 4, "1 pengingat per penerima untuk interval yang sama (tick kedua tidak mengirim ulang)");
+    assert.ok(reminders.every((r) => r.message.includes("C-2612/0018") && r.message.includes(m.appUrl(m.links.ticket("C-2612/0018")))));
+    const after = await ticket("C-2612/0018");
+    assert.equal(after.status, "SCOPE_WAITING_APPROVAL", "tidak ditutup otomatis");
+    assert.equal(after.closedAt, null);
   });
 
   test("UAT tidak dijawab: reminder H+3 ke pelapor; lewat batas → otomatis OK (Menunggu Rilis), kartu ke Done", async () => {
@@ -319,7 +307,7 @@ describe("Publish Release (PRD §11.3, §11.4, §16)", () => {
 
   test("semua tiket Selesai, kredit CR terpotong (CONSUME), WA grup + japri pelapor; Bug tidak memotong kredit", async () => {
     const sari = await viewer("sari");
-    // CR C-2612/0006 (MOU-2612-0002, 2 md): Siap UAT → WA pelapor → UAT Sesuai.
+    // CR C-2612/0006 (2 md dari developer): Siap UAT → WA pelapor → UAT Sesuai.
     const t6 = await ticket("C-2612/0006");
     const card6 = await cardOf(t6.id);
     const uatCol = (await m.board.getBoard(sari)).columns.find((c) => c.systemKey === "uat")!;
@@ -342,17 +330,16 @@ describe("Publish Release (PRD §11.3, §11.4, §16)", () => {
       const [t] = await m.db.select().from(m.schema.tickets).where(eq(m.schema.tickets.id, id));
       assert.equal(t.status, "CLOSED");
     }
-    const [item6] = await m.db.select().from(m.schema.mouItems).where(and(eq(m.schema.mouItems.ticketId, t6.id), isNull(m.schema.mouItems.removedAt)));
     const consume = await m.db.select().from(m.schema.creditLedger).where(and(eq(m.schema.creditLedger.kind, "consume"), eq(m.schema.creditLedger.releaseId, rel.id)));
     assert.equal(consume.length, 1);
-    assert.equal(consume[0].mouItemId, item6.id);
+    assert.equal(consume[0].ticketId, t6.id);
     assert.equal(Number(consume[0].mandays), -2);
 
     const balAfter = await m.db.transaction((tx) => m.credit.getBalance(tx, dsspOrgId));
     assert.equal(balAfter.total, balBefore.total);
     assert.equal(balAfter.used, balBefore.used + 2, "Terpakai +2");
     assert.equal(balAfter.available, balBefore.available - 2, "Tersedia −2");
-    assert.equal(balAfter.allocated, balBefore.allocated - 2, "alokasi MoU selesai setelah dipotong");
+    assert.equal(balAfter.allocated, balBefore.allocated - 2, "alokasi CR selesai setelah dipotong");
 
     const rows = (await outboxAfter(from)).filter((x) => x.event === "release_published");
     const group = rows.filter((x) => x.chatId === GROUP);
@@ -663,15 +650,15 @@ describe("Export customer & Laporan Bulanan (PRD §7.5, §7.7, §16)", () => {
 // ---------------------------------------------------------------------------
 
 describe("Pengaturan (PRD §11.7, §16)", () => {
-  test("batas UAT & sign MoU berlaku untuk tahap baru; tahap berjalan tetap nilai lama; tercatat sebelum → sesudah", async () => {
+  test("batas UAT & penyusunan ruang lingkup berlaku untuk tahap baru; tahap berjalan tetap nilai lama; tercatat sebelum → sesudah", async () => {
     const sa = await viewer("admin");
     const sla = await m.getSetting("sla");
-    await m.updateSetting("sla", { ...sla, uatDays: 3, mouSignDays: 4 }, m.actorOf(sa));
+    await m.updateSetting("sla", { ...sla, uatDays: 3, scopeDraftDays: 2 }, m.actorOf(sa));
     const [log] = await m.db.select().from(m.schema.auditLogs).where(eq(m.schema.auditLogs.entity, "settings.sla")).orderBy(desc(m.schema.auditLogs.id)).limit(1);
     assert.equal(log.actorId, sa.id);
     assert.equal((log.oldValue as { uatDays: number }).uatDays, 5);
     assert.equal((log.newValue as { uatDays: number }).uatDays, 3);
-    assert.equal((log.newValue as { mouSignDays: number }).mouSignDays, 4);
+    assert.equal((log.newValue as { scopeDraftDays: number }).scopeDraftDays, 2);
 
     const cal = await m.wc.loadCalendar();
     const day = m.wc.dayMinutes(cal);
@@ -684,27 +671,26 @@ describe("Pengaturan (PRD §11.7, §16)", () => {
     assert.equal(uat.targetMinutes, 3 * day);
   });
 
-  test("batas mandays tanda tangan MoU diubah (5 → 7): MoU 6 md cukup ditandatangani PIC; sign MoU 4 HK", async () => {
+  test("penyusunan & pengingat ruang lingkup dari Pengaturan; mandays oleh developer → Under Development tanpa persetujuan customer", async () => {
     const sa = await viewer("admin");
-    const mouCfg = await m.getSetting("mou");
-    await m.updateSetting("mou", { ...mouCfg, picMaxMandays: 7 }, m.actorOf(sa));
-    const [log] = await m.db.select().from(m.schema.auditLogs).where(eq(m.schema.auditLogs.entity, "settings.mou")).orderBy(desc(m.schema.auditLogs.id)).limit(1);
-    assert.deepEqual([(log.oldValue as { picMaxMandays: number }).picMaxMandays, (log.newValue as { picMaxMandays: number }).picMaxMandays], [5, 7]);
-
+    const sla = await m.getSetting("sla");
+    await m.updateSetting("sla", { ...sla, scopeReminderDays: 10 }, m.actorOf(sa));
     const [sari, dimas, rina] = [await viewer("sari"), await viewer("dimas"), await viewer("rina.o")];
+    const day = m.wc.dayMinutes(await m.wc.loadCalendar());
     const t = await newTicketInAnalysis("rina.o", { moduleId: modId.Overtime, type: "CR", description: "Tambah approval HR untuk lembur hari libur", expectedResult: "Lembur hari libur butuh approval HR" });
     await m.tickets.decide(sari, t.id, { classification: "CR" });
-    const mou = await m.mou.createMou(sari, [t.id]);
-    const [item] = await m.db.select().from(m.schema.mouItems).where(eq(m.schema.mouItems.mouId, mou.id));
-    await m.mou.updateItem(dimas, item.id, { mandays: 6, scheduleStart: "2027-01-04", scheduleEnd: "2027-01-12" });
-    const sent = await m.mou.sendMou(sari, mou.id);
-    assert.equal(sent.signerRole, "pic");
-    const day = m.wc.dayMinutes(await m.wc.loadCalendar());
-    const [timer] = await m.db.select().from(m.schema.slaTimers).where(and(eq(m.schema.slaTimers.ticketId, t.id), eq(m.schema.slaTimers.kind, "mou_sign"), isNull(m.schema.slaTimers.completedAt)));
-    assert.equal(timer.targetMinutes, 4 * day);
-    const r = await m.mou.signMou(rina, mou.id, { decision: "approve" });
-    assert.equal(r.status, "signed");
-    assert.equal((await ticket(t.number)).status, "IN_DEVELOPMENT");
+    const timerOf = async (kind: "scope_draft" | "scope_approval") =>
+      (await m.db.select().from(m.schema.slaTimers).where(and(eq(m.schema.slaTimers.ticketId, t.id), eq(m.schema.slaTimers.kind, kind), isNull(m.schema.slaTimers.completedAt))))[0];
+    assert.equal((await timerOf("scope_draft")).targetMinutes, 2 * day, "penyusunan ruang lingkup 2 HK (nilai baru)");
+    await m.scope.submitScope(sari, t.id, { inScope: ["Approval HR untuk lembur di hari libur"], outOfScope: [] });
+    assert.equal((await timerOf("scope_approval")).targetMinutes, 10 * day, "pengingat tiap 10 HK");
+    assert.equal(await timerOf("scope_draft"), undefined);
+    await m.scope.decideScope(rina, t.id, { decision: "approve" });
+    const r = await m.scope.setMandays(dimas, t.id, { mandays: 1.5, scheduleStart: "2027-01-04", scheduleEnd: "2027-01-05" });
+    assert.equal(r.status, "started");
+    const after = await ticket(t.number);
+    assert.equal(after.status, "IN_DEVELOPMENT");
+    assert.equal(Number(after.mandays), 1.5);
   });
 
   test("saldo awal, periode & aturan sisa kredit dari Pengaturan dipakai saat pergantian periode", async () => {
@@ -726,7 +712,7 @@ describe("Pengaturan (PRD §11.7, §16)", () => {
 });
 
 describe("Audit Log (PRD §11.8, §16)", () => {
-  test("status tiket, MoU, kredit, Release, API key, Pengaturan & master data tercatat dengan nilai sebelum & sesudah", async () => {
+  test("status tiket, ruang lingkup CR, kredit, Release, API key, Pengaturan & master data tercatat dengan nilai sebelum & sesudah", async () => {
     const sa = await viewer("admin");
     const [mod] = await m.db.select().from(m.schema.modules).where(eq(m.schema.modules.name, "Canteen"));
     await m.admin.saveModule(sa, { id: mod.id, name: "Canteen", keywords: [...mod.keywords, "katering"] });
@@ -742,7 +728,8 @@ describe("Audit Log (PRD §11.8, §16)", () => {
       assert.ok(hit.some((l) => l.oldValue != null && l.newValue != null), `${label}: sebelum & sesudah`);
     };
     has("status tiket", (l) => l.module === "Tiket" && !!(l.oldValue as { status?: string } | null)?.status);
-    has("MoU (tanda tangan)", (l) => l.module === "MoU" && l.action === "approve");
+    has("ruang lingkup CR (persetujuan)", (l) => l.module === "Ruang Lingkup CR" && l.action === "approve");
+    has("mandays developer", (l) => l.module === "Ruang Lingkup CR" && l.entity === "ticket");
     has("kredit (top-up/alokasi/potong)", (l) => l.module === "Kredit");
     has("Release", (l) => l.module === "Release" && l.action === "approve");
     has("API key", (l) => l.entity === "api_key");
@@ -752,7 +739,7 @@ describe("Audit Log (PRD §11.8, §16)", () => {
     has("master data hari libur", (l) => l.entity === "holiday");
     assert.ok(logs.some((l) => l.entity === "import_batch" && l.action === "delete"), "import batch (buat & batal)");
     // Perubahan otomatis tercatat sebagai Sistem.
-    assert.ok(logs.some((l) => l.actorId === null && l.actorName === "Sistem" && l.module === "MoU"));
+    assert.ok(logs.some((l) => l.actorId === null && l.actorName === "Sistem" && l.module === "Kredit"));
   });
 
   test("Audit Log hanya-baca: tidak ada jalur ubah/hapus selain retensi 2 tahun", () => {
@@ -819,9 +806,9 @@ describe("Hapus tiket - soft delete + alasan, Super Admin / L4 (PRD §12.6 kolom
     assert.ok(JSON.stringify(log.oldValue).includes("NEW"), "nilai sebelum");
   });
 
-  test("tiket yang sudah masuk Kanban / MoU / Release tidak bisa dihapus", async () => {
+  test("tiket yang sudah masuk Kanban / ruang lingkup CR / Release tidak bisa dihapus", async () => {
     const t = await newTicketInAnalysis("budi.s", { moduleId: modId.Training, type: "BUG", description: "Sertifikat training tidak tercetak", expectedResult: "Sertifikat tercetak" });
     await m.tickets.decide(await viewer("sari"), t.id, { classification: "BUG" });
-    await assert.rejects(async () => m.tickets.deleteTicket(await viewer("admin"), t.id, "seharusnya tidak bisa dihapus"), /Kanban, MoU, atau Release/);
+    await assert.rejects(async () => m.tickets.deleteTicket(await viewer("admin"), t.id, "seharusnya tidak bisa dihapus"), /Kanban, ruang lingkup CR, atau Release/);
   });
 });

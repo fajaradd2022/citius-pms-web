@@ -83,7 +83,7 @@
     "decideBugTitle": "Set {number} as a Bug?",
     "decideCrTitle": "Set {number} as a CR?",
     "decideBugDesc": "Status becomes Under Development and a Kanban card is created automatically in To Do.",
-    "decideCrDesc": "Status becomes MoU drafting (MOU_DRAFTING) and the MoU drafting timer starts.",
+    "decideCrDesc": "Status becomes scope drafting (SCOPE_DRAFTING) and the scope drafting timer starts.",
     "baselineLabel": "Baseline / CR Reference",
     "baselinePlaceholder": "E.g. Baseline v1.0 – SLP §3.2",
     "decideBug": "Set as Bug",
@@ -104,10 +104,6 @@
     "reasonLabel": "Reason",
     "cancelCrPlaceholder": "Reason for cancelling the CR…",
     "cancelCr": "Cancel CR",
-    "closeCrTitle": "Close (terminate) CR {number}?",
-    "closeCrDesc": "Work stops; the card moves to Done with the Terminated label and used credit is deducted according to progress.",
-    "closeCrPlaceholder": "Reason for terminating the CR…",
-    "closeCrAck": "I understand a terminated CR cannot be resumed.",
     "closeCr": "Close CR",
     "sideIssue": "DSSP-side issue",
     "sideIssueHint": "DSSP-side issue (SLA paused)",
@@ -146,7 +142,6 @@
     "detail": "Details",
     "followUp": "Follow up",
     "analysis": "Developer Analysis",
-    "mou": "MoU {number}",
     "cancelIcon": "Cancel",
     "cancelTitle": "Cancel ticket {number}?",
     "cancelDesc": "A cancelled ticket is no longer processed. The reporter is notified.",
@@ -156,17 +151,14 @@
     "cancelled": "Ticket cancelled",
     "deleteIcon": "Delete",
     "deleteTitle": "Delete ticket {number}?",
-    "deleteDesc": "The ticket is hidden from all lists & reports (soft delete) and recorded in the Audit Log. Only for duplicate / test tickets that are not yet in Kanban, an MoU or a Release.",
+    "deleteDesc": "The ticket is hidden from all lists & reports (soft delete) and recorded in the Audit Log. Only for duplicate / test tickets that are not yet in Kanban, a CR scope or a Release.",
     "deleteLabel": "Reason for deletion",
     "deletePlaceholder": "E.g. duplicate of C-2612/0031 / test data…",
     "deleteConfirm": "Delete Ticket",
     "deleted": "Ticket deleted",
     "deletedDesc": "Recorded in the Audit Log.",
-    "mouCreated": "MoU {number} created",
     "selected": "{count, plural, one {# ticket} other {# tickets}} selected",
     "selectedCr": "{count, plural, one {# CR ticket} other {# CR tickets}} selected",
-    "mouOnly": "Only CR tickets with status MOU_DRAFTING and no MoU yet",
-    "createMou": "Create MoU from selection",
     "createRelease": "Create Release from selection",
     "clearSelection": "Clear selection",
     "selectAll": "Select all on this page",
@@ -191,7 +183,6 @@
       "pj": "Assignee",
       "durasi": "Age",
       "sla": "SLA",
-      "mou": "MoU No.",
       "release": "Release No.",
       "mandays": "Mandays",
       "pelapor": "Reporter",
@@ -204,8 +195,7 @@
     "exportName": "My Tasks",
     "kind": {
       "card": "Board",
-      "ticket": "Ticket",
-      "mou": "MoU"
+      "ticket": "Ticket"
     },
     "state": {
       "breached": "Overdue",
@@ -232,13 +222,10 @@
       "respond": "First response",
       "classify": "Classify / answer",
       "analysis": "Analyse vs Baseline",
-      "mouScope": "Draft MoU scope",
-      "mouMandays": "Fill in MoU mandays & schedule",
+      "scope": "Draft the CR scope",
+      "mandays": "Set mandays & schedule",
       "dispute": "Decide dispute",
-      "card": "Work on card",
-      "reviewMou": "Review MoU"
-    },
-    "mouRejected": "MoU {number} not approved",
-    "mouRejectedHint": "Revise or escalate to L4"
+      "card": "Work on card"
+    }
   }
 }

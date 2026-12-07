@@ -11,21 +11,19 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import type { customerHome } from "@/server/services/reports";
 import type { TicketListItem } from "@/server/services/ticket-query";
-import type { MouListRow } from "@/components/customer/MouStatus";
 import type { UatInfo } from "@/server/services/customer-extra";
 import type { listReleases } from "@/server/services/release";
 
 /**
  * C-D01 · Beranda Customer
  * Sumber: design-mockup-dssp.pen › 01 Desktop Customer (node BjXDz), 1440x1066 px.
- * Data: `customerHome` (jumlah, menunggu tindakan, kredit - hanya bila diizinkan), MoU menunggu TTD, tiket aktif per chip.
+ * Data: `customerHome` (jumlah, menunggu tindakan, kredit - hanya bila diizinkan), ruang lingkup CR menunggu persetujuan, tiket aktif per chip.
  */
 export type HomeTab = "all" | "action" | "dev" | "release";
 
 export type CD01Props = {
   userName: string;
   home: Awaited<ReturnType<typeof customerHome>>;
-  mous: MouListRow[];
   uat: Record<number, UatInfo>;
   createdThisMonth: number;
   tab: HomeTab;
@@ -69,16 +67,10 @@ export default function CD01BerandaCustomer(p: CD01Props) {
   const f = useCustomerFmt();
   const no = (n: string) => encodeURIComponent(n);
   const cards: ActionCard[] = [
-    ...p.mous.map((m) => ({
-      key: `mou-${m.id}`,
-      icon: FilePenLineIcon,
-      kind: m.canSign ? t("card.mouReady") : t("card.mouWaiting"),
-      ref: m.number,
-      title: t("card.mouSummary", { count: m.itemCount, total: f.md(m.totalMandays) }),
-      meta: m.signDueAt ? t("card.signDue", { date: f.longDate(m.signDueAt) }) : t("card.waitingApproval"),
-      cta: m.canSign ? t("card.sign") : t("card.viewMou"),
-      href: `/c-d05?no=${no(m.number)}`,
-    })),
+    // Ruang lingkup CR diajukan tim - disetujui 1 klik di kartu Ruang Lingkup pada Diskusi tiket (tanpa batas waktu).
+    ...home.awaiting
+      .filter((x) => x.status === "SCOPE_WAITING_APPROVAL")
+      .map((x) => ({ key: `t-${x.id}`, icon: FilePenLineIcon, kind: t("card.scopeWaiting"), ref: x.number, title: x.title, meta: x.followUpNote ? sys(x.followUpNote) : t("card.waitingApproval"), cta: t("card.reviewScope"), href: `/c-d04?no=${no(x.number)}#scope` })),
     ...home.awaiting
       .filter((x) => x.status === "NEED_INFO")
       .map((x) => ({ key: `t-${x.id}`, icon: MessageCircleIcon, kind: t("card.needInfo"), ref: x.number, title: x.title, meta: t("card.askedAgo", { ago: f.ago(x.updatedAt) }), cta: t("card.answer"), href: `/c-d04?no=${no(x.number)}` })),
@@ -98,11 +90,6 @@ export default function CD01BerandaCustomer(p: CD01Props) {
         };
       }),
   ];
-  // MoU yang tiketnya tidak terlihat di daftar MoU (mis. tanpa izin MoU) tetap ditampilkan per tiket.
-  if (!p.mous.length) {
-    for (const x of home.awaiting.filter((a) => a.status === "MOU_WAITING_SIGN"))
-      cards.unshift({ key: `t-${x.id}`, icon: FilePenLineIcon, kind: t("card.mouWaiting"), ref: x.number, title: x.title, meta: sys(x.followUpNote), cta: t("card.viewTicket"), href: `/c-d04?no=${no(x.number)}` });
-  }
   const credit = home.credit;
   const usedPct = credit && credit.total > 0 ? Math.min(100, Math.round((credit.used / credit.total) * 100)) : 0;
   const firstName = p.userName.split(/\s+/)[0];

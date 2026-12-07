@@ -6,7 +6,7 @@ import { actorOf } from "@/server/access";
 import { db } from "@/server/db";
 import * as B from "@/server/services/board";
 import { topUp } from "@/server/services/credit";
-import * as M from "@/server/services/mou";
+import * as S from "@/server/services/scope";
 import * as R from "@/server/services/release";
 
 // --- Board Kanban (PRD §9) ---------------------------------------------------
@@ -79,49 +79,47 @@ export async function deleteColumnAction(columnId: number) {
   return run(async () => B.deleteColumn(await requireViewer(), columnId));
 }
 
-// --- MoU (PRD §11.1–11.2) -----------------------------------------------------
+// --- Ruang lingkup CR di tiket (PRD v1.7 §11.1–11.2) ------------------------------
 
-export async function createMouAction(ticketIds: number[]) {
+export async function saveScopeDraftAction(ticketId: number, input: S.ScopeInput) {
   return run(async () => {
-    const m = await M.createMou(await requireViewer(), ticketIds);
-    return { id: m.id, number: m.number };
+    await S.saveScopeDraft(await requireViewer(), ticketId, input);
   });
 }
 
-export async function addMouTicketsAction(mouId: number, ticketIds: number[]) {
-  return run(async () => M.addTickets(await requireViewer(), mouId, ticketIds));
+export async function submitScopeAction(ticketId: number, input: S.ScopeInput) {
+  return run(async () => {
+    await S.submitScope(await requireViewer(), ticketId, input);
+  });
 }
 
-export async function removeMouTicketAction(mouId: number, ticketId: number) {
-  return run(async () => M.removeTicket(await requireViewer(), mouId, ticketId));
+export async function editScopeAction(ticketId: number, input: S.ScopeInput & { editNote: string }) {
+  return run(async () => {
+    const r = await S.editScope(await requireViewer(), ticketId, input);
+    return { reapprove: r.reapprove };
+  });
 }
 
-export async function updateMouItemAction(itemId: number, patch: Parameters<typeof M.updateItem>[2]) {
-  return run(async () => M.updateItem(await requireViewer(), itemId, patch));
+export async function decideScopeAction(ticketId: number, decision: "approve" | "request_revision" | "cancel_approval", reason?: string) {
+  return run(async () => {
+    await S.decideScope(await requireViewer(), ticketId, { decision, reason });
+  });
 }
 
-export async function updateMouTermsAction(mouId: number, terms: string) {
-  return run(async () => M.updateTerms(await requireViewer(), mouId, terms));
+export async function setMandaysAction(ticketId: number, input: { mandays: number; scheduleStart: string; scheduleEnd: string }) {
+  return run(async () => S.setMandays(await requireViewer(), ticketId, input));
 }
 
-export async function sendMouAction(mouId: number) {
-  return run(async () => M.sendMou(await requireViewer(), mouId));
+export async function escalateScopeDisputeAction(ticketId: number, note: string) {
+  return run(async () => {
+    await S.escalateScopeDispute(await requireViewer(), ticketId, note);
+  });
 }
 
-export async function signMouAction(mouId: number, decision: "approve" | "reject", reason?: string) {
-  return run(async () => M.signMou(await requireViewer(), mouId, { decision, reason }));
-}
-
-export async function reviseMouAction(mouId: number) {
-  return run(async () => M.reviseMou(await requireViewer(), mouId));
-}
-
-export async function escalateDisputeAction(mouId: number) {
-  return run(async () => M.escalateDispute(await requireViewer(), mouId));
-}
-
-export async function resolveDisputeAction(mouId: number, outcome: "resend" | "revise" | "close", note: string) {
-  return run(async () => M.resolveDispute(await requireViewer(), mouId, { outcome, note }));
+export async function resolveScopeDisputeAction(ticketId: number, outcome: "approve" | "revise" | "close", note: string) {
+  return run(async () => {
+    await S.resolveScopeDispute(await requireViewer(), ticketId, { outcome, note });
+  });
 }
 
 // --- Kredit (PRD §11.4) ------------------------------------------------------
@@ -130,8 +128,8 @@ export async function topUpAction(input: { orgId: number; mandays: number; refer
   return run(async () => {
     const v = await requireViewer();
     await topUp(v, input);
-    // Saldo bertambah → MoU yang menunggu kredit diproses (urut terlama).
-    await db.transaction((tx) => M.processWaitingCredit(tx, input.orgId, actorOf(v)));
+    // Saldo bertambah → CR yang menunggu kredit diproses (urut terlama).
+    await db.transaction((tx) => S.processWaitingCredit(tx, input.orgId, actorOf(v)));
   });
 }
 

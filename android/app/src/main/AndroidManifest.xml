@@ -22,7 +22,7 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
 
-            <!-- Android App Links (PRD §10.5): link WA https://<host>/t/…, /mou/…, /board, /tugas, /tiket, /rilis/…
+            <!-- Android App Links (PRD §10.5): link WA https://<host>/t/…, /board, /tugas, /tiket, /rilis/…
                  langsung terbuka di aplikasi. Diverifikasi lewat https://<host>/.well-known/assetlinks.json
                  (sidik jari SHA-256 sertifikat penandatangan APK). Host = properti Gradle PMS_HOST. -->
             <intent-filter android:autoVerify="true">
@@ -32,7 +32,6 @@
                 <data android:scheme="https" />
                 <data android:host="${appLinkHost}" />
                 <data android:pathPrefix="/t/" />
-                <data android:pathPrefix="/mou/" />
                 <data android:pathPrefix="/rilis/" />
                 <data android:path="/board" />
                 <data android:path="/tugas" />

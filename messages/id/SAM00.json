@@ -7,7 +7,6 @@
   "hint": "Kelola Master Data, Pengaturan, dan Audit Log lewat menu ⋮ di kanan atas.",
   "menu": {
     "account": "Akun",
-    "mou": "MoU",
     "credit": "Kredit Mandays",
     "release": "Release",
     "reports": "Laporan",
@@ -15,5 +14,5 @@
     "settings": "Pengaturan",
     "auditLog": "Audit Log"
   },
-  "tiles": { "tasks": "Tugas saya", "inbox": "Tiket baru", "mou": "MoU proses" }
+  "tiles": { "tasks": "Tugas saya", "inbox": "Tiket baru", "unread": "Notifikasi baru" }
 }

@@ -5,11 +5,8 @@
   "workHours": {
     "info": "Jam kerja & hari libur dipakai untuk menghitung semua SLA (jam kerja / HK). Perubahan berlaku untuk tahap yang dimulai setelah disimpan."
   },
-  "mou": {
-    "info": "Aturan penandatangan memakai TOTAL mandays MoU (semua item CR)."
-  },
   "credit": {
-    "info": "Saldo kredit dicek terhadap total MoU. Mandays MoU tetap terhitung di saldo tersedia sampai rilis dipublish."
+    "info": "Saldo kredit dicek saat developer menetapkan mandays CR (ALOKASI CR). Mandays tetap terhitung di saldo tersedia sampai rilis dipublish."
   },
   "ticket": {
     "info": "Kata kunci dipakai untuk menebak Jenis permintaan di halaman Buat Tiket. Customer tetap bisa mengubahnya di Kartu Ringkasan."

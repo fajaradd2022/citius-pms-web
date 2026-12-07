@@ -16,9 +16,8 @@ export default async function Page() {
   const upcoming = holidays.filter((h) => h.date >= today).length;
   const kw = s.ticket.typeKeywords;
   const summary: SettingsSummary = {
-    sla: { responseMinutes: s.sla.responseMinutes, classifyDays: s.sla.classifyDays, uatDays: s.sla.uatDays, bugFixConfigured: s.sla.bugFix.configured },
+    sla: { responseMinutes: s.sla.responseMinutes, classifyDays: s.sla.classifyDays, scopeDraftDays: s.sla.scopeDraftDays, uatDays: s.sla.uatDays, bugFixConfigured: s.sla.bugFix.configured },
     workHours: { days: s.workHours.days, start: s.workHours.start, end: s.workHours.end, upcomingHolidays: upcoming },
-    mou: { picMaxMandays: s.mou.picMaxMandays },
     credit: { initialMandays: s.credit.initialMandays, period: s.credit.period, remainder: s.credit.remainder, carryMax: s.credit.carryMax },
     ticket: { keywords: kw.BUG.length + kw.CR.length + kw.QUESTION.length, synonyms: Object.keys(s.ticket.synonyms).length },
     whatsapp: { groupSet: !!s.whatsapp.groupChatId, reminderStart: s.whatsapp.reminderStart, reminderEnd: s.whatsapp.reminderEnd },

@@ -10,7 +10,6 @@ import {
   ChevronRightIcon,
   DatabaseIcon,
   EllipsisVerticalIcon,
-  FilePenLineIcon,
   HistoryIcon,
   LogOutIcon,
   RocketIcon,
@@ -46,7 +45,6 @@ export function SAMenu({ today }: { today: string }) {
   const allowed = (f?: FeatureKey | FeatureKey[]) => !f || (Array.isArray(f) ? f.some((x) => can(x)) : can(f));
   const teamItems: Item[] = [
     { label: t("menu.account"), href: "/t-m07", icon: UserRoundIcon },
-    { label: t("menu.mou"), href: "/t-m09", icon: FilePenLineIcon, feature: "mou", badge: counts?.mou },
     { label: t("menu.credit"), href: "/t-m10", icon: WalletIcon, feature: "credit" },
     { label: t("menu.release"), href: "/t-m11", icon: RocketIcon, feature: "release" },
     { label: t("menu.reports"), href: "/t-m13", icon: ChartColumnIcon, feature: "reports" },
@@ -62,7 +60,7 @@ export function SAMenu({ today }: { today: string }) {
   const tiles = [
     { n: counts?.tasks ?? 0, label: t("tiles.tasks"), href: "/t-m01", cls: "bg-info-tint text-info-dark" },
     { n: counts?.inbox ?? 0, label: t("tiles.inbox"), href: "/t-m02", cls: "bg-primary-tint text-danger-dark" },
-    { n: counts?.mou ?? 0, label: t("tiles.mou"), href: "/t-m09", cls: "bg-purple-tint text-[#5B21B6]" },
+    { n: counts?.unread ?? 0, label: t("tiles.unread"), href: "/t-m16", cls: "bg-purple-tint text-[#5B21B6]" },
   ];
 
   return (

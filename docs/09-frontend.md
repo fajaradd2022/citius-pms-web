@@ -19,7 +19,7 @@ pengujian [11-testing.md](11-testing.md) · Android [12-android.md](12-android.m
 
 ## 1. Routing: route group & URL
 
-Setiap layar mockup punya URL datar sesuai kodenya (`C-D03` → `/c-d03`, `T-D07a` → `/t-d07a`,
+Setiap layar mockup punya URL datar sesuai kodenya (`C-D03` → `/c-d03`, `T-D09a` → `/t-d09a`,
 `SA-M17` → `/sa-m17`). Route group (folder dalam kurung) tidak muncul di URL; fungsinya hanya memilih
 **layout** yang membungkus halaman.
 
@@ -30,7 +30,11 @@ Setiap layar mockup punya URL datar sesuai kodenya (`C-D03` → `/c-d03`, `T-D07
 | [`(mobile)`](../src/app/(mobile)/layout.tsx) | `c-m00`…`c-m18`, `t-m01`…`t-m17b`, `sa-m00`…`sa-m18` | `AppShell kind="mobile"` + `MobileFrame` | `MobileScroll` |
 | [`(patterns)`](../src/app/(patterns)/layout.tsx) | `p-01` … `p-05` (spesifikasi pola mockup) | `notFound()` bila `NODE_ENV === "production"` | – |
 | `(screens)` | `c-d00` (mockup login desktop) | – (halaman memakai `ScreenFrame`) | – |
-| `(links)` | `/t/[slug]`, `/mou/[number]`, `/rilis/[version]`, `/board`, `/tugas`, `/tiket` | – (hanya `redirect`) | – |
+| `(links)` | `/t/[slug]`, `/rilis/[version]`, `/board`, `/tugas`, `/tiket` | – (hanya `redirect`) | – |
+
+Layar MoU (C-D05, C-D08, C-M08, C-M14, T-D07, T-D07a, T-M09, T-M15, T-D11c, SA-M09) dan `/mou/[number]` dihapus di
+PRD v1.7 tanpa redirect (URL lama → 404). Ruang lingkup CR tampil sebagai kartu di Diskusi detail tiket
+(C-D04 / C-M07 / T-D03 / T-M17) dengan data `getTicketDetail().scope` dan tombol dari `actions` / `team.actions`.
 
 Halaman di luar group:
 
@@ -327,7 +331,7 @@ Ketiganya ada di [`TopbarControls.tsx`](../src/components/layout/TopbarControls.
 
 | Komponen | Tab | FAB |
 | --- | --- | --- |
-| `CustomerTabBar` | `CUSTOMER_TABS`: Beranda `/c-m02`, Tiket `/c-m06` (badge `ticketsAction`), MoU `/c-m14` (`mou`), UAT `/c-m15` (`uat`) | `+` → `/c-m03`, tampil bila `perms.tickets.create` |
+| `CustomerTabBar` | `CUSTOMER_TABS`: Beranda `/c-m02`, Tiket `/c-m06` (badge `ticketsAction`, termasuk ruang lingkup CR yang menunggu persetujuan), UAT `/c-m15` (`uat`) | `+` → `/c-m03`, tampil bila `perms.tickets.create` |
 | `TimTabBar` | `TIM_TABS`: Dashboard `/t-m14`, Tugas `/t-m01` (`tasks`), Tiket `/t-m02` (`inbox`), Board `/t-m03` | – |
 
 Tab tanpa izin Lihat disembunyikan; prop `active` (kunci tab, mis. `"Tiket"`) menandai tab aktif - di mobile
@@ -344,7 +348,7 @@ Tab tanpa izin Lihat disembunyikan; prop `active` (kunci tab, mis. `"Tiket"`) me
 [`src/components/app/app-context.tsx`](../src/components/app/app-context.tsx):
 
 ```ts
-export type NavCounts = { tickets: number; ticketsAction: number; mou: number; uat: number; inbox: number; tasks: number; unread: number };
+export type NavCounts = { tickets: number; ticketsAction: number; uat: number; inbox: number; tasks: number; unread: number };
 export type AppState = (AppSession & { counts: NavCounts }) | null;
 ```
 
@@ -428,7 +432,7 @@ export type ConfirmSpec = {
 
 - `reason` → textarea wajib; tombol konfirmasi nonaktif sampai `text.trim().length >= (min ?? 10)`.
   `presets` menampilkan chip alasan cepat yang mengisi textarea.
-- `ack` → kotak centang wajib sebelum tombol aktif (Publish Rilis, Kirim MoU).
+- `ack` → kotak centang wajib sebelum tombol aktif (mis. Publish Rilis).
 - `onConfirm(text)` harus mengembalikan `Promise<ActionResult>`; dialog **hanya menutup bila `ok`** - pada
   galat, toast dari `useAction` tampil dan dialog tetap terbuka.
 - `ConfirmButton` = tombol pemicu + dialog dalam satu komponen (pola paling umum); `ConfirmDialog` bila
@@ -550,14 +554,14 @@ Semua tabel memakai tiga komponen di [`src/components/data-table/`](../src/compo
 └────────────────────────────────────────────────────────────────────────────┘
 ```
 
-Urutan tombol tetap (PRD §12.6a); aksi khusus tabel (Import, Buat MoU dari terpilih, …) masuk prop `actions`.
+Urutan tombol tetap (PRD §12.6a); aksi khusus tabel (Import, aksi massal, …) masuk prop `actions`.
 Baris dibungkus `data-table-scroll` agar tabel lebar menggulir di dalam kartu, bukan halaman (PRD §12.7).
 
 ### 8.1 `TableToolbar`: mode server vs mode klien
 
 | | Mode server (`server={…}`) | Mode klien (`exportTable={…}` + `onSearch`) |
 | --- | --- | --- |
-| Kapan | Data dipaginasi & dicari di server (tiket, audit, ledger, MoU, release, user, …) | Semua baris sudah dimuat di browser (Tugas Saya, Modul, API key) |
+| Kapan | Data dipaginasi & dicari di server (tiket, audit, ledger, release, user, …) | Semua baris sudah dimuat di browser (Tugas Saya, Modul, API key) |
 | Pencarian | Ditulis ke URL `?q=` (`router.replace`, `page` dihapus); page server menjalankan query | `onSearch(parsed)` dipanggil; komponen menyaring sendiri dengan `rowMatches()` |
 | Show rows | `?size=` (10 = default, tidak ditulis) | `pageSize` + `onPageSizeChange` |
 | Info multi | `found = server.total`, `missing = server.notFound` | Tanpa angka "ditemukan" (`found = -1`) |
@@ -599,7 +603,7 @@ tersembunyi dibuang dan sisanya dikirim sebagai `cols=key1,key2`. Contoh dari
 klien: kata kunci aktif) + `view`, `sort`, `dir` dari URL (kecuali `view=desktop|mobile`, itu pilihan
 perangkat) + `server.params` + `cols`. Endpoint mengekspor **seluruh** hasil filter, bukan hanya halaman aktif.
 Daftar `table` yang didukung = `case` di `buildExport()` ([`src/server/exports.ts`](../src/server/exports.ts)):
-`tickets`, `audit`, `ledger`, `mous`, `releases`, `users`, `sla-report`, `monthly`, `tasks`, `cards`, `modules`,
+`tickets`, `audit`, `ledger`, `releases`, `users`, `sla-report`, `monthly`, `tasks`, `cards`, `modules`,
 `api-keys`. Detail endpoint: [08-api-dan-webhook.md](08-api-dan-webhook.md).
 
 ### 8.2 Aturan pencarian

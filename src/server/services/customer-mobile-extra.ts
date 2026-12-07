@@ -3,7 +3,7 @@ import { db, schema } from "@/server/db";
 import { can, isCustomer, requirePermission, type Viewer } from "@/server/access";
 import { ForbiddenError } from "@/server/errors";
 import { getBalance } from "@/server/services/credit";
-import { listMous } from "@/server/services/mou";
+import { mayDecideScope } from "@/server/services/scope";
 import { listTickets, type TicketListItem } from "@/server/services/ticket-query";
 import { dayMinutes, loadCalendar, workMinutesBetween } from "@/server/work-calendar";
 
@@ -84,18 +84,18 @@ export async function uatHistory(v: Viewer, limit = 20) {
   return out;
 }
 
-/** Rincian "Perlu tindakan Anda" (Butuh Info · MoU · UAT) untuk organisasi customer. */
+/** Rincian "Perlu tindakan Anda" (Butuh Info · Ruang Lingkup · UAT) untuk organisasi customer. */
 export async function actionBreakdown(v: Viewer) {
   assertCustomer(v);
   const [r] = await db
     .select({
       needInfo: sql<number>`count(*) filter (where ${schema.tickets.status} = 'NEED_INFO')::int`,
-      mou: sql<number>`count(*) filter (where ${schema.tickets.status} = 'MOU_WAITING_SIGN')::int`,
+      scope: sql<number>`count(*) filter (where ${schema.tickets.status} = 'SCOPE_WAITING_APPROVAL')::int`,
       uat: sql<number>`count(*) filter (where ${schema.tickets.status} = 'UAT')::int`,
     })
     .from(schema.tickets)
     .where(and(eq(schema.tickets.orgId, v.orgId), isNull(schema.tickets.deletedAt)));
-  return { ...r, total: r.needInfo + r.mou + r.uat };
+  return { ...r, total: r.needInfo + r.scope + r.uat };
 }
 
 /** Tren tiket N bulan terakhir s.d. `endYm` (dasar: Tgl Lapor, sama dengan Laporan Bulanan) - tanpa SLA. */
@@ -126,22 +126,6 @@ export async function monthlyTrend(v: Viewer, endYm: string, months = 6) {
   });
 }
 
-/** Nama penandatangan (keputusan setuju terakhir) per MoU - untuk kartu "Disetujui Budi · tanggal". */
-export async function mouApprovers(v: Viewer, mouIds: number[]) {
-  assertCustomer(v);
-  requirePermission(v, "mou", "view");
-  if (!mouIds.length) return {} as Record<number, { name: string; at: string }>;
-  const rows = await db
-    .select({ mouId: schema.mouSignatures.mouId, name: schema.mouSignatures.signerName, at: schema.mouSignatures.signedAt })
-    .from(schema.mouSignatures)
-    .innerJoin(schema.mous, eq(schema.mous.id, schema.mouSignatures.mouId))
-    .where(and(inArray(schema.mouSignatures.mouId, mouIds), eq(schema.mouSignatures.decision, "approve"), eq(schema.mous.orgId, v.orgId)))
-    .orderBy(desc(schema.mouSignatures.signedAt));
-  const out: Record<number, { name: string; at: string }> = {};
-  for (const r of rows) if (!out[r.mouId]) out[r.mouId] = { name: r.name, at: r.at.toISOString() };
-  return out;
-}
-
 /** Saldo kredit organisasi - hanya untuk role dengan izin Kredit → Lihat (Approver, PRD §11.4). */
 export async function customerCredit(v: Viewer) {
   assertCustomer(v);
@@ -150,49 +134,41 @@ export async function customerCredit(v: Viewer) {
 }
 
 /**
- * Kartu "Perlu tindakan Anda" (Beranda & menu ⋮, PRD §12.3): MoU menunggu tanda tangan, tiket Butuh Info,
+ * Kartu "Perlu tindakan Anda" (Beranda & menu ⋮, PRD §12.3): ruang lingkup CR menunggu persetujuan, tiket Butuh Info,
  * tiket Siap Dicek (UAT) beserta sisa hari kerja UAT.
  */
 export async function actionItems(v: Viewer): Promise<ActionItem[]> {
   assertCustomer(v);
-  const [mous, tickets] = await Promise.all([
-    can(v, "mou", "view") ? listMous(v, { status: ["waiting_sign"] }) : Promise.resolve([]),
-    can(v, "tickets", "view") ? listTickets(v, { status: ["NEED_INFO", "UAT"], size: 20, sort: "updatedAt", dir: "desc" }) : Promise.resolve({ rows: [] as TicketListItem[] }),
-  ]);
+  const tickets = can(v, "tickets", "view")
+    ? await listTickets(v, { status: ["SCOPE_WAITING_APPROVAL", "NEED_INFO", "UAT"], size: 30, sort: "updatedAt", dir: "desc" })
+    : { rows: [] as TicketListItem[] };
   const uat = tickets.rows.filter((t) => t.status === "UAT");
   const deadlines = await uatDeadlines(v, uat.map((t) => t.id));
-  const items: ActionItem[] = mous.map((m) => ({
-    kind: "mou",
-    key: `mou-${m.id}`,
-    number: m.number,
-    title: "",
-    mou: { itemCount: m.itemCount, mandays: Number(m.totalMandays ?? 0) },
-    href: `/c-m08?no=${encodeURIComponent(m.number)}`,
-    canSign: m.canSign,
-    signerRole: m.signerRole === "approver" ? "approver" : "pic",
-    dueAt: m.signDueAt ? m.signDueAt.toISOString() : null,
-    daysLeft: null,
-  }));
+  const detail = (n: string) => `/c-m07?no=${encodeURIComponent(n)}`;
+  const items: ActionItem[] = [];
   for (const t of tickets.rows) {
-    if (t.status === "NEED_INFO") items.push({ kind: "info", key: `t-${t.id}`, number: t.number, title: t.title, mou: null, href: `/c-m07?no=${encodeURIComponent(t.number)}`, canSign: false, signerRole: null, dueAt: null, daysLeft: null });
+    if (t.status !== "SCOPE_WAITING_APPROVAL") continue;
+    const canApprove = mayDecideScope(v, { orgId: v.orgId, reporterId: t.reporterId });
+    items.push({ kind: "scope", key: `s-${t.id}`, number: t.number, title: t.title, href: `${detail(t.number)}#scope`, canApprove, dueAt: null, daysLeft: null });
+  }
+  for (const t of tickets.rows) {
+    if (t.status === "NEED_INFO") items.push({ kind: "info", key: `t-${t.id}`, number: t.number, title: t.title, href: detail(t.number), canApprove: false, dueAt: null, daysLeft: null });
   }
   for (const t of uat) {
     const d = deadlines[t.id];
-    items.push({ kind: "uat", key: `t-${t.id}`, number: t.number, title: t.title, mou: null, href: `/c-m09?no=${encodeURIComponent(t.number)}`, canSign: false, signerRole: null, dueAt: d?.dueAt ?? null, daysLeft: d?.daysLeft ?? null });
+    items.push({ kind: "uat", key: `t-${t.id}`, number: t.number, title: t.title, href: `/c-m09?no=${encodeURIComponent(t.number)}`, canApprove: false, dueAt: d?.dueAt ?? null, daysLeft: d?.daysLeft ?? null });
   }
   return items;
 }
-/** Data mentah - teks tampilan (judul kartu MoU, peran penanda tangan) disusun di UI sesuai bahasa. */
+/** Data mentah - teks tampilan disusun di UI sesuai bahasa. */
 export type ActionItem = {
-  kind: "mou" | "info" | "uat";
+  kind: "scope" | "info" | "uat";
   key: string;
   number: string;
-  /** Judul tiket (kosong untuk MoU - UI menyusun "N CR · total X mandays" dari `mou`). */
   title: string;
-  mou: { itemCount: number; mandays: number } | null;
   href: string;
-  canSign: boolean;
-  signerRole: "approver" | "pic" | null;
+  /** Ruang lingkup: viewer adalah PIC tiket / Approver yang boleh menyetujui (PRD §11.2 no. 3). */
+  canApprove: boolean;
   dueAt: string | null;
   daysLeft: number | null;
 };

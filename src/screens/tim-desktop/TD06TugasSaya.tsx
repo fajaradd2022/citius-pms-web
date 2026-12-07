@@ -9,7 +9,7 @@ import type { TaskItem } from "@/server/services/reports";
 /**
  * T-D06 · Tugas Saya
  * Sumber: design-mockup-dssp.pen › 02 Desktop Tim (node j3NRh), 1440x770 px.
- * Data: `myTasks` (PRD §9.6 - kartu di-assign, tiket menunggu layer saya, MoU) + `myDoneThisWeek`.
+ * Data: `myTasks` (PRD §9.6 - kartu di-assign, tiket menunggu layer saya) + `myDoneThisWeek`.
  */
 export type TD06Props = { items: TaskItem[]; doneThisWeek: number; userLabel: string; now: string };
 

@@ -10,7 +10,6 @@
   "customer": {
     "Beranda": "Beranda",
     "Tiket": "Tiket",
-    "MoU": "MoU",
     "UAT": "UAT",
     "Rilis": "Rilis",
     "Laporan": "Laporan",
@@ -21,7 +20,6 @@
     "Tugas Saya": "Tugas Saya",
     "Inbox Tiket": "Inbox Tiket",
     "Board": "Board",
-    "MoU": "MoU",
     "Kredit": "Kredit",
     "Release": "Release",
     "Laporan": "Laporan",
@@ -32,7 +30,6 @@
   "tabs": {
     "Beranda": "Beranda",
     "Tiket": "Tiket",
-    "MoU": "MoU",
     "UAT": "UAT",
     "Dashboard": "Dashboard",
     "Tugas": "Tugas",

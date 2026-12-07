@@ -45,11 +45,11 @@
   "role": {
     "pic": {
       "name": "DSSP PIC",
-      "description": "Reporter: create tickets, UAT, sign MoUs ≤ the mandays limit"
+      "description": "Reporter: create tickets, UAT, approve the CR scope of own tickets"
     },
     "approver": {
       "name": "DSSP Approver",
-      "description": "All PIC rights + sign MoUs above the mandays limit, view credit & monthly reports"
+      "description": "All PIC rights + approve the organization's CR scopes, view credit & monthly reports"
     },
     "l1": {
       "name": "L1 – Operation",
@@ -57,11 +57,11 @@
     },
     "l2": {
       "name": "L2 – Project Supervisor",
-      "description": "Analysis vs Baseline, Bug/CR, MoU, board, release"
+      "description": "Analysis vs Baseline, Bug/CR, CR scope, board, release"
     },
     "l3": {
       "name": "L3 – Developer",
-      "description": "Work on cards, mandays & MoU schedule"
+      "description": "Work on cards, CR mandays & schedule"
     },
     "l4": {
       "name": "L4 – Management",
@@ -76,8 +76,10 @@
     "classification": {
       "approve": "Set the final classification"
     },
-    "mou": {
-      "approve": "Sign the MoU"
+    "scope": {
+      "create": "Draft & submit the scope",
+      "update": "Edit the scope · set mandays & schedule",
+      "approve": "Approve / request a revision / withdraw approval (customer) · decide disputes (L4)"
     },
     "credit": {
       "create": "Manual top-up"
@@ -88,7 +90,7 @@
   },
   "auditModule": {
     "Tiket": "Tickets",
-    "MoU": "MoU",
+    "Ruang Lingkup CR": "CR scope",
     "Pengaturan": "Settings",
     "Master Data": "Master Data",
     "Role & Hak Akses": "Roles & Permissions",
@@ -109,11 +111,12 @@
     "ticket_mention": "Mentioned in a ticket discussion",
     "ticket_confirm": "Ticket answered, please confirm",
     "escalate_l2": "Escalated to L2",
-    "mou_mandays_request": "MoU mandays estimate request",
-    "mou_ready_sign": "MoU ready to sign",
-    "mou_sign_reminder": "MoU signing reminder",
-    "mou_decided": "MoU signed / rejected",
-    "dispute": "Dispute to L4",
+    "scope_submitted": "CR scope awaiting approval",
+    "scope_reminder": "Weekly scope reminder",
+    "scope_decided": "Scope approved / revision requested / approval withdrawn",
+    "scope_edited": "Scope edited by the Citius team",
+    "scope_mandays_request": "Scope approved → set mandays & schedule",
+    "scope_dispute": "Scope / classification dispute",
     "card_assigned": "Card assigned to a developer",
     "card_comment": "Comment on a card",
     "card_due": "Card due date D-1 / overdue",
@@ -126,6 +129,7 @@
     "release_published": "Release published",
     "import_done": "Ticket import finished",
     "cr_changed": "CR cancelled / stopped / replaced",
+    "ticket_cancelled": "Ticket cancelled (Question / Data Master / Bug)",
     "wa_test": "WA number test message"
   }
 }

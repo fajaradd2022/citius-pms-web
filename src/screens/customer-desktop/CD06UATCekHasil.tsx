@@ -160,14 +160,7 @@ export default function CD06UATCekHasil({ detail: t, uat }: { detail: TicketDeta
               </Row>
               {inUat && uat?.readySince && <Row label={tr("readySince")}>{f.dateTime(uat.readySince).replace(" ", " · ")}</Row>}
               {inUat && uat?.dueAt && <Row label={tr("uatDue")}>{f.date(uat.dueAt)}</Row>}
-              {t.mou && (
-                <Row label={tr("mou")}>
-                  <Link href={`/c-d05?no=${encodeURIComponent(t.mou.number)}`} className="text-primary hover:underline">
-                    {t.mou.number}
-                  </Link>
-                </Row>
-              )}
-              <Row label={tr("credit")}>{t.classification === "CR" ? tr("creditYes", { mandays: f.mandays(t.mou?.mandays) }) : typeLabel ? tr("creditNoType", { type: typeLabel }) : tr("creditNo")}</Row>
+              <Row label={tr("credit")}>{t.classification === "CR" ? tr("creditYes", { mandays: f.mandays(t.scope?.mandays) }) : typeLabel ? tr("creditNoType", { type: typeLabel }) : tr("creditNo")}</Row>
             </Card>
             <Card as="div" className="h-fit shrink-0 gap-[10px] bg-canvas">
               <div className="w-fit h-fit shrink-0 flex gap-[8px] items-center">

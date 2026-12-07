@@ -52,7 +52,7 @@ test("kunci & placeholder id = en", () => {
 test("teks sistem tersimpan diterjemahkan saat tampil, teks manusia apa adanya", async () => {
   const { translateSystemText } = await import("../src/i18n/system-text");
   assert.equal(translateSystemText("Sedang dikerjakan developer", "en"), "Being worked on by the developer");
-  assert.equal(translateSystemText("MoU MOU-2612-0007 disetujui", "en"), "MoU MOU-2612-0007 approved");
+  assert.equal(translateSystemText("Ruang lingkup v2 disetujui Budi Santoso", "en"), "Scope v2 approved by Budi Santoso");
   assert.equal(translateSystemText("Periode 2026-12-01 s.d. 2027-02-28", "en"), "Period 2026-12-01 to 2027-02-28");
   assert.equal(translateSystemText("C-2612/0035 – CR dibatalkan", "en"), "C-2612/0035 – CR cancelled");
   assert.equal(translateSystemText("Sedang dikerjakan developer", "id"), "Sedang dikerjakan developer");

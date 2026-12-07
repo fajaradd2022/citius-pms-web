@@ -22,6 +22,20 @@
       "when": 1796544850886,
       "tag": "0002_rainy_tag",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796640780402,
+      "tag": "0003_scope_in_ticket",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796640827124,
+      "tag": "0004_drop_mou",
+      "breakpoints": true
     }
   ]
 }

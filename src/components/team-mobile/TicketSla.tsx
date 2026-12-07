@@ -4,9 +4,9 @@ import { useFmt } from "@/i18n/format";
 import { useLabels } from "@/i18n/labels";
 import type { SlaProgress } from "@/server/services/team-mobile-extra";
 
-/** Pilih timer utama: timer tim yang berjalan (respon → klasifikasi → perbaikan → MoU), lalu timer lain. */
+/** Pilih timer utama: timer tim yang berjalan (respon → klasifikasi → perbaikan → ruang lingkup), lalu timer lain. */
 export function primarySla(list: SlaProgress[]): SlaProgress | null {
-  const order = ["response", "classify", "fix", "mou_draft", "uat", "mou_sign", "confirm"];
+  const order = ["response", "classify", "fix", "scope_draft", "uat", "confirm"];
   return [...list].sort((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind))[0] ?? null;
 }
 

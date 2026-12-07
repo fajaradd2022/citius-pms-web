@@ -13,12 +13,12 @@ process.env.DATABASE_URL = testUrl;
 // Modul aplikasi diimpor dinamis SETELAH DATABASE_URL diarahkan ke database tes.
 let m: Awaited<ReturnType<typeof load>>;
 async function load() {
-  const [dbm, access, tickets, query, mou, cr, release, board, credit, detect, admin, eq] = await Promise.all([
+  const [dbm, access, tickets, query, scope, cr, release, board, credit, detect, admin, eq] = await Promise.all([
     import("@/server/db"),
     import("@/server/access"),
     import("@/server/services/tickets"),
     import("@/server/services/ticket-query"),
-    import("@/server/services/mou"),
+    import("@/server/services/scope"),
     import("@/server/services/cr"),
     import("@/server/services/release"),
     import("@/server/services/board"),
@@ -27,7 +27,7 @@ async function load() {
     import("@/server/services/admin"),
     import("drizzle-orm"),
   ]);
-  return { ...dbm, ...access, tickets, query, mou, cr, release, board, credit, detect, admin, eq: eq.eq };
+  return { ...dbm, ...access, tickets, query, scope, cr, release, board, credit, detect, admin, eq: eq.eq };
 }
 
 async function viewer(username: string) {
@@ -93,14 +93,32 @@ describe("Halaman Buat Tiket (PRD §8, §16)", () => {
     assert.equal(q.status, "NEW");
   });
 
-  test("pelapor bisa batalkan selama Diterima, tidak setelah ditinjau", async () => {
+  test("pelapor bisa batalkan selama Diterima; Bug sedang ditinjau tetap bisa dibatalkan dengan alasan (§11.5a)", async () => {
     const dewi = await viewer("dewi.l");
     const t31 = await ticket("C-2612/0031");
-    await m.tickets.cancelByReporter(dewi, t31.id, "Sudah tidak dibutuhkan lagi");
+    await m.tickets.cancelTicket(dewi, t31.id, "Sudah tidak dibutuhkan lagi");
     assert.equal((await ticket("C-2612/0031")).status, "CANCELLED");
     const budi = await viewer("budi.s");
     const t29 = await ticket("C-2612/0029");
-    await assert.rejects(() => m.tickets.cancelByReporter(budi, t29.id, "Sudah tidak dibutuhkan lagi"), /Diterima/);
+    assert.equal(t29.status, "TRIAGE");
+    await assert.rejects(() => m.tickets.cancelTicket(budi, t29.id, "salah"), /minimal 10/);
+    // PIC lain (bukan pelapor, bukan Approver) tidak boleh membatalkan.
+    await assert.rejects(() => m.tickets.cancelTicket(dewi, t29.id, "Duplikat dari C-2612/0025"), /pelapor, Approver/);
+    await m.tickets.cancelTicket(budi, t29.id, "Duplikat dari C-2612/0025");
+    const after = await ticket("C-2612/0029");
+    assert.equal(after.status, "CANCELLED");
+    assert.equal(after.closeReason, "Duplikat dari C-2612/0025");
+    const [msg] = await m.db.select().from(m.schema.ticketMessages).where(m.eq(m.schema.ticketMessages.ticketId, t29.id)).orderBy(m.schema.ticketMessages.id);
+    assert.ok(msg, "alasan pembatalan tercatat di Diskusi");
+  });
+
+  test("Bug yang sudah Under Development tidak bisa dibatalkan; CR memakai Batalkan CR", async () => {
+    const budi = await viewer("budi.s");
+    const t25 = await ticket("C-2612/0025");
+    assert.equal(t25.status, "UAT");
+    await assert.rejects(() => m.tickets.cancelTicket(budi, t25.id, "Sudah normal kembali sekarang"), /tidak bisa dibatalkan/);
+    const t18 = await ticket("C-2612/0018");
+    await assert.rejects(async () => m.tickets.cancelTicket(await viewer("rina.o"), t18.id, "Tidak jadi diperlukan lagi"), /Batalkan CR/);
   });
 });
 
@@ -169,41 +187,113 @@ describe("Pencarian tabel (PRD §12.6, §16)", () => {
   });
 });
 
-describe("MoU multi-CR & kredit (PRD §11.1–11.4, §16)", () => {
-  test("1 tiket CR tidak bisa masuk 2 MoU aktif", async () => {
+describe("Ruang lingkup CR di tiket & kredit (PRD v1.7 §11.1–11.5, §16)", () => {
+  test("draft tidak terlihat customer; Ajukan → kartu Ruang Lingkup di Diskusi + Menunggu Persetujuan", async () => {
     const sari = await viewer("sari");
+    const andi = await viewer("andi.w");
     const t33 = await ticket("C-2612/0033");
-    await assert.rejects(() => m.mou.createMou(sari, [t33.id]), /1 MoU aktif/);
+    assert.equal(t33.status, "SCOPE_DRAFTING");
+    assert.equal((await m.query.getTicketDetail(andi, t33.number)).scope?.versions.length, 0, "draft tim tidak tampil ke customer");
+    assert.equal((await m.query.getTicketDetail(sari, t33.number)).scope?.versions[0].status, "draft");
+    await assert.rejects(() => m.scope.submitScope(sari, t33.id, { inScope: [], outOfScope: [] }), /minimal 1 item/);
+    await m.scope.submitScope(sari, t33.id, { inScope: ["Filter departemen di laporan Training", "Filter ikut ke export Excel"], outOfScope: ["Laporan lain"] });
+    assert.equal((await ticket("C-2612/0033")).status, "SCOPE_WAITING_APPROVAL");
+    const d = await m.query.getTicketDetail(andi, t33.number);
+    assert.equal(d.scope?.versions.at(-1)?.status, "submitted");
+    assert.ok(d.messages.some((x) => x.kind === "scope" && x.scopeId === d.scope?.versions.at(-1)?.id), "kartu Ruang Lingkup ada di Diskusi");
+    assert.equal(d.actions.approveScope, true);
   });
 
-  test("MoU > 5 md hanya bisa ditandatangani Approver; sign tidak mengurangi Tersedia & membuat 1 kartu per CR", async () => {
-    const [mou7] = await m.db.select().from(m.schema.mous).where(m.eq(m.schema.mous.number, "MOU-2612-0007"));
-    assert.equal(Number(mou7.totalMandays), 6);
-    const rina = await viewer("rina.o");
-    await assert.rejects(() => m.mou.signMou(rina, mou7.id, { decision: "approve" }), /Approver/);
+  test("hanya PIC tiket / Approver DSSP yang menyetujui; Setujui tidak mengurangi Tersedia & belum membuat kartu", async () => {
+    const t18 = await ticket("C-2612/0018");
+    const dewi = await viewer("dewi.l");
+    await assert.rejects(() => m.scope.decideScope(dewi, t18.id, { decision: "approve" }), /PIC tiket atau Approver/);
+    await assert.rejects(async () => m.scope.decideScope(await viewer("sari"), t18.id, { decision: "approve" }));
+    const before = await m.db.transaction((tx) => m.credit.getBalance(tx, t18.orgId));
+    await m.scope.decideScope(await viewer("rina.o"), t18.id, { decision: "approve" });
+    const after = await m.db.transaction((tx) => m.credit.getBalance(tx, t18.orgId));
+    assert.equal((await ticket("C-2612/0018")).status, "SCOPE_APPROVED");
+    assert.deepEqual([after.available, after.allocated], [before.available, before.allocated]);
+    assert.equal((await m.db.select().from(m.schema.cards).where(m.eq(m.schema.cards.ticketId, t18.id))).length, 0);
+    const [dec] = await m.db.select().from(m.schema.scopeDecisions).where(m.eq(m.schema.scopeDecisions.ticketId, t18.id));
+    assert.deepEqual([dec.decision, dec.version, dec.userName], ["approve", 1, "Rina Oktavia"]);
+    // Customer tidak bisa mengisi mandays.
+    await assert.rejects(async () => m.scope.setMandays(await viewer("rina.o"), t18.id, { mandays: 1, scheduleStart: "2027-01-04", scheduleEnd: "2027-01-05" }));
+  });
 
-    const before = await m.db.transaction((tx) => m.credit.getBalance(tx, mou7.orgId));
+  test("Batalkan Persetujuan / Minta Revisi sebelum Under Development; sengketa diputuskan L4", async () => {
+    const rina = await viewer("rina.o");
+    const t18 = await ticket("C-2612/0018");
+    await assert.rejects(() => m.scope.decideScope(rina, t18.id, { decision: "cancel_approval", reason: "pendek" }), /min\. 10/);
+    await m.scope.decideScope(rina, t18.id, { decision: "cancel_approval", reason: "Perlu konfirmasi ulang ke payroll" });
+    assert.equal((await ticket("C-2612/0018")).status, "SCOPE_WAITING_APPROVAL");
+    await m.scope.decideScope(rina, t18.id, { decision: "request_revision", reason: "NIK harus juga muncul di layar detail" });
+    assert.equal((await ticket("C-2612/0018")).status, "SCOPE_DRAFTING");
+    const sari = await viewer("sari");
+    assert.equal((await m.query.getTicketDetail(sari, t18.number)).team?.actions.escalateDispute, true);
+    await m.scope.escalateScopeDispute(sari, t18.id, "Customer meminta perubahan di luar baseline");
+    assert.equal((await ticket("C-2612/0018")).status, "DISPUTE");
+    await assert.rejects(() => m.scope.resolveScopeDispute(sari, t18.id, { outcome: "approve", note: "Disetujui sesuai versi diajukan" }), /L4/);
+    await m.scope.resolveScopeDispute(await viewer("hendra"), t18.id, { outcome: "approve", note: "Disetujui sesuai versi diajukan" });
+    assert.equal((await ticket("C-2612/0018")).status, "SCOPE_APPROVED");
+  });
+
+  test("edit tim atas ruang lingkup yang sudah disetujui → versi baru & wajib disetujui ulang", async () => {
+    const sari = await viewer("sari");
+    const t18 = await ticket("C-2612/0018");
+    await assert.rejects(() => m.scope.editScope(sari, t18.id, { inScope: ["x"], outOfScope: [], editNote: "pendek" }), /catatan perubahan/);
+    const r = await m.scope.editScope(sari, t18.id, { inScope: ["Kolom NIK di laporan Overtime (layar & export)", "NIK juga tampil di layar detail"], outOfScope: [], editNote: "Menambah NIK di layar detail sesuai permintaan" });
+    assert.equal(r.reapprove, true);
+    assert.equal((await ticket("C-2612/0018")).status, "SCOPE_WAITING_APPROVAL");
+    const versions = await m.db.select().from(m.schema.ticketScopes).where(m.eq(m.schema.ticketScopes.ticketId, t18.id)).orderBy(m.schema.ticketScopes.version);
+    assert.deepEqual(versions.map((v) => v.status), ["superseded", "submitted"]);
+    assert.equal(versions[1].editNote, "Menambah NIK di layar detail sesuai permintaan");
+  });
+
+  test("mandays dari developer: saldo cukup → Under Development + 1 kartu + ALOKASI; ruang lingkup & mandays terkunci", async () => {
+    const dimas = await viewer("dimas");
     const andi = await viewer("andi.w");
-    const r = await m.mou.signMou(andi, mou7.id, { decision: "approve" });
-    assert.equal(r.status, "signed");
-    const after = await m.db.transaction((tx) => m.credit.getBalance(tx, mou7.orgId));
-    assert.equal(after.available, before.available, "Tersedia tidak berubah saat sign");
-    assert.equal(after.allocated, before.allocated + 6);
-    for (const n of ["C-2612/0018", "C-2612/0022", "C-2612/0026"]) {
-      const t = await ticket(n);
-      assert.equal(t.status, "IN_DEVELOPMENT");
-      const cards = await m.db.select().from(m.schema.cards).where(m.eq(m.schema.cards.ticketId, t.id));
-      assert.equal(cards.length, 1);
-    }
-    const [sig] = await m.db.select().from(m.schema.mouSignatures).where(m.eq(m.schema.mouSignatures.mouId, mou7.id));
-    assert.equal(sig.docHash, mou7.docHash, "jejak audit menyimpan hash dokumen");
+    const t22 = await ticket("C-2612/0022");
+    assert.equal(t22.status, "SCOPE_APPROVED");
+    const before = await m.db.transaction((tx) => m.credit.getBalance(tx, t22.orgId));
+    await assert.rejects(() => m.scope.setMandays(dimas, t22.id, { mandays: 3, scheduleStart: "2026-12-17", scheduleEnd: "2026-12-15" }), /Tanggal selesai/);
+    const r = await m.scope.setMandays(dimas, t22.id, { mandays: 3, scheduleStart: "2026-12-15", scheduleEnd: "2026-12-17" });
+    assert.equal(r.status, "started");
+    const after = await m.db.transaction((tx) => m.credit.getBalance(tx, t22.orgId));
+    assert.equal(after.available, before.available, "alokasi tidak mengurangi Tersedia");
+    assert.equal(after.allocated, before.allocated + 3);
+    assert.equal((await ticket("C-2612/0022")).status, "IN_DEVELOPMENT");
+    assert.equal((await m.db.select().from(m.schema.cards).where(m.eq(m.schema.cards.ticketId, t22.id))).length, 1);
+    const d = await m.query.getTicketDetail(andi, t22.number);
+    assert.equal(d.scope?.locked, true);
+    assert.equal(d.actions.cancelScopeApproval || d.actions.requestScopeRevision, false);
+    await assert.rejects(() => m.scope.decideScope(andi, t22.id, { decision: "cancel_approval", reason: "Ingin dibatalkan saja persetujuannya" }), /terkunci/);
+    await assert.rejects(() => m.scope.setMandays(dimas, t22.id, { mandays: 4, scheduleStart: "2026-12-15", scheduleEnd: "2026-12-18" }), /terkunci/);
+    // Tim tetap bisa mengedit (versi baru langsung berlaku, tanpa persetujuan ulang).
+    const e = await m.scope.editScope(await viewer("sari"), t22.id, { inScope: ["Perhitungan pro-rata saldo Leave Permit", "Pembulatan ke bawah"], outOfScope: [], editNote: "Klarifikasi aturan pembulatan saldo" });
+    assert.equal(e.reapprove, false);
+    assert.equal((await ticket("C-2612/0022")).status, "IN_DEVELOPMENT");
+  });
+
+  test("saldo kurang → Menunggu Kredit; top-up → otomatis Under Development", async () => {
+    const t26 = await ticket("C-2612/0026");
+    await m.scope.decideScope(await viewer("rina.o"), t26.id, { decision: "approve" });
+    const bal = await m.db.transaction((tx) => m.credit.getBalance(tx, t26.orgId));
+    const need = Math.ceil(bal.free) + 5;
+    const r = await m.scope.setMandays(await viewer("dimas"), t26.id, { mandays: need, scheduleStart: "2027-01-04", scheduleEnd: "2027-02-26" });
+    assert.equal(r.status, "waiting_credit");
+    assert.equal((await ticket("C-2612/0026")).status, "WAITING_CREDIT");
+    const admin = await viewer("admin");
+    await m.credit.topUp(admin, { orgId: t26.orgId, mandays: 10, reference: "PO-TEST-01" });
+    await m.db.transaction((tx) => m.scope.processWaitingCredit(tx, t26.orgId));
+    assert.equal((await ticket("C-2612/0026")).status, "IN_DEVELOPMENT");
   });
 
   test("Tutup CR tahap developer: kredit dipotong penuh, kartu Done berlabel Dihentikan", async () => {
     const budi = await viewer("budi.s");
     const t = await ticket("C-2612/0022");
     const preview = await m.cr.closePreview(budi, t.id);
-    assert.deepEqual([preview.allocated, preview.consumed, preview.returned], [3, 3, 0]);
+    assert.deepEqual([preview.mandays, preview.consumed, preview.returned], [3, 3, 0]);
     const before = await m.db.transaction((tx) => m.credit.getBalance(tx, t.orgId));
     const r = await m.cr.closeCR(budi, t.id, "Kebijakan saldo cuti berubah");
     assert.equal(r.consumed, 3);
@@ -214,7 +304,7 @@ describe("MoU multi-CR & kredit (PRD §11.1–11.4, §16)", () => {
     assert.equal(card.terminated, true);
   });
 
-  test("CR di tahap MoU tidak punya Tutup CR, Batalkan tanpa potong kredit", async () => {
+  test("CR sebelum Under Development tidak punya Tutup CR, Batalkan tanpa potong kredit", async () => {
     const sari = await viewer("sari");
     const t35 = await ticket("C-2612/0035");
     await assert.rejects(() => m.cr.closeCR(sari, t35.id, "Tidak jadi dikerjakan sama sekali"), /Tutup CR hanya/);
@@ -316,7 +406,8 @@ describe("Mention di diskusi tiket", () => {
   async function openTicket() {
     const budi = await viewer("budi.s");
     const rows = (await m.db.select().from(m.schema.tickets).where(m.eq(m.schema.tickets.orgId, budi.orgId))).sort((a, b) => a.id - b.id);
-    const t = rows.find((r) => !["CLOSED", "CANCELLED", "TERMINATED", "DRAFT"].includes(r.status));
+    // Tiket non-CR yang masih terbuka: di tiket CR, developer (mandays) & L4 (sengketa) ikut menulis di Diskusi.
+    const t = rows.find((r) => !["CLOSED", "CANCELLED", "TERMINATED", "DRAFT"].includes(r.status) && r.classification !== "CR");
     assert.ok(t, "ada tiket terbuka");
     return t!;
   }

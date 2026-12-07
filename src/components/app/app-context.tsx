@@ -8,7 +8,6 @@ import type { FeatureKey, Permission } from "@/lib/rbac";
 export type NavCounts = {
   tickets: number;
   ticketsAction: number;
-  mou: number;
   uat: number;
   inbox: number;
   tasks: number;

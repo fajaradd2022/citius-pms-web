@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { boolean, date, index, integer, jsonb, pgTable, primaryKey, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
+import { boolean, date, index, integer, jsonb, numeric, pgTable, primaryKey, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
 import {
   attachmentOwner,
   classification,
@@ -8,6 +8,8 @@ import {
   priority,
   requestType,
   responseStatus,
+  scopeDecision,
+  scopeStatus,
   slaKind,
   ticketStatus,
   urgency,
@@ -24,7 +26,7 @@ export const modules = pgTable("modules", {
   createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
 });
 
-/** Penghitung nomor dokumen (tiket `C-YYMM/NNNN`, MoU `MOU-YYMM-NNNN`) - tidak reset per bulan. */
+/** Penghitung nomor tiket `C-YYMM/NNNN` - tidak reset per bulan (PRD §7.7). */
 export const counters = pgTable("counters", {
   key: text().primaryKey(),
   value: integer().notNull().default(0),
@@ -90,6 +92,15 @@ export const tickets = pgTable(
     closedAt: timestamp({ withTimezone: true }),
     closeReason: text(),
     replacesTicketId: integer(),
+    /**
+     * Mandays & jadwal CR - ditentukan langsung developer (L3) setelah ruang lingkup disetujui, tanpa persetujuan
+     * customer (PRD §11.1). Terkunci sejak Under Development (keputusan 07-12-2026). numeric(6,1) → string.
+     */
+    mandays: numeric({ precision: 6, scale: 1 }),
+    scheduleStart: date({ mode: "string" }),
+    scheduleEnd: date({ mode: "string" }),
+    mandaysSetBy: text().references(() => users.id),
+    mandaysSetAt: timestamp({ withTimezone: true }),
     deletedAt: timestamp({ withTimezone: true }),
     legacyNumber: text(),
     importBatchId: integer().references(() => importBatches.id),
@@ -130,6 +141,70 @@ export const ticketMessages = pgTable(
     body: text().notNull(),
     isInternal: boolean().notNull().default(false),
     kind: text().notNull().default("comment"),
+    /** Kartu Ruang Lingkup di Diskusi (`kind = 'scope'`) - versi yang diajukan / diedit / diputuskan (PRD §11.1). */
+    scopeId: integer().references(() => ticketScopes.id),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index().on(t.ticketId, t.createdAt)],
+);
+
+/**
+ * PRD §11.1, §14 `ticket_scopes` - ruang lingkup CR di dalam tiket (pengganti MoU). 1 baris per versi (v1, v2, …);
+ * hanya satu versi aktif (`draft` / `submitted` / `approved`), versi lama `superseded` tetap bisa dilihat.
+ * `lockedAt` = terkunci untuk DSSP sejak Under Development.
+ */
+export const ticketScopes = pgTable(
+  "ticket_scopes",
+  {
+    id: integer().primaryKey().generatedByDefaultAsIdentity(),
+    ticketId: integer()
+      .notNull()
+      .references(() => tickets.id, { onDelete: "cascade" }),
+    version: integer().notNull(),
+    inScope: text().array().notNull().default(sql`'{}'::text[]`),
+    outOfScope: text().array().notNull().default(sql`'{}'::text[]`),
+    baselineRef: text(),
+    note: text(),
+    status: scopeStatus().notNull().default("draft"),
+    /** Catatan perubahan - wajib untuk edit versi yang sudah diajukan (PRD §11.1). */
+    editNote: text(),
+    submittedAt: timestamp({ withTimezone: true }),
+    approvedAt: timestamp({ withTimezone: true }),
+    approvedBy: text().references(() => users.id),
+    lockedAt: timestamp({ withTimezone: true }),
+    createdBy: text().references(() => users.id),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex().on(t.ticketId, t.version),
+    // Satu versi aktif per tiket.
+    uniqueIndex("ticket_scopes_active_uq")
+      .on(t.ticketId)
+      .where(sql`${t.status} <> 'superseded'`),
+  ],
+);
+
+/** PRD §11.2 no. 4, §14 `scope_decisions` - jejak audit keputusan ruang lingkup (user, jabatan, waktu, IP, perangkat, versi). */
+export const scopeDecisions = pgTable(
+  "scope_decisions",
+  {
+    id: integer().primaryKey().generatedByDefaultAsIdentity(),
+    scopeId: integer()
+      .notNull()
+      .references(() => ticketScopes.id, { onDelete: "cascade" }),
+    ticketId: integer()
+      .notNull()
+      .references(() => tickets.id, { onDelete: "cascade" }),
+    version: integer().notNull(),
+    userId: text()
+      .notNull()
+      .references(() => users.id),
+    userName: text().notNull(),
+    userTitle: text().notNull(),
+    decision: scopeDecision().notNull(),
+    reason: text(),
+    ip: text(),
+    userAgent: text(),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index().on(t.ticketId, t.createdAt)],

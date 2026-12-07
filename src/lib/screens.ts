@@ -63,16 +63,6 @@ export const SCREENS: ScreenInfo[] = [
     "file": "src/screens/customer-desktop/CD04DetailTiketCustomer.tsx"
   },
   {
-    "code": "C-D05",
-    "title": "MoU – Tinjau & Tanda Tangan",
-    "group": "cd",
-    "href": "/c-d05",
-    "kind": "desktop",
-    "width": 1440,
-    "height": 1115,
-    "file": "src/screens/customer-desktop/CD05MoUTinjauTandaTangan.tsx"
-  },
-  {
     "code": "C-D06",
     "title": "UAT – Cek Hasil",
     "group": "cd",
@@ -91,16 +81,6 @@ export const SCREENS: ScreenInfo[] = [
     "width": 1440,
     "height": 787,
     "file": "src/screens/customer-desktop/CD07RiwayatRilis.tsx"
-  },
-  {
-    "code": "C-D08",
-    "title": "Daftar MoU",
-    "group": "cd",
-    "href": "/c-d08",
-    "kind": "desktop",
-    "width": 1440,
-    "height": 582,
-    "file": "src/screens/customer-desktop/CD08DaftarMoU.tsx"
   },
   {
     "code": "C-D09",
@@ -223,16 +203,6 @@ export const SCREENS: ScreenInfo[] = [
     "file": "src/screens/tim-desktop/TD08KreditMandaysLedger.tsx"
   },
   {
-    "code": "T-D07",
-    "title": "Editor MoU (multi-CR)",
-    "group": "td",
-    "href": "/t-d07",
-    "kind": "desktop",
-    "width": 1440,
-    "height": 748,
-    "file": "src/screens/tim-desktop/TD07EditorMoUMultiCR.tsx"
-  },
-  {
     "code": "T-D09",
     "title": "Buat Release (multi-tiket)",
     "group": "td",
@@ -293,16 +263,6 @@ export const SCREENS: ScreenInfo[] = [
     "file": "src/screens/tim-desktop/TD11bPengaturanJamKerja.tsx"
   },
   {
-    "code": "T-D11c",
-    "title": "Pengaturan – MoU",
-    "group": "td",
-    "href": "/t-d11c",
-    "kind": "desktop",
-    "width": 1440,
-    "height": 1050,
-    "file": "src/screens/tim-desktop/TD11cPengaturanMoU.tsx"
-  },
-  {
     "code": "T-D11d",
     "title": "Pengaturan – Kredit",
     "group": "td",
@@ -361,16 +321,6 @@ export const SCREENS: ScreenInfo[] = [
     "width": 1440,
     "height": 990,
     "file": "src/screens/tim-desktop/TD11iPengaturanAPI.tsx"
-  },
-  {
-    "code": "T-D07a",
-    "title": "Daftar MoU (Tim)",
-    "group": "td",
-    "href": "/t-d07a",
-    "kind": "desktop",
-    "width": 1680,
-    "height": 789,
-    "file": "src/screens/tim-desktop/TD07aDaftarMoUTim.tsx"
   },
   {
     "code": "T-D09a",
@@ -483,16 +433,6 @@ export const SCREENS: ScreenInfo[] = [
     "file": "src/screens/customer-mobile/CM07DetailTiket.tsx"
   },
   {
-    "code": "C-M08",
-    "title": "MoU – Tinjau & Setujui",
-    "group": "cm",
-    "href": "/c-m08",
-    "kind": "mobile",
-    "width": 390,
-    "height": 837,
-    "file": "src/screens/customer-mobile/CM08MoUTinjauSetujui.tsx"
-  },
-  {
     "code": "C-M09",
     "title": "UAT – Cek Hasil",
     "group": "cm",
@@ -541,16 +481,6 @@ export const SCREENS: ScreenInfo[] = [
     "width": 390,
     "height": 844,
     "file": "src/screens/customer-mobile/CM13TidakAdaKoneksi.tsx"
-  },
-  {
-    "code": "C-M14",
-    "title": "Daftar MoU",
-    "group": "cm",
-    "href": "/c-m14",
-    "kind": "mobile",
-    "width": 390,
-    "height": 844,
-    "file": "src/screens/customer-mobile/CM14DaftarMoU.tsx"
   },
   {
     "code": "C-M15",
@@ -683,16 +613,6 @@ export const SCREENS: ScreenInfo[] = [
     "file": "src/screens/tim-mobile/TM07AkunTim.tsx"
   },
   {
-    "code": "T-M09",
-    "title": "Daftar MoU (Tim)",
-    "group": "tm",
-    "href": "/t-m09",
-    "kind": "mobile",
-    "width": 390,
-    "height": 844,
-    "file": "src/screens/tim-mobile/TM09DaftarMoUTim.tsx"
-  },
-  {
     "code": "T-M10",
     "title": "Kredit Mandays",
     "group": "tm",
@@ -731,16 +651,6 @@ export const SCREENS: ScreenInfo[] = [
     "width": 390,
     "height": 844,
     "file": "src/screens/tim-mobile/TM13LaporanTimSLA.tsx"
-  },
-  {
-    "code": "T-M15",
-    "title": "Detail MoU (isi mandays)",
-    "group": "tm",
-    "href": "/t-m15",
-    "kind": "mobile",
-    "width": 390,
-    "height": 844,
-    "file": "src/screens/tim-mobile/TM15DetailMoUIsiMandays.tsx"
   },
   {
     "code": "T-M08",
@@ -871,16 +781,6 @@ export const SCREENS: ScreenInfo[] = [
     "width": 390,
     "height": 844,
     "file": "src/screens/superadmin-mobile/SAM08PengaturanJamKerja.tsx"
-  },
-  {
-    "code": "SA-M09",
-    "title": "Pengaturan – MoU",
-    "group": "sa",
-    "href": "/sa-m09",
-    "kind": "mobile",
-    "width": 390,
-    "height": 844,
-    "file": "src/screens/superadmin-mobile/SAM09PengaturanMoU.tsx"
   },
   {
     "code": "SA-M10",

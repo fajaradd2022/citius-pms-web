@@ -6,7 +6,6 @@ import { listAuditLogs, listModules, listUsers } from "@/server/services/admin";
 import { listApiKeys } from "@/server/services/integrations";
 import { getBoard } from "@/server/services/board";
 import { listLedger } from "@/server/services/credit";
-import { listMous } from "@/server/services/mou";
 import { listReleases } from "@/server/services/release";
 import { monthlyReport, myTasks, teamSlaReport } from "@/server/services/reports";
 import { listTickets, type TicketQuery } from "@/server/services/ticket-query";
@@ -43,7 +42,6 @@ export const TICKET_EXPORT_COLUMNS: (ExportCol & { team?: boolean })[] = [
   { header: "Prioritas", key: "priority", width: 0.8, team: true },
   { header: "Urgensi", key: "urgency", width: 0.9 },
   { header: "Penanggung Jawab", key: "assignee", width: 1.2, team: true },
-  { header: "No. MoU", key: "mouNumber", width: 1.1 },
   { header: "No. Release", key: "releaseVersion", width: 0.8 },
   { header: "Mandays", key: "mandays", width: 0.6 },
   { header: "Pelapor", key: "reporterName", width: 1.2 },
@@ -93,7 +91,6 @@ async function buildExport(v: Viewer, table: string, p: URLSearchParams, L: Awai
           updated: `${fmtDateTime(r.updatedAt)} · ${r.updatedByName}`,
           classification: r.classification ? `${L.classification(r.classification)} (${L.classificationStage(r.classificationStage ?? "initial")})` : "",
           urgency: L.urgency(r.urgency),
-          mouNumber: r.mouNumber,
           releaseVersion: r.releaseVersion,
           mandays: r.mandays ? Number(r.mandays) : null,
           reporterName: r.reporterName,
@@ -167,27 +164,6 @@ async function buildExport(v: Viewer, table: string, p: URLSearchParams, L: Awai
           available: Number(r.availableAfter),
           by: r.by ?? term("Sistem", locale),
         })),
-      };
-    }
-    case "mous": {
-      requirePermission(v, "mou", "export");
-      const rows = await listMous(v);
-      return {
-        title: "Daftar MoU",
-        subtitle: `${rows.length} MoU`,
-        columns: pickColumns(
-          [
-            { header: "No. MoU", key: "number" },
-            { header: "Status", key: "status" },
-            { header: "Jumlah CR", key: "itemCount", width: 0.6 },
-            { header: "Tiket", key: "tickets", width: 2 },
-            { header: "Total md", key: "total", width: 0.6 },
-            { header: "Jadwal", key: "schedule", width: 1.4 },
-            { header: "Dikirim", key: "sentAt" },
-          ],
-          cols,
-        ),
-        rows: rows.map((m) => ({ number: m.number, status: L.mouStatus(m.status), itemCount: m.itemCount, tickets: m.tickets.join(", "), total: Number(m.totalMandays), schedule: `${m.scheduleStart ?? "—"} ${term("s.d.", locale)} ${m.scheduleEnd ?? "—"}`, sentAt: fmtDateTime(m.sentAt) })),
       };
     }
     case "releases": {
@@ -284,12 +260,12 @@ async function buildExport(v: Viewer, table: string, p: URLSearchParams, L: Awai
     // role (§5.1), jadi cukup izin Lihat - isi export = data yang sudah bisa dilihat user.
     case "tasks": {
       requirePermission(v, "my_tasks", "view");
-      const kind = { card: "Kartu Kanban", ticket: "Tindakan tiket", mou: "MoU" } as const;
+      const kind = { card: "Kartu Kanban", ticket: "Tindakan tiket" } as const;
       const state = { ok: "Dalam batas", warn: "Hampir lewat", breached: "Lewat", paused: "Dijeda", none: "—" } as const;
       const rows = (await myTasks(v))
         .map((t) => ({
           task: t.action,
-          reference: t.kind === "card" ? `#${t.key.replace("card-", "")}` : t.kind === "mou" ? t.key.replace("mou-", "") : t.subtitle,
+          reference: t.kind === "card" ? `#${t.key.replace("card-", "")}` : t.subtitle,
           title: t.title,
           source: term(kind[t.kind], locale),
           due: t.dueAt ? fmtDateTime(t.dueAt) : "—",

@@ -47,31 +47,36 @@ export const NOTIFY_EVENTS = {
     id: "⬆️ Eskalasi ke SPV\n{no_tiket} · {judul} ({modul})\nCatatan L1: {catatan}\n\n{link}",
     en: "⬆️ Escalated to SPV\n{no_tiket} · {judul} ({modul})\nL1 note: {catatan}\n\n{link}",
   },
-  mou_mandays_request: {
-    name: "Permintaan bobot mandays MoU",
-    id: "🧮 Mohon isi mandays & jadwal untuk MoU {no_mou} ({jumlah_cr} CR).\nBatas penyusunan: {batas}\n\n{link}",
-    en: "🧮 Please fill in mandays & schedule for MoU {no_mou} ({jumlah_cr} CR).\nDrafting due: {batas}\n\n{link}",
+  scope_submitted: {
+    name: "Ruang lingkup CR menunggu persetujuan",
+    id: "Halo {nama},\nRuang lingkup CR *{no_tiket}* – {judul} sudah diajukan (v{versi}):\n{daftar_item}\nMandays & jadwal ditentukan developer setelah disetujui.\n\nMohon tinjau & setujui di diskusi tiket:\n{link}",
+    en: "Hello {nama},\nThe scope of CR *{no_tiket}* – {judul} has been submitted (v{versi}):\n{daftar_item}\nMandays & schedule are set by the developer after approval.\n\nPlease review & approve in the ticket discussion:\n{link}",
   },
-  mou_ready_sign: {
-    name: "MoU siap ditandatangani",
-    id: "Halo {nama},\nMoU *{no_mou}* siap ditinjau ({jumlah_cr} CR · total {total_md} mandays):\n{daftar_item}\nTarget selesai: {target_selesai}\n\nMohon tinjau & tanda tangani maks. *{batas}*:\n{link}",
-    en: "Hello {nama},\nMoU *{no_mou}* is ready for review ({jumlah_cr} CR · total {total_md} mandays):\n{daftar_item}\nTarget completion: {target_selesai}\n\nPlease review & sign by *{batas}*:\n{link}",
-  },
-  mou_sign_reminder: {
-    name: "Reminder tanda tangan MoU",
+  scope_reminder: {
+    name: "Pengingat mingguan ruang lingkup",
     reminder: true,
-    id: "⏰ Pengingat: MoU *{no_mou}* ({total_md} md) menunggu tanda tangan Anda. Batas: *{batas}*.\n\n{link}",
-    en: "⏰ Reminder: MoU *{no_mou}* ({total_md} md) is awaiting your signature. Due: *{batas}*.\n\n{link}",
+    id: "Halo {nama},\nRuang lingkup CR *{no_tiket}* – {judul}\nbelum disepakati (diajukan {tgl_diajukan}, sudah {lama}).\nCR baru dikerjakan setelah ruang lingkup disetujui.\n\nTinjau & setujui / minta revisi di diskusi tiket:\n{link}",
+    en: "Hello {nama},\nThe scope of CR *{no_tiket}* – {judul}\nhas not been agreed yet (submitted {tgl_diajukan}, {lama} ago).\nThe CR is only worked on after the scope is approved.\n\nReview & approve / request a revision in the ticket discussion:\n{link}",
   },
-  mou_decided: {
-    name: "MoU ditandatangani / ditolak",
-    id: "📝 MoU {no_mou} *{keputusan}* oleh {penandatangan}.{alasan}\n\n{link}",
-    en: "📝 MoU {no_mou} *{keputusan}* by {penandatangan}.{alasan}\n\n{link}",
+  scope_decided: {
+    name: "Ruang lingkup disetujui / minta revisi / persetujuan dibatalkan",
+    id: "📝 Ruang lingkup v{versi} CR {no_tiket} – {judul} *{keputusan}* oleh {oleh}.{alasan}\n\n{link}",
+    en: "📝 Scope v{versi} of CR {no_tiket} – {judul} *{keputusan}* by {oleh}.{alasan}\n\n{link}",
   },
-  dispute: {
-    name: "Sengketa ke L4",
-    id: "⚖️ Sengketa MoU {no_mou} perlu keputusan Manajemen.\nAlasan customer: {alasan}\n\n{link}",
-    en: "⚖️ MoU {no_mou} dispute needs a management decision.\nCustomer reason: {alasan}\n\n{link}",
+  scope_edited: {
+    name: "Ruang lingkup diedit tim Citius",
+    id: "✏️ Ruang lingkup CR {no_tiket} – {judul} diedit tim Citius (v{versi}).\nCatatan perubahan: {catatan}{tindakan}\n\n{link}",
+    en: "✏️ The scope of CR {no_tiket} – {judul} was edited by the Citius team (v{versi}).\nChange note: {catatan}{tindakan}\n\n{link}",
+  },
+  scope_mandays_request: {
+    name: "Ruang lingkup disetujui → tentukan mandays & jadwal",
+    id: "🧮 Ruang lingkup CR {no_tiket} – {judul} disetujui {oleh}.\nMohon tentukan mandays & jadwal.\n\n{link}",
+    en: "🧮 The scope of CR {no_tiket} – {judul} was approved by {oleh}.\nPlease set the mandays & schedule.\n\n{link}",
+  },
+  scope_dispute: {
+    name: "Sengketa ruang lingkup / klasifikasi",
+    id: "⚖️ Sengketa ruang lingkup CR {no_tiket} – {judul} perlu keputusan Manajemen.\nAlasan customer: {alasan}\n\n{link}",
+    en: "⚖️ Scope dispute on CR {no_tiket} – {judul} needs a management decision.\nCustomer reason: {alasan}\n\n{link}",
   },
   card_assigned: {
     name: "Kartu di-assign ke developer",
@@ -94,8 +99,8 @@ export const NOTIFY_EVENTS = {
   },
   ticket_in_dev: {
     name: "Tiket Under Development",
-    id: "Halo {nama},\nTiket {no_tiket} – {judul} sedang dikerjakan (*Under Development*).\n\n{link}",
-    en: "Hello {nama},\nTicket {no_tiket} – {judul} is now *Under Development*.\n\n{link}",
+    id: "Halo {nama},\nTiket {no_tiket} – {judul} sedang dikerjakan (*Under Development*).{detail_cr}\n\n{link}",
+    en: "Hello {nama},\nTicket {no_tiket} – {judul} is now *Under Development*.{detail_cr}\n\n{link}",
   },
   ticket_uat: {
     name: "Siap UAT",
@@ -139,6 +144,11 @@ export const NOTIFY_EVENTS = {
     name: "CR dibatalkan / dihentikan / diganti",
     id: "⚠️ CR {no_tiket} – {judul} *{keterangan}*.\nAlasan: {alasan}\n\n{link}",
     en: "⚠️ CR {no_tiket} – {judul} *{keterangan}*.\nReason: {alasan}\n\n{link}",
+  },
+  ticket_cancelled: {
+    name: "Tiket dibatalkan (Pertanyaan / Data Master / Bug)",
+    id: "⚠️ Tiket {no_tiket} – {judul} *dibatalkan* oleh {oleh}.\nAlasan: {alasan}\n\n{link}",
+    en: "⚠️ Ticket {no_tiket} – {judul} was *cancelled* by {oleh}.\nReason: {alasan}\n\n{link}",
   },
   wa_test: {
     name: "Kirim tes nomor WA",

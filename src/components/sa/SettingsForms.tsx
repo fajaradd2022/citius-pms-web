@@ -56,19 +56,20 @@ export function SlaForm({ initial }: { initial: Settings["sla"] }) {
   const [resp, setResp] = useState<{ value: number | ""; unit: "minutes" | "hours" }>({ value: hoursFirst ? initial.responseMinutes / 60 : initial.responseMinutes, unit: hoursFirst ? "hours" : "minutes" });
   const [reminder, setReminder] = useState<number | "">(initial.responseReminderMinutes);
   const [classify, setClassify] = useState<number | "">(initial.classifyDays);
-  const [draft, setDraft] = useState<number | "">(initial.mouDraftDays);
-  const [sign, setSign] = useState<number | "">(initial.mouSignDays);
+  const [draft, setDraft] = useState<number | "">(initial.scopeDraftDays);
+  const [scopeRemOn, setScopeRemOn] = useState(initial.scopeReminderEnabled);
+  const [scopeRem, setScopeRem] = useState<number | "">(initial.scopeReminderDays);
   const [uat, setUat] = useState<number | "">(initial.uatDays);
   const [confirm, setConfirm] = useState<number | "">(initial.confirmDays);
-  const [signRem, setSignRem] = useState(initial.mouSignReminders.join(", "));
   const [uatRem, setUatRem] = useState(initial.uatReminders.join(", "));
   const [bug, setBug] = useState<Record<"CRITICAL" | "HIGH" | "NORMAL", DurationDraft>>({ CRITICAL: initial.bugFix.CRITICAL, HIGH: initial.bugFix.HIGH, NORMAL: initial.bugFix.NORMAL });
   const [configured, setConfigured] = useState(initial.bugFix.configured);
 
   const respMinutes = resp.unit === "hours" ? num(resp.value) * 60 : num(resp.value);
   const reminderOk = pos(reminder) && Number.isInteger(reminder) && num(reminder) < respMinutes;
+  const scopeRemOk = pos(scopeRem) && Number.isInteger(scopeRem);
   const valid =
-    pos(resp.value) && Number.isInteger(respMinutes) && reminderOk && [classify, draft, sign, uat, confirm].every(pos) && Object.values(bug).every((d) => pos(d.value));
+    pos(resp.value) && Number.isInteger(respMinutes) && reminderOk && scopeRemOk && [classify, draft, uat, confirm].every(pos) && Object.values(bug).every((d) => pos(d.value));
 
   const submit = () =>
     save({
@@ -81,13 +82,12 @@ export function SlaForm({ initial }: { initial: Settings["sla"] }) {
         NORMAL: { value: num(bug.NORMAL.value), unit: bug.NORMAL.unit },
         configured,
       },
-      mouDraftDays: num(draft),
-      mouSignDays: num(sign),
-      mouSignAction: initial.mouSignAction,
+      scopeDraftDays: num(draft),
+      scopeReminderEnabled: scopeRemOn,
+      scopeReminderDays: num(scopeRem),
       uatDays: num(uat),
       uatAction: initial.uatAction,
       confirmDays: num(confirm),
-      mouSignReminders: parseNumberList(signRem),
       uatReminders: parseNumberList(uatRem),
     });
 
@@ -116,14 +116,15 @@ export function SlaForm({ initial }: { initial: Settings["sla"] }) {
             <Invalid show={!reminderOk}>{t("reminderInvalid", { minutes: respMinutes })}</Invalid>
           </Row>
           {dayRow(t("classify"), undefined, classify, setClassify)}
-          {dayRow(t("mouDraft"), undefined, draft, setDraft)}
-          {dayRow(t("mouSign"), t("mouSignHint"), sign, setSign)}
+          {dayRow(t("scopeDraft"), t("scopeDraftHint"), draft, setDraft)}
           {dayRow(t("uat"), t("uatHint"), uat, setUat)}
           {dayRow(t("confirm"), t("confirmHint"), confirm, setConfirm)}
         </Group>
         <Group title={t("reminders")}>
-          <Row title={t("signReminder")} hint={t("signReminderHint")}>
-            <TextBox label={t("signReminder")} value={signRem} onChange={setSignRem} icon={<span className="text-[13px] text-ink-3">{t("dayPrefix")}</span>} />
+          {/* Tanpa batas waktu persetujuan ruang lingkup: hanya pengingat berkala ke customer (bisa dimatikan). */}
+          <Row title={t("scopeReminder")} hint={t("scopeReminderHint")} end={<Toggle label={t("scopeReminder")} checked={scopeRemOn} onChange={setScopeRemOn} />}>
+            <NumberBox label={t("scopeReminderEvery")} value={scopeRem} onChange={setScopeRem} suffix={t("unit.days")} disabled={!scopeRemOn} />
+            <Invalid show={!scopeRemOk}>{t("scopeReminderInvalid")}</Invalid>
           </Row>
           <Row title={t("uatReminder")} hint={t("uatReminderHint")}>
             <TextBox label={t("uatReminder")} value={uatRem} onChange={setUatRem} icon={<span className="text-[13px] text-ink-3">{t("dayPrefix")}</span>} />
@@ -272,43 +273,6 @@ function HolidayList({ holidays, today }: { holidays: Holiday[]; today: string }
           </div>
         </SheetPanel>
       </Dialog>
-    </>
-  );
-}
-
-// ---------------------------------------------------------------------------
-// SA-M09 · MoU
-// ---------------------------------------------------------------------------
-
-export function MouForm({ initial }: { initial: Settings["mou"] }) {
-  const t = useTranslations("SAM09");
-  const { save, pending } = useSaveSetting("mou");
-  const [max, setMax] = useState<number | "">(initial.picMaxMandays);
-  const [terms, setTerms] = useState(initial.terms);
-  return (
-    <>
-      <div className={CONTENT_CLASS}>
-        <Banner>{t("banner")}</Banner>
-        <Group title={t("signer")}>
-          <Row title={t("picMax")} hint={t("picMaxHint")}>
-            <NumberBox label={t("picMax")} value={max} onChange={setMax} step={0.5} suffix="md" />
-            <Invalid show={!pos(max)} />
-          </Row>
-        </Group>
-        <Group title={t("document")}>
-          <Row title={t("numberFormat")} hint={t("numberFormatHint")} end={<span className="text-[13px] font-semibold text-ink-2">MOU-YYMM-NNNN</span>} />
-          <Row title={t("terms")} hint={t("termsHint")}>
-            <textarea
-              aria-label={t("terms")}
-              rows={7}
-              value={terms}
-              onChange={(e) => setTerms(e.target.value)}
-              className="w-full resize-y rounded-[10px] bg-surface p-[12px] text-[13px] leading-[19px] text-ink outline outline-offset-[-0.5px] outline-line focus:outline-primary"
-            />
-          </Row>
-        </Group>
-      </div>
-      <StickySave onClick={() => save({ picMaxMandays: num(max), terms })} pending={pending} disabled={!pos(max)} />
     </>
   );
 }

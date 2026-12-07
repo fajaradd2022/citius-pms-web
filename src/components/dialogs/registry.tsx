@@ -4,6 +4,7 @@ import { useId, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   BanIcon,
+  CalendarClockIcon,
   CheckIcon,
   CircleStopIcon,
   ClipboardCheckIcon,
@@ -12,11 +13,14 @@ import {
   MessageSquareIcon,
   PencilIcon,
   RocketIcon,
+  RotateCcwIcon,
+  SaveIcon,
   SendIcon,
   Share2Icon,
-  SignatureIcon,
   ThumbsDownIcon,
   Trash2Icon,
+  TriangleAlertIcon,
+  Undo2Icon,
   XIcon,
   type LucideIcon,
 } from "lucide-react";
@@ -46,8 +50,11 @@ type ConfirmSpec = {
   confirmIcon?: LucideIcon;
   toast: string;
   toastDescription?: string;
-  /** Wajib isi teks (alasan/catatan) sebelum tombol konfirmasi aktif. */
-  reason?: { label: string; placeholder: string; presets?: string[] };
+  /**
+   * Wajib isi teks (alasan/catatan) sebelum tombol konfirmasi aktif. Preset boleh berlabel lebih pendek
+   * dari teks yang diisikan (mis. chip "Duplikat" → "Duplikat dengan tiket lain", agar lolos min. 10 karakter).
+   */
+  reason?: { label: string; placeholder: string; presets?: (string | { label: string; text: string })[] };
   /** Checklist yang wajib dicentang (mis. "Sudah di-deploy ke production"). */
   ack?: string;
   body?: React.ReactNode;
@@ -65,41 +72,91 @@ function InfoRow({ label, value, tone = "text-ink" }: { label: string; value: st
 }
 
 const SPECS: Record<string, ConfirmSpec> = {
-  "setujui-mou": {
-    icon: SignatureIcon,
+  // --- Ruang lingkup CR di Diskusi tiket (PRD v1.7 §11.1–11.2) ---
+  "setujui-ruang-lingkup": {
+    icon: CheckIcon,
     tone: "success",
-    title: "Setujui MOU-2612-0007 (6 mandays)?",
-    description: "6 md dialokasikan untuk MoU ini. Kredit baru dipotong saat rilis. Pengerjaan 3 CR dimulai setelah disetujui.",
+    title: "Setujui ruang lingkup v2?",
+    description: "Developer lalu menentukan mandays & jadwal dan pengerjaan dimulai otomatis. Sebelum Under Development Anda masih bisa membatalkan persetujuan.",
     body: (
-      <div className="flex flex-col gap-[8px] rounded-[12px] bg-canvas p-[14px]">
-        <InfoRow label="Saldo tersedia" value="28 md" />
-        <InfoRow label="Perkiraan setelah rilis" value="22 md" tone="text-success-dark" />
+      <div className="flex flex-col gap-[6px] rounded-[12px] bg-canvas p-[14px] text-[13px] text-ink">
+        <div className="text-[12px] font-semibold text-ink-2">Termasuk</div>
+        <div>✓ Tambah step approval HR Manager setelah Dept Head</div>
+        <div>✓ Notifikasi WA ke approver berikutnya</div>
+        <div className="pt-[4px] text-[12px] font-semibold text-ink-2">Tidak termasuk</div>
+        <div className="text-ink-2">✕ Perubahan format laporan SLP</div>
       </div>
     ),
     confirm: "Ya, Setujui",
     confirmIcon: CheckIcon,
-    toast: "MOU-2612-0007 disetujui",
-    toastDescription: "3 CR masuk Under Development · kartu Kanban dibuat otomatis.",
+    toast: "Ruang lingkup disetujui",
+    toastDescription: "Developer akan mengisi mandays & jadwal.",
   },
-  "tidak-setuju-mou": {
-    icon: ThumbsDownIcon,
+  "minta-revisi-ruang-lingkup": {
+    icon: RotateCcwIcon,
     tone: "warning",
-    title: "Tidak setuju dengan MoU ini?",
-    description: "Tim Citius akan meninjau ulang estimasi berdasarkan alasan Anda (revisi atau eskalasi ke manajemen).",
-    reason: { label: "Alasan", placeholder: "Tulis alasan / item yang tidak disetujui…", presets: ["Estimasi terlalu besar", "Ruang lingkup kurang", "Jadwal terlalu lama"] },
-    confirm: "Kirim Tanggapan",
+    title: "Minta revisi ruang lingkup v2?",
+    description: "Ruang lingkup kembali ke Tim Citius untuk diperbaiki sesuai alasan Anda.",
+    reason: { label: "Bagian yang perlu direvisi", placeholder: "Contoh: tambahkan export ke Excel, filter tanggal tidak diperlukan" },
+    confirm: "Kirim Permintaan Revisi",
     confirmIcon: SendIcon,
-    toast: "Tanggapan terkirim",
-    toastDescription: "MoU kembali ke Tim Citius untuk direvisi.",
+    toast: "Permintaan revisi terkirim",
+    toastDescription: "Tim Citius akan mengajukan versi baru.",
+  },
+  "batalkan-persetujuan": {
+    icon: Undo2Icon,
+    tone: "danger",
+    title: "Batalkan persetujuan ruang lingkup v2?",
+    description: "Ruang lingkup kembali menunggu persetujuan Anda dan alokasi mandays (bila ada) dilepas. Hanya bisa sebelum Under Development.",
+    reason: { label: "Alasan membatalkan persetujuan", placeholder: "Contoh: masih perlu dikonfirmasi ke kepala divisi" },
+    confirm: "Batalkan Persetujuan",
+    confirmIcon: Undo2Icon,
+    toast: "Persetujuan dibatalkan",
+    toastDescription: "Ruang lingkup kembali menunggu persetujuan Anda.",
+  },
+  "edit-ruang-lingkup": {
+    icon: PencilIcon,
+    tone: "info",
+    title: "Edit Ruang Lingkup",
+    description: "Perubahan disimpan sebagai versi baru (v3) dan tampil di Diskusi dengan tanda \"diedit\".",
+    body: (
+      <div className="flex items-start gap-[8px] rounded-[10px] bg-warning-tint p-[12px] text-[12px] leading-[18px] text-warning-dark">
+        <TriangleAlertIcon className="mt-[1px] size-[16px] shrink-0" />
+        Ruang lingkup ini sudah disetujui DSSP. Setelah diedit, statusnya kembali ke &quot;Menunggu Persetujuan Anda&quot; dan DSSP wajib menyetujui ulang.
+      </div>
+    ),
+    reason: { label: "Catatan perubahan", placeholder: "Mis. Item export Excel ditambahkan sesuai diskusi 04-12" },
+    confirm: "Simpan Versi Baru",
+    confirmIcon: SaveIcon,
+    toast: "Ruang lingkup diperbarui",
+    toastDescription: "Menunggu persetujuan ulang DSSP.",
+  },
+  "isi-mandays": {
+    icon: CalendarClockIcon,
+    tone: "info",
+    title: "Isi Mandays & Jadwal",
+    description: "Ditentukan developer tanpa persetujuan customer. Setelah disimpan saldo kredit dicek: cukup → Under Development, kurang → Menunggu Kredit.",
+    body: (
+      <div className="flex flex-col gap-[8px] rounded-[12px] bg-canvas p-[14px]">
+        <InfoRow label="Mandays" value="2,5 md" />
+        <InfoRow label="Tanggal mulai" value="7 Des 2026" />
+        <InfoRow label="Tanggal selesai" value="10 Des 2026" />
+        <div className="text-[12px] text-ink-2">Mandays terkunci setelah tiket masuk Under Development.</div>
+      </div>
+    ),
+    confirm: "Simpan & Mulai",
+    confirmIcon: CheckIcon,
+    toast: "Under Development dimulai",
+    toastDescription: "Mandays dialokasikan & kartu Kanban dibuat.",
   },
   "tutup-cr": {
     icon: CircleStopIcon,
     tone: "danger",
     title: "Tutup CR C-2612/0014?",
-    description: "Pekerjaan dihentikan. CR sudah masuk tahap developer, jadi kredit dipotong penuh sesuai MoU. Tidak ada yang dikembalikan ke saldo.",
+    description: "Pekerjaan dihentikan. CR sudah masuk tahap developer, jadi kredit dipotong penuh sesuai mandays dari developer. Tidak ada yang dikembalikan ke saldo.",
     body: (
       <div className="flex flex-col gap-[8px] rounded-[12px] bg-canvas p-[14px]">
-        <InfoRow label="Dialokasikan di MoU" value="2 md" />
+        <InfoRow label="Mandays (developer)" value="2 md" />
         <InfoRow label="Dipotong dari saldo" value="2 md" tone="text-primary-hover" />
         <InfoRow label="Dikembalikan ke saldo" value="0 md" />
       </div>
@@ -108,13 +165,13 @@ const SPECS: Record<string, ConfirmSpec> = {
     confirm: "Tutup CR",
     confirmIcon: CircleStopIcon,
     toast: "CR C-2612/0014 dihentikan",
-    toastDescription: "Kredit 2 md dipotong sesuai MoU · kartu dipindah ke Done.",
+    toastDescription: "Kredit 2 md dipotong sesuai mandays dari developer · kartu dipindah ke Done.",
   },
   "ubah-permintaan": {
     icon: PencilIcon,
     tone: "warning",
     title: "Ubah permintaan C-2612/0014?",
-    description: "CR ini akan ditutup (Dihentikan) dan kredit 2 mandays dipotong sesuai MoU. Perubahan Anda dibuat sebagai CR baru.",
+    description: "CR ini akan ditutup (Dihentikan) dan kredit 2 md (dari developer) dipotong penuh. Perubahan Anda dibuat sebagai CR baru.",
     confirm: "Lanjutkan",
     toast: "CR C-2612/0014 dihentikan",
     toastDescription: "Lengkapi perubahan sebagai CR baru (Pengganti dari C-2612/0014).",
@@ -124,8 +181,17 @@ const SPECS: Record<string, ConfirmSpec> = {
     icon: BanIcon,
     tone: "danger",
     title: "Batalkan tiket C-2612/0031?",
-    description: "Tiket yang masih berstatus Diterima dapat dibatalkan tanpa memotong kredit.",
-    reason: { label: "Alasan pembatalan", placeholder: "Tulis alasan…" },
+    description: "Tiket yang dibatalkan tidak diproses tim dan tidak memotong kredit (Pertanyaan/Data Master selama ditinjau, Bug sebelum Under Development).",
+    reason: {
+      label: "Alasan pembatalan",
+      placeholder: "Contoh: masalah sudah teratasi sendiri",
+      presets: [
+        "Sudah normal kembali",
+        { label: "Duplikat", text: "Duplikat dengan tiket lain" },
+        "Salah lapor",
+        "Tidak diperlukan lagi",
+      ],
+    },
     confirm: "Batalkan Tiket",
     confirmIcon: BanIcon,
     toast: "Tiket C-2612/0031 dibatalkan",
@@ -213,23 +279,12 @@ const SPECS: Record<string, ConfirmSpec> = {
     icon: CheckIcon,
     tone: "success",
     title: "Jawab & tutup tiket?",
-    description: "Jawaban dikirim ke pelapor. Tiket Pertanyaan/Data Master tertutup otomatis bila PIC tidak konfirmasi dalam 3 HK.",
+    description: "Jawaban dikirim ke pelapor. Tiket Pertanyaan/Data Master (atau Bug yang sudah normal saat Under Development/UAT) tertutup otomatis bila PIC tidak konfirmasi dalam 3 HK.",
     reason: { label: "Jawaban / panduan untuk customer", placeholder: "Tulis jawaban atau langkah panduan…" },
     confirm: "Kirim & Tutup",
     confirmIcon: SendIcon,
     toast: "Jawaban terkirim",
     toastDescription: "Menunggu konfirmasi PIC (maks. 3 HK).",
-  },
-  "kirim-mou": {
-    icon: SendIcon,
-    tone: "info",
-    title: "Kirim MoU ke customer?",
-    description: "Semua tiket di MoU berubah menjadi Menunggu Persetujuan. Penandatangan ditentukan dari total mandays (≤ 5 md: PIC, > 5 md: Approver).",
-    ack: "Mandays & jadwal semua item sudah diisi L3",
-    confirm: "Kirim",
-    confirmIcon: SendIcon,
-    toast: "MoU dikirim ke customer",
-    toastDescription: "Link tanda tangan dikirim via WA japri.",
   },
 };
 
@@ -265,17 +320,20 @@ function ConfirmPanel({ spec, onDone }: { spec: ConfirmSpec; onDone: () => void 
           </label>
           {spec.reason.presets && (
             <ChoiceGroup defaultIndex={-1} className="flex flex-wrap gap-[8px]">
-              {spec.reason.presets.map((p) => (
-                <button
-                  key={p}
-                  type="button"
-                  data-choice
-                  onClickCapture={() => setText(p)}
-                  className="rounded-full px-[10px] py-[5px] text-[13px] font-medium text-ink outline outline-offset-[-0.5px] outline-line aria-pressed:bg-primary-tint aria-pressed:text-primary-hover aria-pressed:outline-primary"
-                >
-                  {p}
-                </button>
-              ))}
+              {spec.reason.presets.map((p) => {
+                const preset = typeof p === "string" ? { label: p, text: p } : p;
+                return (
+                  <button
+                    key={preset.label}
+                    type="button"
+                    data-choice
+                    onClickCapture={() => setText(preset.text)}
+                    className="rounded-full px-[10px] py-[5px] text-[13px] font-medium text-ink outline outline-offset-[-0.5px] outline-line aria-pressed:bg-primary-tint aria-pressed:text-primary-hover aria-pressed:outline-primary"
+                  >
+                    {preset.label}
+                  </button>
+                );
+              })}
             </ChoiceGroup>
           )}
           <textarea

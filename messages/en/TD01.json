@@ -10,8 +10,8 @@
     "pendingOk": "All within SLA",
     "breached": "SLA breached",
     "none": "None",
-    "mouSign": "MoUs awaiting signature",
-    "mouDue": "{number} · due {date}",
+    "scopeWaiting": "Scopes awaiting the customer",
+    "scopeSince": "{number} · pending since {date}",
     "credit": "Available credit",
     "creditNote": "of {total} · until {date}"
   },

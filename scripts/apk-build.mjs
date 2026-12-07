@@ -1,9 +1,9 @@
 // Build APK Android Citius PMS (Capacitor Opsi A, PRD §13.2) lalu salin ke public/download/pms.apk
 // (diunduh dari https://<host>/download/pms.apk - layar tawaran install C-M12 & halaman Akun).
 //
-//   CAP_SERVER_URL=https://pms.citius.id PMS_VERSION=1.0.0 PMS_BUILD=1 node scripts/apk-build.mjs [release|debug]
+//   CAP_SERVER_URL=https://pms.fajarsodiq.com PMS_VERSION=1.0.0 PMS_BUILD=1 node scripts/apk-build.mjs [release|debug]
 //
-// Butuh Android SDK + JDK 17–21 (Gradle 8.14 belum mendukung JDK 25). JAVA_HOME dipakai bila diisi; bila tidak,
+// Butuh Android SDK + JDK 17–21 (Gradle 8.14.3 belum mendukung JDK 25; AGP 8.13 belum mendukung Gradle 9.x). JAVA_HOME dipakai bila diisi; bila tidak,
 // dicari JBR/Temurin 21 bawaan Android Studio / Gradle di folder user.
 // Release ditandatangani dengan android/keystore.properties (lihat android/app/build.gradle); tanpa file itu
 // APK release tidak ditandatangani dan tidak bisa dipasang.
@@ -39,10 +39,10 @@ function findJdk() {
 
 const javaHome = findJdk();
 console.log(`JDK: ${javaHome}`);
-console.log(`Sinkron Capacitor (server: ${process.env.CAP_SERVER_URL ?? "https://pms.citius.id"}) …`);
+console.log(`Sinkron Capacitor (server: ${process.env.CAP_SERVER_URL ?? "https://pms.fajarsodiq.com"}) …`);
 execSync("node scripts/cap-sync.mjs", { stdio: "inherit" });
 
-const host = new URL(process.env.CAP_SERVER_URL ?? "https://pms.citius.id").hostname;
+const host = new URL(process.env.CAP_SERVER_URL ?? "https://pms.fajarsodiq.com").hostname;
 const props = [`-PPMS_HOST=${host}`, `-PPMS_VERSION=${process.env.PMS_VERSION ?? "1.0.0"}`, `-PPMS_BUILD=${process.env.PMS_BUILD ?? "1"}`];
 const gradlew = process.platform === "win32" ? "gradlew.bat" : "./gradlew";
 const task = variant === "release" ? "assembleRelease" : "assembleDebug";

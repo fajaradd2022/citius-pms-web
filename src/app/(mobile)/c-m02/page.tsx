@@ -22,13 +22,12 @@ export default async function Page() {
     <Screen
       user={{ name: v.name, initials: sessionOf(v).user.initials, jobTitle: v.jobTitle, orgName: v.orgName }}
       counts={{ active: home.counts.active, action: home.counts.action, uat: breakdown.uat, doneThisMonth: home.counts.doneThisMonth }}
-      badges={{ ticketsAction: badges.ticketsAction, mou: badges.mou, uat: badges.uat }}
+      badges={{ ticketsAction: badges.ticketsAction, uat: badges.uat }}
       actions={actions}
       active={active.rows}
       credit={home.credit ? { available: home.credit.available } : null}
       can={{
         create: can(v, "tickets", "create"),
-        mou: can(v, "mou", "view"),
         credit: can(v, "credit", "view"),
         release: can(v, "release", "view"),
         reports: can(v, "reports", "view"),

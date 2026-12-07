@@ -208,7 +208,7 @@ export async function validateRows(v: Viewer, rows: ImportRow[], audience: Audie
       if (values.classification && !cls) errors.classification = "Pertanyaan / Data Master / Bug / CR";
       if (values.status) {
         const st = STATUS_MAP[values.status.toLowerCase()];
-        if (!st) errors.status = /mou|persetujuan|penawaran/i.test(values.status) ? "Status MoU tidak bisa diimport – MoU wajib dibuat di sistem" : "Status tidak dikenal";
+        if (!st) errors.status = /ruang lingkup|persetujuan|penawaran|mou/i.test(values.status) ? "Status ruang lingkup tidak bisa diimport – ruang lingkup CR wajib diajukan & disetujui di sistem" : "Status tidak dikenal";
         else if ((st === "IN_DEVELOPMENT" || st === "UAT") && cls !== "BUG" && cls !== "CR") warnings.status = "Isi Klasifikasi Bug/CR agar kartu Kanban dibuat";
       }
       if (values.priority && !PRIORITY_MAP[values.priority.toLowerCase()]) errors.priority = "Kritis / Tinggi / Normal";

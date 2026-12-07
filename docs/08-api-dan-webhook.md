@@ -120,7 +120,6 @@ curl "$APP_URL/api/v1/tickets?status=IN_DEVELOPMENT,UAT&size=10" -H "Authorizati
       "classification": "CR",
       "followUpNote": "Sedang dikerjakan developer",
       "updatedAt": "2026-12-06T03:10:00.000Z",
-      "mouNumber": "MOU-2612-0002",
       "releaseVersion": null
     }
   ]
@@ -147,7 +146,7 @@ curl "$APP_URL/api/v1/tickets?status=IN_DEVELOPMENT,UAT&size=10" -H "Authorizati
   "updatedAt": "2026-12-06T03:10:00.000Z",
   "closedAt": null,
   "followUpNote": "Sedang dikerjakan developer",
-  "mou": { "number": "MOU-2612-0002", "status": "signed", "mandays": "2.0", "scheduleEnd": "2026-12-11" },
+  "scope": { "version": 1, "locked": true, "mandays": 2, "scheduleStart": "2026-12-09", "scheduleEnd": "2026-12-11" },
   "release": null,
   "timeline": [
     { "from": "DRAFT", "to": "NEW", "at": "2026-12-03T01:51:00.000Z" },
@@ -156,7 +155,7 @@ curl "$APP_URL/api/v1/tickets?status=IN_DEVELOPMENT,UAT&size=10" -H "Authorizati
 }
 ```
 
-`mou.mandays` dikembalikan apa adanya dari kolom numeric (string). Timeline tidak memuat nama pelaku maupun catatan.
+`scope` hanya ada untuk tiket CR (selain itu `null`): `version` = versi aktif yang terlihat customer (`null` bila masih draft tim), `locked` = terkunci sejak Under Development, `mandays` (angka) & jadwal dari developer (`null` sebelum diisi). Isi butir ruang lingkup, jejak keputusan, dan IP/perangkat tidak diekspos lewat API. Timeline tidak memuat nama pelaku maupun catatan.
 
 ### 1.6 `GET /api/v1/reports/monthly?month=YYYY-MM` — laporan bulanan (scope `reports:read`)
 
@@ -228,10 +227,10 @@ Envelope semua event: `{ "event": "<nama>", "occurredAt": "<ISO>", "data": { …
 |---|---|---|
 | `ticket.created` | `createTicket` | `{ number, title, module, status, reportedAt }` |
 | `ticket.status_changed` | Setiap `transition()` yang mengubah status | `{ number, from, to, at }` |
-| `mou.signed` | `signMou` keputusan setuju | `{ number, totalMandays, signedBy, tickets: string[] }` |
+| `scope.approved` | `decideScope` keputusan setuju (PIC / Approver DSSP) | `{ number, version, approvedBy, at }` — `number` = nomor tiket CR |
 | `release.published` | `publishRelease` | `{ version, tickets: string[], consumedMandays }` |
 
-Webhook tidak difilter per organisasi (konfigurasi berlaku global). Tiket hasil import tidak memicu `ticket.created`.
+Webhook tidak difilter per organisasi (konfigurasi berlaku global). Tiket hasil import tidak memicu `ticket.created`. Event lama `mou.signed` dihapus di v1.7; migrasi `0003` mengganti langganan webhook yang ada menjadi `scope.approved`. Keputusan L4 atas sengketa (`resolveScopeDispute`) tidak memicu `scope.approved` — perubahan statusnya tetap terlihat lewat `ticket.status_changed`.
 
 ### 3.2 Pengiriman
 
@@ -277,7 +276,6 @@ Semua memakai sesi cookie (`requireViewer()` → 401 bila belum login) dan izin 
 | `/api/files/[id]` | GET | `src/app/api/files/[id]/route.ts` | Unduh/pratinjau lampiran |
 | `/api/export/[table]` | GET | `src/app/api/export/[table]/route.ts` | Export Excel/PDF |
 | `/api/import` | GET, POST | `src/app/api/import/route.ts` | Template, validasi, commit import |
-| `/api/mous/[number]/pdf` | GET | `src/app/api/mous/[number]/pdf/route.ts` | PDF MoU |
 | `/api/releases/[id]/pdf` | GET | `src/app/api/releases/[id]/pdf/route.ts` | PDF Release Doc |
 | `/api/docs` | GET | `src/app/api/docs/route.ts` | OpenAPI (publik) |
 | `/.well-known/assetlinks.json` | GET | `src/app/.well-known/assetlinks.json/route.ts` | Android App Links (publik) |
@@ -286,7 +284,7 @@ Semua memakai sesi cookie (`requireViewer()` → 401 bila belum login) dan izin 
 
 - `POST` multipart: `file` (wajib) + `owner` (`ticket` default, `message`, `card`). `saveUpload` (`src/server/services/files.ts`): maks. **10 MB**; MIME yang diizinkan: gambar png/jpg/gif/webp/heic, PDF, teks, dokumen Office (openxml, msword, ms-excel), zip; `card` ditolak untuk customer. File disimpan di `STORAGE_DIR/<YYYY>/<MM>/<uuid><ext>`, baris `attachments` dibuat dengan `owner_id = 0` (**pending**). Respons `201 { id, fileName, size, mime }`.
 - Lampiran ditautkan saat entitas disimpan: `createTicket({ attachmentIds })`, `addMessage({ attachmentIds })`, `attachCardFilesAction(cardId, ids)` — hanya lampiran pending milik uploader.
-- `GET /api/files/[id]`: `readAttachment` mengecek akses mengikuti pemilik (uploader selalu boleh; tiket → `canSeeTicket`; pesan internal → bukan customer; kartu/import → tim; MoU → organisasi). Tidak berhak → 404. Gambar & PDF dikirim `inline`, lainnya `attachment`. Path dijaga tetap di dalam `STORAGE_DIR`.
+- `GET /api/files/[id]`: `readAttachment` mengecek akses mengikuti pemilik (uploader selalu boleh; tiket → `canSeeTicket`; pesan internal → bukan customer; kartu/import → tim; `scope` → `canSeeTicket` tiket pemilik ruang lingkup). Tidak berhak → 404. Gambar & PDF dikirim `inline`, lainnya `attachment`. Path dijaga tetap di dalam `STORAGE_DIR`.
 
 ### 4.2 Export — `/api/export/[table]`
 
@@ -297,7 +295,6 @@ Semua memakai sesi cookie (`requireViewer()` → 401 bila belum login) dan izin 
 | `tickets` | `tickets.export` | `q`, `view`, `sort`, `dir` | Kolom tim (Status Respon, Analisis Developer, Prioritas, Penanggung jawab) tidak pernah ada di export customer; maks. 5000 baris |
 | `audit` | `audit_log.export` | `q`, `module`, `action`, `from`, `to` | |
 | `ledger` | `credit.export` | `org` | |
-| `mous` | `mou.export` | | |
 | `releases` | `release.export` | | |
 | `users` | `md_users.export` | | |
 | `sla-report` | `reports.export`, tim saja | `from`, `to` (default 30 hari terakhir), `module`, `level` | |
@@ -325,10 +322,9 @@ Pembatalan batch memakai Server Action `cancelImportBatchAction`. Aturan validas
 
 ### 4.4 PDF
 
-- `GET /api/mous/[number]/pdf` — akses mengikuti `getMou` (izin `mou.view`, organisasi sendiri, customer tidak melihat draft). Memuat item, total, kredit sebelum/sesudah, syarat, penandatangan (`PIC DSSP (total ≤ N md)` / `Approver DSSP (total > N md)`), `docHash`, dan tanda tangan `approve` revisi berjalan. Nama file `MOU-…[-revN].pdf`, inline.
 - `GET /api/releases/[id]/pdf` — `[id]` boleh id numerik atau versi (`v1.1`); akses mengikuti `getRelease` (customer hanya release published & item organisasinya). Nama file `Release-<versi>.pdf`. `publishRelease` mengisi `releases.pdf_url` dengan rute ini.
 
-Keduanya dirender di locale aktif (`src/server/pdf/documents.tsx`).
+Dirender di locale aktif (`src/server/pdf/documents.tsx`). PDF MoU (`/api/mous/[number]/pdf`) dihapus di v1.7 — ruang lingkup CR dibaca langsung di detail tiket; URL lama mengembalikan 404.
 
 ### 4.5 `/.well-known/assetlinks.json`
 
@@ -341,13 +337,12 @@ Halaman server di `src/app/(links)/` yang hanya mengarahkan (redirect) ke layar 
 | Link | Customer | Tim |
 |---|---|---|
 | `/t/[slug]` (mis. `/t/C-2612-0014`) | `/c-d04?no=…` / `/c-m07?no=…` | `/t-d03?no=…` / `/t-m17?no=…` |
-| `/mou/[number]` | `/c-d05?no=…` / `/c-m08?no=…` | `/t-d07?no=…` / `/t-m15?no=…` |
 | `/rilis/[version]` | `/c-d07?v=…` / `/c-m16?v=…` | `/t-d09a?v=…` / `/t-m11?v=…` |
 | `/board?card=<id>` | — | `/t-d04?card=…` / `/t-m05?card=…` (tanpa `card`: `/t-d04` / `/t-m03`) |
 | `/tiket` | `/c-d03` / `/c-m06` | `/t-d02` / `/t-m02` |
 | `/tugas` | — | `/t-d06` / `/t-m01` |
 
-`/t/*` dan `/mou/*` dari browser Android (bukan APK, user-agent tanpa `CitiusPMS-App`) diarahkan dulu ke tawaran install `/c-m12?next=…` kecuali cookie `pms-browser-ok` ada (dicek di `proxy.ts` dan `androidInstallOffer()`). Link dibuat oleh `links.*` di `notify.ts`.
+`/t/*` dari browser Android (bukan APK, user-agent tanpa `CitiusPMS-App`) diarahkan dulu ke tawaran install `/c-m12?next=…` kecuali cookie `pms-browser-ok` ada (dicek di `proxy.ts` dan `androidInstallOffer()`). Link dibuat oleh `links.*` di `notify.ts`. Notifikasi ruang lingkup CR memakai link tiket (`/t/…`) — kartu Ruang Lingkup ada di Diskusi. Short link `/mou/[number]` dihapus di v1.7 dan sengaja **tidak** di-redirect (link WA lama → 404).
 
 ---
 
@@ -364,7 +359,7 @@ Semua di `src/app/actions/*.ts` (`"use server"`), dibungkus `run()`, mengambil V
 | `saveDraftAction(answers, step)` | `tickets.saveDraft` | rv: false |
 | `deleteDraftAction()` | `tickets.deleteDraft` | |
 | `updateTicketAction(id, patch)` | `tickets.updateByReporter` | |
-| `cancelTicketAction(id, reason)` | `tickets.cancelByReporter` | |
+| `cancelTicketAction(id, reason)` | `tickets.cancelTicket` (Batalkan Tiket non-CR, PRD §11.5a) | |
 | `deleteTicketAction(id, reason)` | `tickets.deleteTicket` | |
 | `replyAction(id, body, { internal, attachmentIds, mentionIds })` | `tickets.addMessage` → `{ id }` | |
 | `mentionCandidatesAction(id, internal)` | `tickets.mentionCandidates` | rv: false |
@@ -403,17 +398,14 @@ Semua di `src/app/actions/*.ts` (`"use server"`), dibungkus `run()`, mengambil V
 | `addColumnAction(name)` | `board.addColumn` | |
 | `renameColumnAction(columnId, name)` | `board.renameColumn` | |
 | `deleteColumnAction(columnId)` | `board.deleteColumn` | |
-| `createMouAction(ticketIds)` | `mou.createMou` → `{ id, number }` | |
-| `addMouTicketsAction(mouId, ticketIds)` | `mou.addTickets` | |
-| `removeMouTicketAction(mouId, ticketId)` | `mou.removeTicket` | |
-| `updateMouItemAction(itemId, patch)` | `mou.updateItem` | |
-| `updateMouTermsAction(mouId, terms)` | `mou.updateTerms` | |
-| `sendMouAction(mouId)` | `mou.sendMou` | |
-| `signMouAction(mouId, decision, reason?)` | `mou.signMou` | |
-| `reviseMouAction(mouId)` | `mou.reviseMou` | |
-| `escalateDisputeAction(mouId)` | `mou.escalateDispute` | |
-| `resolveDisputeAction(mouId, outcome, note)` | `mou.resolveDispute` | |
-| `topUpAction({ orgId, mandays, reference, note? })` | `credit.topUp` lalu `mou.processWaitingCredit` (transaksi terpisah) | |
+| `saveScopeDraftAction(ticketId, input)` | `scope.saveScopeDraft` | |
+| `submitScopeAction(ticketId, input)` | `scope.submitScope` | |
+| `editScopeAction(ticketId, { ...input, editNote })` | `scope.editScope` → `{ reapprove }` | |
+| `decideScopeAction(ticketId, decision, reason?)` | `scope.decideScope` (`approve` / `request_revision` / `cancel_approval`) | |
+| `setMandaysAction(ticketId, { mandays, scheduleStart, scheduleEnd })` | `scope.setMandays` → `{ status: "started" \| "waiting_credit" }` | |
+| `escalateScopeDisputeAction(ticketId, note)` | `scope.escalateScopeDispute` | |
+| `resolveScopeDisputeAction(ticketId, outcome, note)` | `scope.resolveScopeDispute` (`approve` / `revise` / `close`) | |
+| `topUpAction({ orgId, mandays, reference, note? })` | `credit.topUp` lalu `scope.processWaitingCredit` (transaksi terpisah) | |
 | `createReleaseAction(input)` | `release.createRelease` → `{ id, version }` | |
 | `updateReleaseAction(id, patch)` | `release.updateRelease` | |
 | `deleteReleaseAction(id)` | `release.deleteRelease` | |
@@ -462,7 +454,6 @@ Semua di `src/app/actions/*.ts` (`"use server"`), dibungkus `run()`, mengambil V
 
 | Action | Service | |
 |---|---|---|
-| `remindL3Action(mouId)` | `notify("mou_mandays_request")` ke L3 (izin `mou.create`, MoU harus draft) | |
 | `createReleaseWithNotesAction(input, notes)` | `release.createRelease` + `release.updateRelease({ notes })` → `{ id, version }` | |
 
 ### 5.5 `team.ts`

@@ -9,7 +9,7 @@ import type { Settings } from "@/lib/settings-schema";
 import type { HistoryValue, SettingsChange } from "@/server/services/admin-extra";
 
 /**
- * Kerangka halaman Pengaturan (T-D11–T-D11i): sidebar, topbar, 9 tab, banner info,
+ * Kerangka halaman Pengaturan (T-D11–T-D11i): sidebar, topbar, 8 tab, banner info,
  * kolom kiri (form tab) + kolom kanan (Riwayat perubahan dari Audit Log & saklar AI intake).
  */
 export type SettingsSideData = { history: SettingsChange[]; ai: Settings["ai"]; canUpdate: boolean; bugFixConfigured: boolean };
@@ -67,7 +67,7 @@ export function SettingsShell({
 type HT = ((key: string, values?: Record<string, string | number>) => string) & { has: (key: string) => boolean };
 
 const MINUTES = new Set(["sla.responseReminderMinutes", "whatsapp.replyDigestMinutes"]);
-const MANDAYS = new Set(["mou.picMaxMandays", "credit.initialMandays", "credit.carryMax"]);
+const MANDAYS = new Set(["credit.initialMandays", "credit.carryMax"]);
 
 /** Nilai riwayat → teks dalam bahasa aktif (satuan & label enum dari katalog `admin.history`). */
 function formatValue(t: HT, path: string, v: HistoryValue): string {

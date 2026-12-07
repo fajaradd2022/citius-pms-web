@@ -84,7 +84,7 @@ export const VALIDATION_KEYS: Record<string, string> = {
   "Duplikat di file": "legacyDuplicate",
   "Format DD-MM-YYYY / HH:mm, tidak boleh di masa depan": "dateFormat",
   "Pertanyaan / Data Master / Bug / CR": "classificationChoice",
-  "Status MoU tidak bisa diimport – MoU wajib dibuat di sistem": "statusMou",
+  "Status ruang lingkup tidak bisa diimport – ruang lingkup CR wajib diajukan & disetujui di sistem": "statusScope",
   "Status tidak dikenal": "statusUnknown",
   "Isi Klasifikasi Bug/CR agar kartu Kanban dibuat": "statusNeedsClass",
   "Kritis / Tinggi / Normal": "priorityChoice",

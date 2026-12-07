@@ -9,12 +9,12 @@ Acuan bisnis: PRD §14 (Model Data). Gambaran arsitektur ada di [01-arsitektur.m
 |---|---|
 | Definisi skema (sumber kebenaran) | [`src/server/db/schema/*.ts`](../src/server/db/schema/) — `enums.ts`, `identity.ts`, `tickets.ts`, `work.ts`, `system.ts`, di-re-export oleh `index.ts` |
 | Koneksi & helper | [`src/server/db/index.ts`](../src/server/db/index.ts) — `db`, `DB`, `Tx`, `schema`, `outer()` |
-| Migrasi SQL hasil generate | [`drizzle/`](../drizzle/) (`0000_init.sql`, `0001_fantastic_magik.sql`, `0002_rainy_tag.sql`, `meta/`) |
+| Migrasi SQL | [`drizzle/`](../drizzle/) (`0000_init.sql`, `0001_fantastic_magik.sql`, `0002_rainy_tag.sql`, `0003_scope_in_ticket.sql`, `0004_drop_mou.sql`, `meta/`) |
 | Konfigurasi drizzle-kit | [`drizzle.config.ts`](../drizzle.config.ts) |
 | Runner migrasi | [`src/server/db/migrate.ts`](../src/server/db/migrate.ts) |
 | Seed data demo | [`src/server/db/seed.ts`](../src/server/db/seed.ts) |
 
-Total **42 tabel** di skema `public` (+ skema `pgboss` milik worker, lihat [07-notifikasi-dan-worker.md](07-notifikasi-dan-worker.md)).
+Total **41 tabel** di skema `public` (+ skema `pgboss` milik worker, lihat [07-notifikasi-dan-worker.md](07-notifikasi-dan-worker.md)).
 
 ---
 
@@ -60,20 +60,20 @@ Pola "pakai `tx` dari pemanggil bila ada" dipakai `createTicket`, `closeCR`, `cr
 export const outer = (table: string, column = "id") => sql.raw(`"${table}"."${column}"`);
 ```
 
-Masalahnya: pada `db.select({...}).from(schema.mous)` (satu tabel, tanpa join), Drizzle merender `${schema.mous.id}` sebagai **`"id"` tanpa nama tabel**. Di dalam subquery berkorelasi seperti `(select count(*) from mou_items mi where mi.mou_id = "id")`, PostgreSQL me-resolve `"id"` ke tabel **terdekat** — yaitu `mou_items` — sehingga kondisi menjadi `mi.mou_id = mi.id`. Query tetap jalan, hasilnya salah, dan tidak ada error.
+Masalahnya: pada `db.select({...}).from(schema.releases)` (satu tabel, tanpa join), Drizzle merender `${schema.releases.id}` sebagai **`"id"` tanpa nama tabel**. Di dalam subquery berkorelasi seperti `(select count(*) from release_items ri where ri.release_id = "id")`, PostgreSQL me-resolve `"id"` ke tabel **terdekat** — yaitu `release_items` — sehingga kondisi menjadi `ri.release_id = ri.id`. Query tetap jalan, hasilnya salah, dan tidak ada error.
 
 Selalu gunakan `outer()` untuk merujuk tabel luar di subquery `sql\`...\``:
 
 ```ts
-// src/server/services/mou.ts - listMous()
-itemCount: sql<number>`(select count(*)::int from ${schema.mouItems} mi
-  where mi.mou_id = ${outer("mous")} and mi.removed_at is null)`,
+// src/server/services/release.ts - listReleases()
+ticketCount: sql<number>`(select count(*)::int from ${schema.releaseItems} ri
+  where ri.release_id = ${outer("releases")})`,
 
 // kolom selain id
 createdBy: sql<string | null>`(select u.name from ${schema.users} u where u.id = ${outer("releases", "created_by")})`,
 ```
 
-Argumen `outer()` adalah **nama tabel SQL** (snake_case) dan **nama kolom SQL**, bukan properti TypeScript. Contoh pemakaian lain: `admin.ts` (`listUsers`, `listRoles`, `listModules`), `release.ts`, `import.ts` (`cancelBatch`), `docs-extra.ts`.
+Argumen `outer()` adalah **nama tabel SQL** (snake_case) dan **nama kolom SQL**, bukan properti TypeScript. Contoh pemakaian lain: `admin.ts` (`listUsers`, `listRoles`, `listModules`), `ticket-query.ts`, `import.ts` (`cancelBatch`), `docs-extra.ts`.
 
 ---
 
@@ -87,25 +87,25 @@ Setiap enum didefinisikan sebagai array `as const` (dipakai juga oleh service & 
 | `LEVELS` | `level` | `L1`, `L2`, `L3`, `L4` | §7.2 |
 | `LANGUAGES` | `language` | `id`, `en` | §11.6 |
 | `DATA_SCOPES` | `data_scope` | `all`, `org`, `own` | §5.1 |
-| `TICKET_STATUSES` | `ticket_status` | `DRAFT`, `NEW`, `TRIAGE`, `NEED_INFO`, `ANALYSIS`, `MOU_DRAFTING`, `MOU_WAITING_SIGN`, `DISPUTE`, `WAITING_CREDIT`, `IN_DEVELOPMENT`, `UAT`, `READY_RELEASE`, `CLOSED`, `CANCELLED`, `TERMINATED` | §7.3 |
+| `TICKET_STATUSES` | `ticket_status` | `DRAFT`, `NEW`, `TRIAGE`, `NEED_INFO`, `ANALYSIS`, `SCOPE_DRAFTING`, `SCOPE_WAITING_APPROVAL`, `SCOPE_APPROVED`, `DISPUTE`, `WAITING_CREDIT`, `IN_DEVELOPMENT`, `UAT`, `READY_RELEASE`, `CLOSED`, `CANCELLED`, `TERMINATED` | §7.3 |
 | `CLASSIFICATIONS` | `classification` | `QUESTION`, `DATA_MASTER`, `BUG`, `CR` | §7.1 |
 | `CLASSIFICATION_STAGES` | `classification_stage` | `initial`, `final` | §14 |
 | `REQUEST_TYPES` | `request_type` | `BUG`, `CR`, `QUESTION` (jenis pilihan customer di Buat Tiket) | §8.3 |
 | `PRIORITIES` | `priority` | `CRITICAL`, `HIGH`, `NORMAL` | §7.4 |
 | `URGENCIES` | `urgency` | `URGENT`, `NORMAL`, `LOW` | §8.3 |
 | `RESPONSE_STATUSES` | `response_status` | `PENDING`, `ON_TIME`, `LATE` | §7.7 kolom 10 |
-| `SLA_KINDS` | `sla_kind` | `response`, `classify`, `fix`, `mou_draft`, `mou_sign`, `uat`, `confirm` | §7.5 |
-| `MOU_STATUSES` | `mou_status` | `draft`, `waiting_sign`, `signed`, `waiting_credit`, `rejected`, `dispute`, `expired`, `cancelled` | §11.1 |
-| `SIGN_DECISIONS` | `sign_decision` | `approve`, `reject` | §11.2 |
+| `SLA_KINDS` | `sla_kind` | `response`, `classify`, `fix`, `scope_draft`, `scope_approval` (jadwal pengingat, bukan SLA), `uat`, `confirm` | §7.5 |
+| `SCOPE_STATUSES` | `scope_status` | `draft`, `submitted`, `approved`, `superseded` | §11.1 |
+| `SCOPE_DECISIONS` | `scope_decision` | `approve`, `request_revision`, `cancel_approval` (DSSP), `dispute_approve`, `dispute_revise`, `dispute_close` (L4) | §11.2 |
 | `CREDIT_KINDS` | `credit_kind` | `topup`, `allocate`, `consume`, `unallocate`, `carry_over`, `expire` | §11.4 |
 | `RELEASE_STATUSES` | `release_status` | `draft`, `published` | §11.3 |
 | `OUTBOX_STATUSES` | `outbox_status` | `queued`, `sent`, `failed` (dipakai `wa_outbox` & `webhook_deliveries`) | §10.1 |
 | `AUDIT_ACTIONS` | `audit_action` | `create`, `update`, `delete`, `approve`, `login` | §11.8 |
-| `ATTACHMENT_OWNERS` | `attachment_owner` | `ticket`, `message`, `card`, `mou`, `release`, `import` | §14 |
+| `ATTACHMENT_OWNERS` | `attachment_owner` | `ticket`, `message`, `card`, `scope`, `release`, `import` | §14 |
 | `IMPORT_STATUSES` | `import_status` | `done`, `cancelled` | §7.8 |
 | `BOARD_SYSTEM_KEYS` | `board_system_key` | `todo`, `uat`, `done` | §9.2 |
 
-Tipe turunan yang diekspor: `TicketStatus`, `Classification`, `RequestType`, `Priority`, `Urgency`, `Level`, `DataScope`, `SlaKind`, `MouStatus`, `CreditKind`, `AuditAction`, `Language`.
+Tipe turunan yang diekspor: `TicketStatus`, `Classification`, `RequestType`, `Priority`, `Urgency`, `Level`, `DataScope`, `SlaKind`, `ScopeStatus`, `ScopeDecision`, `CreditKind`, `AuditAction`, `Language`.
 
 > Menambah nilai enum = perubahan skema (`ALTER TYPE ... ADD VALUE`) → wajib `npm run db:generate`. Perhatikan juga tabel/label yang memetakan enum di UI (mis. `TICKET_STATUS` di `src/lib/ticket-status.ts`, lihat [06-alur-bisnis.md](06-alur-bisnis.md)).
 
@@ -130,13 +130,13 @@ erDiagram
     tickets ||--o{ ticket_events : "ticket_id"
     tickets ||--o{ sla_timers : "ticket_id"
     tickets ||--o{ ticket_fields : "ticket_id"
-    organizations ||--o{ mous : "org_id"
-    mous ||--o{ mou_items : "mou_id"
-    tickets ||--o{ mou_items : "ticket_id (1 aktif)"
-    mous ||--o{ mou_signatures : "mou_id"
+    tickets ||--o{ ticket_scopes : "ticket_id (1 versi aktif)"
+    ticket_scopes ||--o{ scope_decisions : "scope_id"
+    tickets ||--o{ scope_decisions : "ticket_id"
+    ticket_scopes ||--o{ ticket_messages : "scope_id (kartu Ruang Lingkup)"
     organizations ||--o{ credit_periods : "org_id"
     credit_periods ||--o{ credit_ledger : "period_id"
-    mou_items ||--o{ credit_ledger : "mou_item_id"
+    tickets ||--o{ credit_ledger : "ticket_id"
     releases ||--o{ release_items : "release_id"
     tickets ||--o| release_items : "ticket_id (unik)"
     boards ||--o{ board_columns : "board_id"
@@ -155,7 +155,7 @@ Relasi **tanpa FK** (perlu dijaga di service):
 | Kolom | Merujuk ke | Catatan |
 |---|---|---|
 | `tickets.replaces_ticket_id` | `tickets.id` | CR pengganti (PRD §11.5); diisi `createTicket(..., { replacesTicketId })` |
-| `credit_ledger.release_id` | `releases.id` | Diisi `consumeItem(..., releaseId)` saat Publish Rilis |
+| `credit_ledger.release_id` | `releases.id` | Diisi `consumeTicket(..., releaseId)` saat Publish Rilis |
 | `attachments.owner_id` | tabel sesuai `owner_type` | Polimorfik; `0` = unggahan pending (belum ditautkan) |
 | `cards.ticket_id` | `tickets.id` | Ada FK, tetapi "1 kartu per tiket" dijaga di `createCardForTicket()` (bukan unique index) |
 
@@ -170,7 +170,7 @@ Konvensi umum: PK integer `generatedByDefaultAsIdentity()` (kecuali tabel Better
 const mandays = () => numeric({ precision: 6, scale: 1 });
 ```
 
-> Kolom numeric dikembalikan driver sebagai **string**. Selalu konversi dengan `Number(...)` sebelum aritmetika, dan tulis kembali dengan `.toFixed(1)` (lihat `credit.ts`, `mou.ts`).
+> Kolom numeric dikembalikan driver sebagai **string**. Selalu konversi dengan `Number(...)` sebelum aritmetika, dan tulis kembali dengan `.toFixed(1)` (lihat `credit.ts`, `scope.ts`).
 
 ### 4.1 Identitas & akses — `identity.ts`
 
@@ -179,7 +179,7 @@ const mandays = () => numeric({ precision: 6, scale: 1 });
 | `organizations` | Pihak: DSSP (`customer`) dan Citius (`vendor`). PRD §14 | `name`, `short_name`, `type` (`org_type`) | — |
 | `roles` | Role bawaan & custom. PRD §5.1 | `system_key` (unik; `pic`, `approver`, `l1`…`l4`, `super_admin`; null = custom), `name`, `description`, `org_type`, `is_system`, `is_locked` (Super Admin), `updated_by`, `created_at/updated_at` | — |
 | `role_permissions` | Matriks izin per role × fitur | PK (`role_id`, `feature_key`); `can_view/create/update/delete/approve/export`, `data_scope` (default `all`) | FK `role_id` → `roles` **ON DELETE CASCADE** |
-| `users` | Tabel `user` Better Auth **diperluas** kolom PMS (satu tabel, tanpa duplikasi) | `id` text, `name`, `email` (unik; sintetis `<username>@pms.local`), `username` (unik), `display_username`, `org_id`, `role_id`, `level` (`L1`–`L4`, null untuk customer), `job_title` (dicatat di tanda tangan MoU), `wa_number`, `wa_verified_at`, `language`, `is_active` | FK `org_id`, `role_id`; indeks `org_id`, `role_id` |
+| `users` | Tabel `user` Better Auth **diperluas** kolom PMS (satu tabel, tanpa duplikasi) | `id` text, `name`, `email` (unik; sintetis `<username>@pms.local`), `username` (unik), `display_username`, `org_id`, `role_id`, `level` (`L1`–`L4`, null untuk customer), `job_title` (dicatat di `scope_decisions.user_title`), `wa_number`, `wa_verified_at`, `language`, `is_active` | FK `org_id`, `role_id`; indeks `org_id`, `role_id` |
 | `sessions` | Sesi Better Auth (90 hari bergulir) | `token` (unik), `expires_at`, `ip_address`, `user_agent`, `user_id` | FK → `users` CASCADE; indeks `user_id` |
 | `accounts` | Kredensial Better Auth; password hash di `password` (provider `credential`) | `account_id`, `provider_id`, `user_id`, `password`, token OAuth (tidak dipakai) | FK → `users` CASCADE; indeks `user_id` |
 | `verifications` | Tabel wajib Better Auth (tidak dipakai alur PMS) | `identifier`, `value`, `expires_at` | — |
@@ -193,11 +193,13 @@ Konfigurasi Better Auth atas tabel ini dijelaskan di [05-auth-rbac.md](05-auth-r
 | Tabel | Fungsi | Kolom kunci | Relasi / indeks |
 |---|---|---|---|
 | `modules` | Master modul Intraweb + kata kunci deteksi (PRD §8.2 opsi B) | `name` (unik), `keywords text[]`, `is_active`, `position` | — |
-| `counters` | Penghitung nomor dokumen. Kunci `ticket` dan `mou`; **tidak reset per bulan** | `key` PK, `value` | Diakses `nextNumber()` (atomic `INSERT … ON CONFLICT DO UPDATE … RETURNING`) |
+| `counters` | Penghitung nomor dokumen. Kunci `ticket`; **tidak reset per bulan** | `key` PK, `value` | Diakses `nextNumber()` (atomic `INSERT … ON CONFLICT DO UPDATE … RETURNING`) |
 | `import_batches` | Satu baris per import Excel (PRD §7.8) | `org_id`, `file_name`, `file_url`, `uploaded_by`, `total_rows/success_rows/failed_rows`, `options` jsonb (`notifyGroup`, `createCards`, `audience`), `status` (`done`/`cancelled`), `cancelled_at` | FK `org_id`, `uploaded_by` |
 | `tickets` | Tiket (PRD §14 + kolom tabel §7.7) | lihat tabel di bawah | FK `org_id`, `reporter_id`, `module_id`, `assignee_id`, `updated_by`, `import_batch_id`; indeks (`org_id`,`status`), `reporter_id`, `assignee_id`; **unique parsial** `legacy_number` `WHERE legacy_number is not null and deleted_at is null` |
 | `ticket_fields` | Field tambahan bebas (key/value). PRD §14 | PK (`ticket_id`, `key`), `value` | FK → `tickets` CASCADE |
-| `ticket_messages` | Thread diskusi; `is_internal = true` tidak pernah tampil ke customer | `author_id` (null = pesan sistem), `body`, `is_internal`, `kind` (`comment`, `system`, `uat_note`, `follow_up`, `answer`, `info_request`), `created_at` | FK → `tickets` CASCADE; indeks (`ticket_id`,`created_at`) |
+| `ticket_messages` | Thread diskusi; `is_internal = true` tidak pernah tampil ke customer | `author_id` (null = pesan sistem), `body`, `is_internal`, `kind` (`comment`, `system`, `uat_note`, `follow_up`, `answer`, `info_request`, `cancel`, `scope`, `scope_decision`, `mandays`), `scope_id` (versi ruang lingkup untuk kartu `scope`/`scope_decision`), `created_at` | FK → `tickets` CASCADE, `scope_id` → `ticket_scopes`; indeks (`ticket_id`,`created_at`) |
+| `ticket_scopes` | Ruang lingkup CR di dalam tiket, 1 baris per versi (PRD v1.7 §11.1) | `ticket_id`, `version`, `in_scope text[]`, `out_of_scope text[]`, `baseline_ref`, `note`, `status` (`scope_status`), `edit_note` (catatan perubahan, wajib untuk edit), `submitted_at`, `approved_at`, `approved_by`, `locked_at` (terkunci untuk DSSP sejak Under Development), `created_by` | FK → `tickets` CASCADE; unique (`ticket_id`,`version`); **unique parsial `ticket_scopes_active_uq` (`ticket_id`) `WHERE status <> 'superseded'`** = 1 versi aktif per tiket |
+| `scope_decisions` | Jejak audit keputusan ruang lingkup (PRD §11.2 no. 4) | `scope_id`, `ticket_id`, `version`, `user_id`, `user_name`, `user_title`, `decision` (`scope_decision`), `reason`, `ip`, `user_agent`, `created_at` | FK `scope_id` → `ticket_scopes` CASCADE, `ticket_id` → `tickets` CASCADE, `user_id`; indeks (`ticket_id`,`created_at`) |
 | `ticket_message_mentions` | User yang di-mention `@Nama` di pesan (migrasi `0002`) | PK (`message_id`, `user_id`) | FK → `ticket_messages` CASCADE, → `users` CASCADE; indeks `user_id` |
 | `ticket_events` | Timeline + jejak status (PRD §14) | `actor_id` (null = Sistem), `from_status`, `to_status`, `note`, `created_at` | FK → `tickets` CASCADE; indeks (`ticket_id`,`created_at`) |
 | `ticket_drafts` | Draft halaman Buat Tiket, 1 per user (PRD §8.5 no. 5) | `user_id` (unik), `answers` jsonb, `step`, `updated_at` | FK → `users` CASCADE |
@@ -223,18 +225,16 @@ Kolom penting `tickets`:
 | `baseline_ref`, `follow_up_note`, `developer_analysis`, `expected_result` | Kolom isian tim/customer (PRD §7.7) |
 | `closed_at`, `close_reason` | Diisi otomatis saat masuk status final (`CLOSED`/`CANCELLED`/`TERMINATED`) |
 | `replaces_ticket_id` | CR pengganti dari tiket lain (PRD §11.5) |
+| `mandays` (`numeric(6,1)`), `schedule_start`, `schedule_end`, `mandays_set_by`, `mandays_set_at` | Mandays & jadwal CR dari developer (L3) setelah ruang lingkup disetujui, tanpa persetujuan customer; terkunci sejak Under Development. Dasar alokasi/potong kredit dan due date kartu |
 | `deleted_at` | Soft delete (lihat §6) |
 | `legacy_number`, `import_batch_id` | Asal import (PRD §7.8) |
 
-### 4.3 MoU, kredit, release, Kanban — `work.ts`
+### 4.3 Kredit, release, Kanban — `work.ts`
 
 | Tabel | Fungsi | Kolom kunci | Relasi / indeks |
 |---|---|---|---|
-| `mous` | MoU untuk 1..n CR (PRD §11.1) | `number` (unik, `MOU-YYMM-NNNN`), `org_id`, `revision`, `total_mandays`, `schedule_start/end`, `signer_role` (`pic`/`approver`, ditetapkan saat dikirim), `status`, `terms`, `sent_at`, `sign_due_at`, `signed_at`, `pdf_url`, `doc_hash`, `created_by` | indeks (`org_id`,`status`) |
-| `mou_items` | 1 baris per CR di MoU | `mou_id`, `ticket_id`, `scope`, `out_of_scope`, `mandays`, `schedule_start/end`, `removed_at` (item dikeluarkan, riwayat tetap), `position` | FK `mou_id` CASCADE, `ticket_id`; **unique parsial `mou_items_active_ticket_uq` (`ticket_id`) `WHERE removed_at is null`** = 1 CR hanya di 1 MoU aktif; indeks `mou_id` |
-| `mou_signatures` | Jejak tanda tangan per revisi (PRD §11.2 no. 4) | `revision`, `user_id`, `signer_name`, `signer_title`, `decision`, `reason`, `ip`, `user_agent`, `doc_hash`, `signed_at` | FK `mou_id` CASCADE |
 | `credit_periods` | Periode kredit per organisasi | `start_date`, `end_date`, `initial_mandays`, `carried_over`, `closed_at` (null = periode berjalan) | FK `org_id` |
-| `credit_ledger` | Ledger kredit (PRD §11.4) | `kind`, `mandays` (bertanda: + untuk topup/carry_over, − untuk consume/expire; allocate/unallocate = besaran alokasi), `available_after` (saldo Tersedia berjalan), `mou_item_id`, `release_id`, `reference`, `note`, `created_by` | FK `org_id`, `period_id`, `mou_item_id`; indeks (`org_id`,`created_at`) |
+| `credit_ledger` | Ledger kredit (PRD §11.4) | `kind`, `mandays` (bertanda: + untuk topup/carry_over, − untuk consume/expire; allocate/unallocate = besaran alokasi), `available_after` (saldo Tersedia berjalan), `ticket_id` (ledger **per tiket**), `release_id`, `reference`, `note`, `created_by` | FK `org_id`, `period_id`, `ticket_id`; indeks (`org_id`,`created_at`) |
 | `releases` | Release Version (PRD §11.3) | `version` (unik), `release_date`, `summary`, `status`, `published_at`, `published_by`, `pdf_url` | — |
 | `release_items` | Tiket dalam release | `release_id`, `ticket_id` (**unik global**: 1 tiket hanya di 1 release), `change_note` | FK `release_id` CASCADE, `ticket_id` |
 | `boards` | Papan Kanban (MVP: satu papan, `DEFAULT_BOARD_ID = 1`) | `name` | — |
@@ -248,7 +248,7 @@ Kolom penting `tickets`:
 
 | Tabel | Fungsi | Kolom kunci | Relasi / indeks |
 |---|---|---|---|
-| `settings` | Isi halaman Pengaturan, 1 baris per grup (`sla`, `workHours`, `mou`, `credit`, `ticket`, `whatsapp`, `general`, `ai`, `api`) | `key` PK, `value` jsonb, `updated_by`, `updated_at` | Skema & default di `src/lib/settings-schema.ts` |
+| `settings` | Isi halaman Pengaturan, 1 baris per grup (`sla`, `workHours`, `credit`, `ticket`, `whatsapp`, `general`, `ai`, `api`) | `key` PK, `value` jsonb, `updated_by`, `updated_at` | Skema & default di `src/lib/settings-schema.ts` |
 | `audit_logs` | Audit Log (PRD §11.8). Tidak ada service yang meng-update baris | `actor_id` (null = Sistem), `actor_name`, `actor_role`, `module`, `entity`, `entity_id`, `action`, `old_value`/`new_value` jsonb, `ip`, `user_agent` | indeks `created_at`, (`module`,`action`) |
 | `notifications` | Notifikasi in-app (lonceng) | `user_id`, `event`, `title`, `body`, `vars` jsonb (variabel template saat dikirim; migrasi `0001`), `link`, `read_at` | FK → `users` CASCADE; indeks (`user_id`,`created_at`) |
 | `wa_outbox` | Antrean pesan WhatsApp (PRD §10.1) | `event`, `chat_id`, `recipient_user_id`, `message`, `status`, `attempts`, `last_error`, `dedupe_key`, `not_before`, `sent_at` | indeks (`status`,`not_before`), `dedupe_key` |
@@ -288,6 +288,10 @@ Riwayat migrasi yang ada:
 | `0000_init.sql` | Semua enum, 41 tabel, FK, indeks awal |
 | `0001_fantastic_magik.sql` | `ALTER TABLE "notifications" ADD COLUMN "vars" jsonb;` |
 | `0002_rainy_tag.sql` | Tabel `ticket_message_mentions` + FK + indeks `user_id` |
+| `0003_scope_in_ticket.sql` | PRD v1.7 tahap 1 — ruang lingkup CR di tiket. Nilai enum **diganti nama di tempat** (`ALTER TYPE … RENAME VALUE`) agar data lama ikut terbawa: `MOU_DRAFTING → SCOPE_DRAFTING`, `MOU_WAITING_SIGN → SCOPE_WAITING_APPROVAL`, + `SCOPE_APPROVED`; `sla_kind` `mou_draft → scope_draft`, `mou_sign → scope_approval`; `attachment_owner` `mou → scope`. Enum `scope_status`/`scope_decision`, tabel `ticket_scopes` & `scope_decisions`, kolom mandays/jadwal di `tickets`, `ticket_messages.scope_id`, `credit_ledger.ticket_id`. **Konversi data**: item MoU aktif → `ticket_scopes` v1 (status dari status MoU), mandays/jadwal item → `tickets`, ledger `mou_item_id` → `ticket_id`, `role_permissions` fitur `mou` → `scope`, event webhook `mou.signed` → `scope.approved`, hapus grup Pengaturan `mou` + kunci SLA MoU (→ `scopeDraftDays`), reset template WA yang berubah, hapus preferensi notifikasi `mou_*` dan counter `mou` |
+| `0004_drop_mou.sql` | PRD v1.7 tahap 2 — `DROP TABLE` `mou_items`, `mou_signatures`, `mous`; `credit_ledger.mou_item_id`; enum `mou_status` & `sign_decision` |
+
+> **Cara `0003` dibuat.** Rename enum/kolom membuat `drizzle-kit generate` menampilkan prompt interaktif ("rename atau buat baru?") yang tidak bisa dijawab di terminal non-interaktif. Karena itu migrasi dibuat **dua tahap**: (1) skema baru ditambahkan sementara tabel MoU masih ada → generate `0003`, lalu SQL-nya **diedit tangan** (rename nilai enum di tempat, blok `INSERT … SELECT` / `UPDATE` konversi data); (2) tabel & enum MoU dihapus dari skema → generate `0004` (murni `DROP`). Jangan meng-generate ulang `0003` — perubahan manualnya akan hilang. Pola yang sama dianjurkan untuk refactor skema berikutnya yang melibatkan rename + migrasi data.
 
 Alur mengubah skema:
 
@@ -346,19 +350,21 @@ Catatan: `drizzle.config.ts` membaca `DATABASE_URL` dari environment — drizzle
 
 ### Skenario contoh
 
-Tiket dibentuk dengan memanggil service sebagai persona (mis. `respond(reza, …)`, `decide(sari, …)`, `signMou(budi, …)`), lalu `reported_at` di-backdate. Counter di-set agar nomor sesuai mockup.
+Tiket dibentuk dengan memanggil service sebagai persona (mis. `respond(reza, …)`, `decide(sari, …)`, `submitScope(sari, …)`, `decideScope(budi, …)`, `setMandays(dimas, …)`), lalu `reported_at` di-backdate. Counter di-set agar nomor sesuai mockup.
 
 | Tiket | Kondisi akhir |
 |---|---|
-| C-2612/0002 (Bug ATK), C-2612/0004 (CR Website) | `CLOSED`, dirilis di **v1.1** (published); 0004 lewat MoU yang di-rename menjadi `MOU-2611-0003` |
-| C-2612/0006, C-2612/0014 (CR) | `MOU-2612-0002` disetujui Budi (4 md); kartu, 0014 di kolom In Progress |
+| C-2612/0002 (Bug ATK), C-2612/0004 (CR Website) | `CLOSED`, dirilis di **v1.1** (published); ruang lingkup 0004 disetujui Budi, mandays 1 md dari developer, kredit terpotong saat rilis |
+| C-2612/0006, C-2612/0014 (CR) | Ruang lingkup disetujui Budi, mandays dari Dimas (2 md + 2 md) → `IN_DEVELOPMENT` + kartu; 0014 di kolom In Progress |
 | C-2612/0009 (Bug Helpdesk) | Lolos UAT → `READY_RELEASE` |
-| C-2612/0018, 0022, 0026 (CR) | `MOU-2612-0007` menunggu tanda tangan Approver (6 md > batas 5) |
+| C-2612/0018, 0026 (CR) | Ruang lingkup v1 diajukan → `SCOPE_WAITING_APPROVAL` |
+| C-2612/0022 (CR) | Ruang lingkup disetujui Andi → `SCOPE_APPROVED`, menunggu mandays L3 |
 | C-2612/0025 (Bug Car Request) | `UAT` |
 | C-2612/0027 (Pertanyaan Medical) | `NEED_INFO` |
 | C-2612/0029 (Bug Training) | `TRIAGE`, klasifikasi awal BUG |
 | C-2612/0031 (Canteen) | `NEW` |
-| C-2612/0033, 0035 (CR) | `MOU-2612-0008` draft |
+| C-2612/0033 (CR) | `SCOPE_DRAFTING`, draft ruang lingkup tersimpan (belum terlihat customer) |
+| C-2612/0035 (CR) | `SCOPE_DRAFTING`, ruang lingkup belum disusun |
 | Kartu internal | "Backup bulanan database Intraweb", assignee Dimas |
 
 Di akhir, counter tiket di-set 35 dan **seluruh `wa_outbox` dihapus** agar seed tidak membanjiri nomor demo.
@@ -371,16 +377,16 @@ Hanya tabel `tickets` yang memakai soft delete. Sumber `deleted_at` terisi:
 
 | Sumber | Fungsi | Catatan |
 |---|---|---|
-| Hapus tiket (Super Admin/L4) | `deleteTicket()` di `tickets.ts` | Wajib alasan ≥ 10 karakter; ditolak bila tiket sudah punya kartu, item MoU aktif, atau release item; timer SLA diselesaikan; alasan dicatat di Audit Log (`newValue.reason`) |
+| Hapus tiket (Super Admin/L4) | `deleteTicket()` di `tickets.ts` | Wajib alasan ≥ 10 karakter; ditolak bila tiket sudah punya kartu, ruang lingkup CR, atau release item; timer SLA diselesaikan; alasan dicatat di Audit Log (`newValue.reason`) |
 | Batalkan batch import ≤ 24 jam | `cancelBatch()` di `import.ts` | Semua tiket batch di-soft-delete, timer diselesaikan, kartu batch **dihapus fisik** |
 
 Aturan saat menulis query:
 
 - `getTicketForUpdate()` / `getTicketByNumber()` (`ticket-core.ts`) melempar `NotFoundError` untuk tiket ber-`deleted_at`.
-- Query daftar/laporan wajib menambah `isNull(schema.tickets.deletedAt)` (lihat `ticket-query.ts`, `reports.ts`, `release.ts`, `mou.ts`, `jobs.ts` `slaTick`).
+- Query daftar/laporan wajib menambah `isNull(schema.tickets.deletedAt)` (lihat `ticket-query.ts`, `reports.ts`, `release.ts`, `jobs.ts` `slaTick`).
 - Unique index `legacy_number` bersyarat `deleted_at is null`, sehingga nomor lama bisa diimport ulang setelah batch dibatalkan. Nomor tiket (`number`) **tidak** dipakai ulang.
 
-Tabel lain memakai pola berbeda: `mou_items.removed_at` (item keluar dari MoU), `api_keys.revoked_at`, `users.is_active`, `modules.is_active` (`deleteModule()` hanya menonaktifkan modul yang sudah dipakai tiket).
+Tabel lain memakai pola berbeda: `ticket_scopes.status = 'superseded'` (versi lama ruang lingkup tetap tersimpan), `api_keys.revoked_at`, `users.is_active`, `modules.is_active` (`deleteModule()` hanya menonaktifkan modul yang sudah dipakai tiket).
 
 ---
 

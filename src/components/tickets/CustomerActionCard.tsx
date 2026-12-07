@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   BanIcon,
@@ -20,7 +19,6 @@ import {
 } from "lucide-react";
 import {
   cancelCRAction,
-  cancelTicketAction,
   closeCRAction,
   closePreviewAction,
   confirmResolvedAction,
@@ -39,10 +37,14 @@ import { useLabels } from "@/i18n/labels";
 import { useSystemText } from "@/i18n/system-text";
 import type { ActionResult } from "@/lib/action-result";
 import type { TicketDetail } from "@/server/services/ticket-query";
+import { CancelTicketButton } from "./CancelTicketButton";
+import { activeScopeVersion, scrollToScope } from "./scope-utils";
 
 /**
- * Kartu "Yang perlu Anda lakukan" + tombol sekunder sesuai aturan (PRD §7.6 no. 3, §11.5).
+ * Kartu "Yang perlu Anda lakukan" + tombol sekunder sesuai aturan (PRD §7.6 no. 3, §11.5, §11.5a).
  * Semua aksi memanggil Server Action; angka kredit Tutup CR dihitung backend (`closePreview`).
+ * CR: persetujuan ruang lingkup dilakukan di kartu Ruang Lingkup di Diskusi (anchor `#scope`) – tombol di sini
+ * hanya menggulir ke kartu tersebut.
  */
 type Tone = "warning" | "navy" | "info" | "success" | "neutral";
 const TONES: Record<Tone, { card: string; icon: string; title: string; body: string }> = {
@@ -63,13 +65,13 @@ export function CustomerActionCard({ detail: t, mobile = false }: { detail: Tick
   const f = useFmt();
   const sys = useSystemText();
   const a = t.actions;
-  const mouHref = t.mou ? `${mobile ? "/c-m08" : "/c-d05"}?no=${encodeURIComponent(t.mou.number)}` : null;
-  const target = t.mou?.scheduleEnd ? f.longDate(t.mou.scheduleEnd) : null;
+  const scope = t.scope;
+  const activeScope = activeScopeVersion(scope);
+  const target = scope?.scheduleEnd ? f.longDate(scope.scheduleEnd) : null;
 
   const uatOk = useAction(uatAcceptAction, { success: tr("uatOkToast"), description: tr("uatOkToastDesc") });
   const uatNo = useAction(uatRejectAction, { success: tr("uatNoToast"), description: tr("uatNoToastDesc") });
   const confirm = useAction(confirmResolvedAction, { success: tr("confirmedToast"), description: tr("confirmedDesc") });
-  const cancel = useAction(cancelTicketAction, { success: tr("cancelledToast") });
   const cancelCR = useAction(cancelCRAction, { success: tr("cancelCRToast"), description: tr("cancelCRToastDesc") });
   const closeCR = useAction(closeCRAction, { success: tr("closedCRToast", { number: t.number }), description: (d) => tr("closedCRToastDesc", { mandays: d.consumed }) });
 
@@ -111,15 +113,27 @@ export function CustomerActionCard({ detail: t, mobile = false }: { detail: Tick
         <MessageSquareIcon className="size-[16px]" /> {tr("answer")}
       </button>
     );
-  } else if (t.status === "MOU_WAITING_SIGN") {
+  } else if (t.status === "SCOPE_WAITING_APPROVAL") {
+    // Persetujuan dilakukan di kartu Ruang Lingkup di Diskusi; tombol ini menggulir ke sana.
     tone = "warning";
     icon = FilePenLineIcon;
-    title = tr("mouTitle");
-    body = tr("mouBody", { mou: t.mou?.number ?? "MoU", mandays: f.mandays(t.mou?.mandays) });
-    primary = mouHref && (
-      <Link href={mouHref} className={BTN_PRIMARY}>
-        <FilePenLineIcon className="size-[16px]" /> {a.signMou ? tr("mouSign") : tr("mouView")}
-      </Link>
+    title = a.approveScope ? tr("scopeTitle") : tr("scopeWaitingTitle");
+    body = activeScope ? tr("scopeBody", { version: activeScope.version }) : tr("scopeBodyNoVersion");
+    primary = activeScope && (
+      <button type="button" onClick={scrollToScope} className={a.approveScope ? BTN_PRIMARY : BTN_SECONDARY}>
+        <FilePenLineIcon className="size-[16px]" /> {a.approveScope ? tr("scopeApprove") : tr("scopeView")}
+      </button>
+    );
+  } else if (t.status === "SCOPE_APPROVED" || (t.status === "WAITING_CREDIT" && scope)) {
+    tone = "info";
+    icon = t.status === "WAITING_CREDIT" ? ClockIcon : CheckCircle2Icon;
+    title = t.status === "WAITING_CREDIT" ? tr("waitingCreditTitle") : tr("scopeApprovedTitle");
+    const text = t.status === "WAITING_CREDIT" ? (t.followUpNote ? sys(t.followUpNote) : tr("reviewBody")) : tr("scopeApprovedBody");
+    body = a.cancelScopeApproval || a.requestScopeRevision ? `${text} ${tr("scopeCanUndo")}` : text;
+    primary = activeScope && (
+      <button type="button" onClick={scrollToScope} className={BTN_SECONDARY}>
+        <FilePenLineIcon className="size-[14px]" /> {tr("scopeView")}
+      </button>
     );
   } else if (t.status === "UAT") {
     tone = "warning";
@@ -179,8 +193,8 @@ export function CustomerActionCard({ detail: t, mobile = false }: { detail: Tick
   } else {
     tone = "info";
     icon = ClockIcon;
-    title = t.status === "DISPUTE" ? tr("disputeTitle") : t.status === "WAITING_CREDIT" ? tr("waitingCreditTitle") : t.status === "MOU_DRAFTING" ? tr("mouDraftingTitle") : tr("reviewTitle");
-    body = t.followUpNote ? sys(t.followUpNote) : tr("reviewBody");
+    title = t.status === "DISPUTE" ? tr("disputeTitle") : t.status === "WAITING_CREDIT" ? tr("waitingCreditTitle") : t.status === "SCOPE_DRAFTING" ? tr("scopeDraftingTitle") : tr("reviewTitle");
+    body = t.followUpNote ? sys(t.followUpNote) : t.status === "SCOPE_DRAFTING" ? tr("scopeDraftingBody") : tr("reviewBody");
   }
 
   const T = TONES[tone];
@@ -188,15 +202,7 @@ export function CustomerActionCard({ detail: t, mobile = false }: { detail: Tick
   const secondary = (
     <>
       {a.edit && <EditTicketButton detail={t} />}
-      {a.cancel && (
-        <ConfirmButton
-          className={BTN_SECONDARY}
-          spec={{ icon: BanIcon, tone: "danger", title: tr("cancelTitle", { number: t.number }), description: tr("cancelDesc"), reason: { label: tr("cancelLabel"), placeholder: tr("cancelPlaceholder") }, confirm: tr("cancelConfirm"), confirmIcon: BanIcon }}
-          onConfirm={(r) => cancel.call(t.id, r)}
-        >
-          <BanIcon className="size-[14px]" /> {tr("cancel")}
-        </ConfirmButton>
-      )}
+      {a.cancel && <CancelTicketButton ticketId={t.id} number={t.number} className={BTN_SECONDARY} />}
       {a.cancelCR && (
         <ConfirmButton
           className={BTN_SECONDARY}
@@ -221,7 +227,7 @@ export function CustomerActionCard({ detail: t, mobile = false }: { detail: Tick
             icon: PencilIcon,
             tone: "warning",
             title: tr("changeRequestTitle", { number: t.number }),
-            description: tr("changeRequestDesc", { mandays: f.mandays(t.mou?.mandays) }),
+            description: tr("changeRequestDesc", { mandays: f.mandays(scope?.mandays) }),
             confirm: tr("continue"),
           }}
           onConfirm={async () => {
@@ -264,10 +270,13 @@ export function CustomerActionCard({ detail: t, mobile = false }: { detail: Tick
   );
 }
 
-/** Pop-up Tutup CR (PRD §11.5): rincian Dialokasikan · Dipotong · Dikembalikan dari backend. */
+/**
+ * Pop-up Tutup CR (PRD §11.5): rincian Mandays (developer) · Dipotong · Dikembalikan dari backend (`closePreview`).
+ * Dipakai kartu aksi customer & panel tindakan tim.
+ */
 export function CloseCRButton({ ticketId, number, onConfirm, className = BTN_SECONDARY }: { ticketId: number; number: string; onConfirm: (reason: string) => Promise<ActionResult<unknown>>; className?: string }) {
   const [open, setOpen] = useState(false);
-  const [preview, setPreview] = useState<{ allocated: number; consumed: number; returned: number } | null>(null);
+  const [preview, setPreview] = useState<{ mandays: number; consumed: number; returned: number } | null>(null);
   const tr = useTranslations("tickets.action");
   const f = useFmt();
   const spec: ConfirmSpec = {
@@ -277,7 +286,7 @@ export function CloseCRButton({ ticketId, number, onConfirm, className = BTN_SEC
     description: tr("closeCRDesc"),
     body: (
       <div className="flex flex-col gap-[8px] rounded-[12px] bg-canvas p-[14px]">
-        <InfoRow label={tr("allocated")} value={preview ? f.mandays(preview.allocated) : "…"} />
+        <InfoRow label={tr("mandaysDeveloper")} value={preview ? f.mandays(preview.mandays) : "…"} />
         <InfoRow label={tr("consumed")} value={preview ? f.mandays(preview.consumed) : "…"} tone="text-primary-hover" />
         <InfoRow label={tr("returned")} value={preview ? f.mandays(preview.returned) : "…"} />
       </div>

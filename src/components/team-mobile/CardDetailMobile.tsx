@@ -147,7 +147,7 @@ export function CardDetailMobile({ card, columns, members, canUpdate, openMove =
               {card.ticket ? (
                 <Link href={teamTicketHref(card.ticket.number, card.ticket.status)} className="text-[13px] text-primary font-semibold truncate">
                   {card.ticket.number}
-                  {card.mandays ? ` · MoU ${f.mandays(card.mandays)}` : ""}
+                  {card.mandays ? ` · ${f.mandays(card.mandays)}` : ""}
                 </Link>
               ) : (
                 <div className="text-[13px] text-ink-2 font-semibold">

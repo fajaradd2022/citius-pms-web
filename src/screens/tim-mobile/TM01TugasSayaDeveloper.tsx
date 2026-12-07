@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { BellIcon, CalendarIcon, EllipsisVerticalIcon, FilePenLineIcon, ListChecksIcon, SquareKanbanIcon, TicketIcon, TimerIcon } from "lucide-react";
+import { BellIcon, CalendarIcon, EllipsisVerticalIcon, ListChecksIcon, SquareKanbanIcon, TicketIcon, TimerIcon } from "lucide-react";
 import { TimTabBar } from "@/components/layout/MobileTabBar";
 import { StatusBar } from "@/components/layout/StatusBar";
 import { Badge } from "@/components/ui/badge";
@@ -13,14 +13,13 @@ import type { TaskItem } from "@/server/services/reports";
 /**
  * T-M01 · Tugas Saya (Developer)
  * Sumber: design-mockup-dssp.pen › 04 Mobile Tim (node Lva5q), 390x898 px.
- * Data: `myTasks` (PRD §9.6) - kartu yang di-assign + tiket/MoU sesuai level, urut sisa SLA / tenggat.
+ * Data: `myTasks` (PRD §9.6) - kartu yang di-assign + tiket sesuai level, urut sisa SLA / tenggat.
  */
 export type TasksTab = "all" | "card" | "ticket";
 
 const KIND: Record<TaskItem["kind"], { chip: string; text: string; icon: typeof TicketIcon }> = {
   card: { chip: "bg-purple-tint", text: "text-[#5B21B6]", icon: SquareKanbanIcon },
   ticket: { chip: "bg-info-tint", text: "text-info-dark", icon: TicketIcon },
-  mou: { chip: "bg-warning-tint", text: "text-warning-dark", icon: FilePenLineIcon },
 };
 
 const BORDER: Record<TaskItem["state"], string> = {

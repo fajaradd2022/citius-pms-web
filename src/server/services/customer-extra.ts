@@ -8,9 +8,9 @@ import { getSetting } from "@/server/settings";
 import { dayMinutes, loadCalendar, workMinutesBetween, type WorkCalendar } from "@/server/work-calendar";
 
 /**
- * Data tambahan layar customer (C-D01, C-D05/C-M08, C-D06, C-D07, C-D09, C-D12) yang belum disediakan
- * service utama. Hanya data yang memang boleh dilihat customer: batas UAT & batas tanda tangan MoU adalah
- * tenggat milik customer (PRD §7.5, §11.2) - bukan SLA tim. Tidak ada Status Respon / Analisis Developer.
+ * Data tambahan layar customer (C-D01, C-D06, C-D07, C-D09, C-D12) yang belum disediakan
+ * service utama. Hanya data yang memang boleh dilihat customer: batas UAT adalah tenggat milik customer
+ * (PRD §7.5) - bukan SLA tim. Persetujuan ruang lingkup CR tidak punya batas waktu (§11.2 no. 6). Tidak ada Status Respon / Analisis Developer.
  */
 
 const workDaysLeft = (due: Date, cal: WorkCalendar, now = new Date()) => (due <= now ? 0 : Math.ceil(workMinutesBetween(now, due, cal) / dayMinutes(cal)));
@@ -156,35 +156,6 @@ export async function uatHistory(v: Viewer, limit = 200) {
 }
 
 // ---------------------------------------------------------------------------
-// MoU (C-D05 / C-M08)
-// ---------------------------------------------------------------------------
-
-/** Penyusun, calon penandatangan, sisa HK tanda tangan & jumlah HK jadwal. Dipanggil setelah `getMou` (visibilitas sudah dicek). */
-export async function mouExtras(
-  v: Viewer,
-  m: { id: number; orgId: number; createdBy: string | null; signerRole: string | null; signDueAt: Date | null; scheduleStart: string | null; scheduleEnd: string | null; items: { id: number; scheduleStart: string | null; scheduleEnd: string | null }[] },
-) {
-  requirePermission(v, "mou", "view");
-  if (isCustomer(v) && m.orgId !== v.orgId) throw new ForbiddenError();
-  const cal = await loadCalendar();
-  const [author] = m.createdBy ? await db.select({ name: schema.users.name }).from(schema.users).where(eq(schema.users.id, m.createdBy)) : [];
-  const roleKeys = m.signerRole === "approver" ? ["approver"] : ["pic", "approver"];
-  const signers = await db
-    .select({ name: schema.users.name, roleName: schema.roles.name })
-    .from(schema.users)
-    .innerJoin(schema.roles, eq(schema.roles.id, schema.users.roleId))
-    .where(and(eq(schema.users.orgId, m.orgId), eq(schema.users.isActive, true), inArray(schema.roles.systemKey, roleKeys)))
-    .orderBy(asc(schema.users.name));
-  return {
-    authorName: author?.name ?? null,
-    signers: signers.map((s) => `${s.name} (${s.roleName})`),
-    signRemainingDays: m.signDueAt ? workDaysLeft(m.signDueAt, cal) : null,
-    scheduleDays: workDaysBetween(m.scheduleStart, m.scheduleEnd, cal),
-    itemDays: Object.fromEntries(m.items.map((i) => [i.id, workDaysBetween(i.scheduleStart, i.scheduleEnd, cal)])) as Record<number, number | null>,
-  };
-}
-
-// ---------------------------------------------------------------------------
 // Riwayat Rilis (C-D07)
 // ---------------------------------------------------------------------------
 
@@ -239,7 +210,7 @@ export async function monthlyExtras(v: Viewer, ym: string) {
 
   const [awaiting] = await db
     .select({
-      mou: sql<number>`count(*) filter (where ${schema.tickets.status} = 'MOU_WAITING_SIGN')::int`,
+      scope: sql<number>`count(*) filter (where ${schema.tickets.status} = 'SCOPE_WAITING_APPROVAL')::int`,
       uat: sql<number>`count(*) filter (where ${schema.tickets.status} = 'UAT')::int`,
       info: sql<number>`count(*) filter (where ${schema.tickets.status} = 'NEED_INFO')::int`,
     })

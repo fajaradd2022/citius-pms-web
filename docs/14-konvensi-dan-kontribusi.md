@@ -36,7 +36,7 @@ kolom DB, izin/fitur, event notifikasi, pengaturan, dan tabel export.
 | Modul | Impor `server-only`? | Alasan |
 |---|---|---|
 | `dal.ts`, `screen.ts`, `action.ts`, `http.ts`, `exports.ts`, `api-v1.ts`, `nav.ts`, `params.ts`, `i18n/labels-server.ts`, service `*-extra.ts` | **Ya** | Hanya dipakai di dalam Next (pakai `headers()`, `next-intl/server`, dll.) |
-| Service inti (`tickets.ts`, `mou.ts`, `credit.ts`, `board.ts`, `admin.ts`, ...), `access.ts`, `notify.ts`, `settings.ts`, `audit.ts`, `jobs.ts`, `db/*` | **Tidak** | Diimpor juga oleh worker, `seed.ts`, dan tes yang berjalan dengan `tsx` di luar Next |
+| Service inti (`tickets.ts`, `scope.ts`, `credit.ts`, `board.ts`, `admin.ts`, ...), `access.ts`, `notify.ts`, `settings.ts`, `audit.ts`, `jobs.ts`, `db/*` | **Tidak** | Diimpor juga oleh worker, `seed.ts`, dan tes yang berjalan dengan `tsx` di luar Next |
 
 Tes menukar `server-only`, `next-intl/server`, dan `@/server/dal` dengan stub ([tests/support/register-stubs.ts](../tests/support/register-stubs.ts)),
 tetapi worker dan seed **tidak** - jangan menambahkan impor khusus Next ke modul yang dipakai `src/server/jobs.ts` atau `seed.ts`.
@@ -61,7 +61,7 @@ export async function doThing(v: Viewer, id: number, reason: string) {
 - Argumen pertama `Viewer` (dari `requireViewer()` / `requireScreen()` / API key / `loadViewer()` di worker).
 - Izin: `requirePermission(v, feature, perm)` / `can(v, …)` dari [access.ts](../src/server/access.ts). Customer selalu
   dibatasi ke organisasinya; data internal tim tidak pernah dikembalikan ke customer.
-- **Audit**: setiap perubahan status, klasifikasi, MoU, kredit, master data, pengaturan, role dicatat dengan
+- **Audit**: setiap perubahan status, klasifikasi, ruang lingkup CR, kredit, master data, pengaturan, role dicatat dengan
   `audit(tx, actor, { module, entity, entityId, action, oldValue, newValue })` ([audit.ts](../src/server/audit.ts)) **di
   dalam transaksi yang sama**. Audit append-only - tidak ada fungsi ubah/hapus. Job otomatis memakai `SYSTEM_ACTOR`.
 - **Notifikasi & webhook** juga di dalam transaksi (`notify`, `emitWebhook`) - dikirim worker setelah commit.
@@ -94,7 +94,7 @@ Kelas di [src/server/errors.ts](../src/server/errors.ts):
 "use server";
 export async function cancelTicketAction(id: number, reason: string) {
   return run(async () => {
-    await T.cancelByReporter(await requireViewer(), id, reason);
+    await T.cancelTicket(await requireViewer(), id, reason);
   });
 }
 ```

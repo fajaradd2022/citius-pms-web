@@ -40,7 +40,7 @@ export function ThreadWithFilter({ detail, canReply }: { detail: TicketDetail; c
         {chip("customer", t("customer"))}
         {chip("internal", t("internal"))}
       </div>
-      <TicketThread detail={shown} audience="team" />
+      <TicketThread detail={shown} audience="team" showDraft={filter === "all"} />
       {canReply && <ReplyBox ticketId={detail.id} team />}
     </Card>
   );

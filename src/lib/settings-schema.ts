@@ -17,13 +17,14 @@ export const settingsSchema = {
     classifyDays: z.number().positive(),
     /** Target perbaikan Bug per prioritas - wajib diisi sebelum go-live (`configured`). */
     bugFix: z.object({ CRITICAL: duration, HIGH: duration, NORMAL: duration, configured: z.boolean() }),
-    mouDraftDays: z.number().positive(),
-    mouSignDays: z.number().positive(),
-    mouSignAction: z.enum(["close"]),
+    /** Penyusunan ruang lingkup CR (HK sejak SCOPE_DRAFTING) - PRD §7.5. */
+    scopeDraftDays: z.number().positive(),
+    /** Pengingat ruang lingkup belum disepakati: interval HK (default mingguan = 5 HK), bisa dimatikan - PRD §11.7. */
+    scopeReminderEnabled: z.boolean(),
+    scopeReminderDays: z.number().int().positive(),
     uatDays: z.number().positive(),
     uatAction: z.enum(["accept"]),
     confirmDays: z.number().positive(),
-    mouSignReminders: z.array(z.number().int().positive()),
     uatReminders: z.array(z.number().int().positive()),
   }),
   workHours: z.object({
@@ -32,10 +33,6 @@ export const settingsSchema = {
     start: z.string().regex(/^\d{2}:\d{2}$/),
     end: z.string().regex(/^\d{2}:\d{2}$/),
     timezone: z.literal("Asia/Jakarta"),
-  }),
-  mou: z.object({
-    picMaxMandays: z.number().positive(),
-    terms: z.string(),
   }),
   credit: z.object({
     initialMandays: z.number().min(0),
@@ -86,23 +83,15 @@ export const DEFAULT_SETTINGS: Settings = {
       NORMAL: { value: 5, unit: "days" },
       configured: false,
     },
-    mouDraftDays: 3,
-    mouSignDays: 5,
-    mouSignAction: "close",
+    scopeDraftDays: 3,
+    scopeReminderEnabled: true,
+    scopeReminderDays: 5,
     uatDays: 5,
     uatAction: "accept",
     confirmDays: 3,
-    mouSignReminders: [3, 4],
     uatReminders: [3],
   },
   workHours: { days: [1, 2, 3, 4, 5], start: "08:00", end: "17:00", timezone: "Asia/Jakarta" },
-  mou: {
-    picMaxMandays: 5,
-    terms:
-      "1. UAT dilakukan maks. 5 hari kerja sejak status Siap Dicek; tidak ada respon dianggap sesuai.\n" +
-      "2. Bug yang ditemukan pada hasil CR ini diperbaiki tanpa memotong kredit.\n" +
-      "3. Perubahan di luar ruang lingkup diajukan sebagai CR baru.",
-  },
   credit: { initialMandays: 60, period: "yearly", startDate: "2026-12-01", remainder: "carry", carryMax: 10 },
   ticket: {
     typeKeywords: {

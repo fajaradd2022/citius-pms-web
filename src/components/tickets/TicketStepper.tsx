@@ -3,8 +3,9 @@ import { useTranslations } from "next-intl";
 import type { TicketStatus } from "@/lib/ticket-status";
 
 /**
- * Stepper status sisi customer (PRD §7.6): Diterima → Ditinjau → (MoU) → Under Development → Cek (UAT)
- * → Menunggu Rilis → Selesai. Langkah MoU hanya untuk CR. Status akhir lain (Dibatalkan/Dihentikan) ditandai.
+ * Stepper status sisi customer (PRD §7.6): Diterima → Ditinjau → (Ruang Lingkup) → Under Development → Cek (UAT)
+ * → Menunggu Rilis → Selesai. Langkah Ruang Lingkup hanya untuk CR (penyusunan, persetujuan, sengketa, menunggu kredit).
+ * Status akhir lain (Dibatalkan/Dihentikan) ditandai.
  */
 type Step = { key: string; label: string };
 
@@ -13,8 +14,9 @@ const ORDER: Record<string, number> = {
   TRIAGE: 1,
   NEED_INFO: 1,
   ANALYSIS: 1,
-  MOU_DRAFTING: 2,
-  MOU_WAITING_SIGN: 2,
+  SCOPE_DRAFTING: 2,
+  SCOPE_WAITING_APPROVAL: 2,
+  SCOPE_APPROVED: 2,
   DISPUTE: 2,
   WAITING_CREDIT: 2,
   IN_DEVELOPMENT: 3,
@@ -27,7 +29,7 @@ export function stepsFor(isCR: boolean): Step[] {
   const s: Step[] = [
     { key: "new", label: "Diterima" },
     { key: "review", label: "Ditinjau" },
-    ...(isCR ? [{ key: "mou", label: "MoU" }] : []),
+    ...(isCR ? [{ key: "scope", label: "Ruang Lingkup" }] : []),
     { key: "dev", label: "Under Development" },
     { key: "uat", label: "Cek (UAT)" },
     { key: "release", label: "Menunggu Rilis" },
@@ -41,7 +43,7 @@ export function currentStep(status: TicketStatus, isCR: boolean, steps: Step[]) 
   if (status === "CLOSED") return steps.length - 1;
   if (status === "CANCELLED" || status === "TERMINATED") return -1;
   let i = ORDER[status] ?? 0;
-  if (!isCR && i >= 2) i -= 1; // tanpa langkah MoU
+  if (!isCR && i >= 2) i -= 1; // tanpa langkah Ruang Lingkup
   return Math.min(i, steps.length - 1);
 }
 

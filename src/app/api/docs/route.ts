@@ -38,7 +38,6 @@ export function GET() {
             classification: { type: "string", nullable: true },
             followUpNote: { type: "string", nullable: true },
             updatedAt: { type: "string", format: "date-time" },
-            mouNumber: { type: "string", nullable: true },
             releaseVersion: { type: "string", nullable: true },
           },
         },

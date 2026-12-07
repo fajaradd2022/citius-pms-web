@@ -19,13 +19,17 @@ const TRANSITIONS: Record<TicketStatus, TicketStatus[]> = {
   NEW: ["TRIAGE", "CANCELLED", "NEED_INFO", "ANALYSIS"],
   TRIAGE: ["NEED_INFO", "ANALYSIS", "CLOSED", "CANCELLED"],
   NEED_INFO: ["NEW", "TRIAGE", "ANALYSIS", "CANCELLED"],
-  ANALYSIS: ["NEED_INFO", "IN_DEVELOPMENT", "MOU_DRAFTING", "CLOSED", "CANCELLED"],
-  MOU_DRAFTING: ["MOU_WAITING_SIGN", "CANCELLED"],
-  MOU_WAITING_SIGN: ["MOU_DRAFTING", "DISPUTE", "CLOSED", "WAITING_CREDIT", "IN_DEVELOPMENT", "CANCELLED"],
-  DISPUTE: ["MOU_WAITING_SIGN", "MOU_DRAFTING", "CLOSED", "CANCELLED"],
-  WAITING_CREDIT: ["IN_DEVELOPMENT", "CANCELLED"],
-  IN_DEVELOPMENT: ["UAT", "TERMINATED"],
-  UAT: ["IN_DEVELOPMENT", "READY_RELEASE", "TERMINATED"],
+  ANALYSIS: ["NEED_INFO", "IN_DEVELOPMENT", "SCOPE_DRAFTING", "CLOSED", "CANCELLED"],
+  // Ruang lingkup CR di tiket (PRD v1.7 §7.4, §11.1–11.2). Kembali ke SCOPE_WAITING_APPROVAL / SCOPE_DRAFTING dari
+  // SCOPE_APPROVED / WAITING_CREDIT = Batalkan Persetujuan / Minta Revisi (DSSP) atau edit tim yang wajib disetujui ulang.
+  SCOPE_DRAFTING: ["SCOPE_WAITING_APPROVAL", "DISPUTE", "CANCELLED"],
+  SCOPE_WAITING_APPROVAL: ["SCOPE_APPROVED", "SCOPE_DRAFTING", "DISPUTE", "CANCELLED"],
+  SCOPE_APPROVED: ["IN_DEVELOPMENT", "WAITING_CREDIT", "SCOPE_WAITING_APPROVAL", "SCOPE_DRAFTING", "CANCELLED"],
+  DISPUTE: ["SCOPE_APPROVED", "SCOPE_DRAFTING", "CLOSED", "CANCELLED"],
+  WAITING_CREDIT: ["IN_DEVELOPMENT", "SCOPE_WAITING_APPROVAL", "SCOPE_DRAFTING", "CANCELLED"],
+  // → CLOSED: Bug yang ternyata sudah normal / bukan bug - Jawab & Tutup + konfirmasi PIC (PRD §11.5a).
+  IN_DEVELOPMENT: ["UAT", "TERMINATED", "CLOSED"],
+  UAT: ["IN_DEVELOPMENT", "READY_RELEASE", "TERMINATED", "CLOSED"],
   READY_RELEASE: ["CLOSED", "TERMINATED"],
   CLOSED: [],
   CANCELLED: [],
@@ -33,7 +37,7 @@ const TRANSITIONS: Record<TicketStatus, TicketStatus[]> = {
 };
 
 /** Status di mana SLA tim berhenti (PRD §7.5). */
-const PAUSING: TicketStatus[] = ["NEED_INFO", "MOU_WAITING_SIGN", "UAT", "WAITING_CREDIT"];
+export const PAUSING: TicketStatus[] = ["NEED_INFO", "SCOPE_WAITING_APPROVAL", "UAT", "WAITING_CREDIT"];
 export const FINAL_STATUSES: TicketStatus[] = ["CLOSED", "CANCELLED", "TERMINATED"];
 
 export function canTransition(from: TicketStatus, to: TicketStatus) {
@@ -98,16 +102,22 @@ export async function transition(
   return updated;
 }
 
+/**
+ * Jenis pesan diskusi. `scope` = kartu Ruang Lingkup (diajukan / diedit), `scope_decision` = keputusan DSSP / L4 atas
+ * suatu versi, `mandays` = mandays & jadwal dari developer (PRD §11.1–11.2), `cancel` = alasan pembatalan.
+ */
+export type MessageKind = "comment" | "system" | "uat_note" | "follow_up" | "answer" | "info_request" | "cancel" | "scope" | "scope_decision" | "mandays";
+
 /** Pesan di thread tiket. `authorId: null` = pesan sistem. */
 export async function postMessage(
   tx: Tx,
   ticketId: number,
   body: string,
-  opts: { authorId: string | null; internal?: boolean; kind?: "comment" | "system" | "uat_note" | "follow_up" | "answer" | "info_request" } = { authorId: null },
+  opts: { authorId: string | null; internal?: boolean; kind?: MessageKind; scopeId?: number } = { authorId: null },
 ) {
   const [m] = await tx
     .insert(schema.ticketMessages)
-    .values({ ticketId, authorId: opts.authorId, body, isInternal: opts.internal ?? false, kind: opts.kind ?? "comment" })
+    .values({ ticketId, authorId: opts.authorId, body, isInternal: opts.internal ?? false, kind: opts.kind ?? "comment", scopeId: opts.scopeId ?? null })
     .returning();
   return m;
 }
@@ -116,7 +126,7 @@ export async function postMessage(
  * Nomor berikutnya dari tabel `counters` (atomic UPDATE … RETURNING).
  * Tiket: `C-YYMM/NNNN` - YYMM dari Tgl Lapor, NNNN berjalan & tidak reset per bulan (PRD §7.7).
  */
-export async function nextNumber(tx: Tx, key: "ticket" | "mou"): Promise<number> {
+export async function nextNumber(tx: Tx, key: "ticket"): Promise<number> {
   const [r] = await tx
     .insert(schema.counters)
     .values({ key, value: 1 })
@@ -130,9 +140,4 @@ const yymm = (d: Date) => fmtIso(d).slice(2, 7).replace("-", "");
 export async function nextTicketNumber(tx: Tx, reportedAt: Date) {
   const n = await nextNumber(tx, "ticket");
   return `C-${yymm(reportedAt)}/${String(n).padStart(4, "0")}`;
-}
-
-export async function nextMouNumber(tx: Tx, at = new Date()) {
-  const n = await nextNumber(tx, "mou");
-  return `MOU-${yymm(at)}-${String(n).padStart(4, "0")}`;
 }

@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { EyeIcon, FileTextIcon, PaperclipIcon, PencilIcon, type LucideIcon } from "lucide-react";
+import { EyeIcon, PaperclipIcon, PencilIcon, type LucideIcon } from "lucide-react";
 import { TableToolbar } from "@/components/data-table/TableToolbar";
 import { SortHeader } from "@/components/data-table/SortHeader";
 import { TicketStatusBadge } from "@/components/TicketStatusBadge";
@@ -110,7 +110,6 @@ function columns(tr: Tr, L: Labels, f: ReturnType<typeof useFmt>, sys: (s: strin
     },
     // Kolom opsional (tersembunyi default) - PRD §7.7.
     { key: "urgency", exportKey: "urgency", width: 110, optional: true, render: (t) => <span className="text-[13px] text-ink">{L.urgency(t.urgency)}</span> },
-    { key: "mouNumber", exportKey: "mouNumber", width: 130, optional: true, render: (t) => <Clamp>{t.mouNumber}</Clamp> },
     { key: "release", exportKey: "releaseVersion", width: 100, optional: true, render: (t) => <Clamp>{t.releaseVersion}</Clamp> },
     { key: "mandays", exportKey: "mandays", width: 90, optional: true, render: (t) => <span className="text-[13px] text-ink">{f.mandays(t.mandays)}</span> },
     { key: "reporter", exportKey: "reporterName", width: 140, optional: true, render: (t) => <Clamp>{t.reporterName}</Clamp> },
@@ -122,7 +121,6 @@ function columns(tr: Tr, L: Labels, f: ReturnType<typeof useFmt>, sys: (s: strin
         <span className="flex items-center gap-[4px]">
           <ActionIcon icon={EyeIcon} label={tr("detail")} href={detailHref(t)} className="bg-success-tint text-[#15803D]" />
           {reporterCanEdit(t.status) && <ActionIcon icon={PencilIcon} label={tr("edit")} href={`${detailHref(t)}&edit=1`} className="bg-info-tint text-[#1D4ED8]" />}
-          {t.mouNumber && <ActionIcon icon={FileTextIcon} label={tr("mou", { number: t.mouNumber })} href={`/mou/${t.mouNumber}`} className="bg-line-2 text-ink-soft" />}
         </span>
       ),
     },

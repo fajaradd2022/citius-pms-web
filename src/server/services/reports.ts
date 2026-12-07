@@ -24,7 +24,7 @@ export async function customerHome(v: Viewer) {
   const [counts] = await db
     .select({
       active: sql<number>`count(*) filter (where ${schema.tickets.status} not in ('CLOSED','CANCELLED','TERMINATED'))::int`,
-      action: sql<number>`count(*) filter (where ${schema.tickets.status} in ('NEED_INFO','MOU_WAITING_SIGN','UAT'))::int`,
+      action: sql<number>`count(*) filter (where ${schema.tickets.status} in ('NEED_INFO','SCOPE_WAITING_APPROVAL','UAT'))::int`,
       inDev: sql<number>`count(*) filter (where ${schema.tickets.status} = 'IN_DEVELOPMENT')::int`,
       doneThisMonth: sql<number>`count(*) filter (where ${schema.tickets.status} = 'CLOSED' and date_trunc('month', ${schema.tickets.closedAt} at time zone 'Asia/Jakarta') = date_trunc('month', now() at time zone 'Asia/Jakarta'))::int`,
     })
@@ -34,7 +34,7 @@ export async function customerHome(v: Viewer) {
     .select({ id: schema.tickets.id, number: schema.tickets.number, title: schema.tickets.title, status: schema.tickets.status, followUpNote: schema.tickets.followUpNote, updatedAt: schema.tickets.updatedAt, module: schema.modules.name })
     .from(schema.tickets)
     .innerJoin(schema.modules, eq(schema.modules.id, schema.tickets.moduleId))
-    .where(and(org, isNull(schema.tickets.deletedAt), inArray(schema.tickets.status, ["NEED_INFO", "MOU_WAITING_SIGN", "UAT"])))
+    .where(and(org, isNull(schema.tickets.deletedAt), inArray(schema.tickets.status, ["NEED_INFO", "SCOPE_WAITING_APPROVAL", "UAT"])))
     .orderBy(desc(schema.tickets.updatedAt))
     .limit(10);
   const recent = await db
@@ -60,7 +60,7 @@ export async function teamDashboard(v: Viewer) {
       inDev: sql<number>`count(*) filter (where ${schema.tickets.status} = 'IN_DEVELOPMENT')::int`,
       uat: sql<number>`count(*) filter (where ${schema.tickets.status} = 'UAT')::int`,
       readyRelease: sql<number>`count(*) filter (where ${schema.tickets.status} = 'READY_RELEASE')::int`,
-      mou: sql<number>`count(*) filter (where ${schema.tickets.status} in ('MOU_DRAFTING','MOU_WAITING_SIGN','DISPUTE','WAITING_CREDIT'))::int`,
+      scope: sql<number>`count(*) filter (where ${schema.tickets.status} in ('SCOPE_DRAFTING','SCOPE_WAITING_APPROVAL','SCOPE_APPROVED','DISPUTE','WAITING_CREDIT'))::int`,
       respondedMonth: sql<number>`count(*) filter (where ${schema.tickets.respondedAt} >= date_trunc('month', now()))::int`,
       onTimeMonth: sql<number>`count(*) filter (where ${schema.tickets.respondedAt} >= date_trunc('month', now()) and ${schema.tickets.responseStatus} = 'ON_TIME')::int`,
     })
@@ -72,7 +72,7 @@ export async function teamDashboard(v: Viewer) {
     .where(and(isNull(schema.tickets.deletedAt), sql`${schema.tickets.status} not in ('CLOSED','CANCELLED','TERMINATED')`))
     .groupBy(schema.tickets.status);
   const cal = await loadCalendar();
-  const timers = await db.select().from(schema.slaTimers).where(and(isNull(schema.slaTimers.completedAt), inArray(schema.slaTimers.kind, ["response", "classify", "fix", "mou_draft"])));
+  const timers = await db.select().from(schema.slaTimers).where(and(isNull(schema.slaTimers.completedAt), inArray(schema.slaTimers.kind, ["response", "classify", "fix", "scope_draft"])));
   const badges = timers.map((t) => ({ ticketId: t.ticketId, ...slaBadge(t, cal) }));
   const atRisk = badges.filter((b) => b.state === "warn" || b.state === "breached");
   const riskTickets = atRisk.length
@@ -97,7 +97,7 @@ export async function teamDashboard(v: Viewer) {
 // Tugas Saya (PRD §9.6) - lintas sumber, urut tenggat / sisa SLA
 // ---------------------------------------------------------------------------
 
-export type TaskItem = { key: string; kind: "card" | "ticket" | "mou"; title: string; subtitle: string; action: string; href: string; dueAt: string | null; state: "ok" | "warn" | "breached" | "paused" | "none" };
+export type TaskItem = { key: string; kind: "card" | "ticket"; title: string; subtitle: string; action: string; href: string; dueAt: string | null; state: "ok" | "warn" | "breached" | "paused" | "none" };
 
 export async function myTasks(v: Viewer): Promise<TaskItem[]> {
   if (isCustomer(v)) throw new ForbiddenError();
@@ -133,9 +133,9 @@ export async function myTasks(v: Viewer): Promise<TaskItem[]> {
     ],
     L2: [
       { statuses: ["ANALYSIS"], action: "Analisis vs Baseline" },
-      { statuses: ["MOU_DRAFTING"], action: "Susun ruang lingkup MoU" },
+      { statuses: ["SCOPE_DRAFTING"], action: "Susun ruang lingkup CR" },
     ],
-    L3: [{ statuses: ["MOU_DRAFTING"], action: "Isi mandays & jadwal MoU" }],
+    L3: [{ statuses: ["SCOPE_APPROVED"], action: "Isi mandays & jadwal" }],
     L4: [{ statuses: ["DISPUTE"], action: "Putuskan sengketa" }],
   };
   const rules = v.level ? levelStatuses[v.level] : v.isSuperAdmin ? [] : [];
@@ -147,14 +147,10 @@ export async function myTasks(v: Viewer): Promise<TaskItem[]> {
     const mine = ts.filter((t) => !t.assigneeId || t.assigneeId === v.id || v.level !== "L1");
     const timers = await activeTimers(db, mine.map((t) => t.id));
     for (const t of mine) {
-      const timer = timers.find((x) => x.ticketId === t.id && ["response", "classify", "mou_draft"].includes(x.kind));
+      const timer = timers.find((x) => x.ticketId === t.id && ["response", "classify", "scope_draft"].includes(x.kind));
       const b = timer ? slaBadge(timer, cal) : null;
       items.push({ key: `t-${t.id}-${rule.action}`, kind: "ticket", title: t.title, subtitle: t.number, action: rule.action, href: `/t/${t.number.replace("/", "-")}`, dueAt: b?.dueAt.toISOString() ?? null, state: b?.state ?? "none" });
     }
-  }
-  if (v.level === "L2") {
-    const rejected = await db.select({ number: schema.mous.number }).from(schema.mous).where(eq(schema.mous.status, "rejected"));
-    for (const m of rejected) items.push({ key: `mou-${m.number}`, kind: "mou", title: `MoU ${m.number} tidak disetujui`, subtitle: "Revisi atau eskalasi ke L4", action: "Tinjau MoU", href: `/mou/${m.number}`, dueAt: null, state: "warn" });
   }
   const rank = { breached: 0, warn: 1, ok: 2, paused: 3, none: 4 };
   return items.sort((a, b) => rank[a.state] - rank[b.state] || (a.dueAt ?? "9").localeCompare(b.dueAt ?? "9"));
@@ -179,7 +175,7 @@ export async function teamSlaReport(v: Viewer, f: { from: string; to: string; mo
   const responded = tickets.filter((t) => t.respondedAt);
   const respMinutes = responded.map((t) => workMinutesBetween(t.reportedAt, t.respondedAt!, cal));
   const timers = ids.length ? await db.select().from(schema.slaTimers).where(inArray(schema.slaTimers.ticketId, ids)) : [];
-  const compliance = (["response", "classify", "mou_draft", "fix"] as SlaKind[]).map((kind) => {
+  const compliance = (["response", "classify", "scope_draft", "fix"] as SlaKind[]).map((kind) => {
     const ts = timers.filter((t) => t.kind === kind && t.completedAt);
     const onTime = ts.filter((t) => t.completedAt! <= t.dueAt).length;
     return { kind, label: SLA_LABEL[kind], total: ts.length, onTime, pct: ts.length ? Math.round((onTime / ts.length) * 100) : null };

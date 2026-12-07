@@ -1,9 +1,10 @@
-import Link from "next/link";
 import { FileTextIcon, ImageIcon } from "lucide-react";
 import { DesktopTopbar } from "@/components/layout/DesktopTopbar";
 import { TicketStatusBadge } from "@/components/TicketStatusBadge";
 import { CustomerActionCard } from "@/components/tickets/CustomerActionCard";
 import { ReplyBox } from "@/components/tickets/ReplyBox";
+import { ScopeStatusChip } from "@/components/tickets/ScopeCard";
+import { SCOPE_ANCHOR, activeScopeVersion, scopeChip } from "@/components/tickets/scope-utils";
 import { TicketStepper } from "@/components/tickets/TicketStepper";
 import { TicketThread } from "@/components/tickets/TicketThread";
 import { useTranslations } from "next-intl";
@@ -38,6 +39,7 @@ export default function CD04DetailTiketCustomer({ detail: t }: { detail: TicketD
   const isCR = t.classification === "CR" || t.typeSuggested === "CR";
   const ticketFiles = t.attachments.filter((a) => a.ownerType === "ticket");
   const msgCount = t.messages.filter((m) => m.kind !== "system").length;
+  const scopeVersion = activeScopeVersion(t.scope);
   // Label customer yang sama berturut-turut (mis. TRIAGE → ANALYSIS = "Sedang Ditinjau") cukup tampil sekali.
   const label = (s: string | null) => (s ? L.status(s) : "");
   const history = t.timeline.filter((e, i, all) => e.toStatus && e.toStatus !== "DRAFT" && (i === 0 || label(all[i - 1].toStatus) !== label(e.toStatus))).reverse();
@@ -51,11 +53,6 @@ export default function CD04DetailTiketCustomer({ detail: t }: { detail: TicketD
             <TicketStatusBadge status={t.status} audience="customer" />
             {t.classification && <Badge tone="blue">{L.classification(t.classification)}</Badge>}
             <Badge tone="gray">{t.module}</Badge>
-            {t.mou && (
-              <Link href={`/c-d05?no=${encodeURIComponent(t.mou.number)}`} className="text-[12px] font-semibold text-ink-2 hover:text-primary">
-                {t.mou.number}
-              </Link>
-            )}
             {t.replaces && <span className="text-[12px] text-ink-2">{tr("replaces", { number: t.replaces })}</span>}
           </div>
           <h1 className="max-w-full text-[26px] font-bold tracking-[-0.4px] text-ink">{t.title}</h1>
@@ -126,14 +123,20 @@ export default function CD04DetailTiketCustomer({ detail: t }: { detail: TicketD
               <Row label={tr("module")}>{t.module}</Row>
               <Row label={tr("type")}>{t.classification ? L.classification(t.classification) : L.requestType(t.typeSuggested)}</Row>
               <Row label={tr("urgency")}>{L.urgency(t.urgency)}</Row>
-              {t.mou && (
-                <Row label={tr("mou")}>
-                  <Link href={`/c-d05?no=${encodeURIComponent(t.mou.number)}`} className="text-primary hover:underline">
-                    {t.mou.number}
-                  </Link>
+              {t.scope && scopeVersion && (
+                <Row label={tr("scope")}>
+                  <a href={`#${SCOPE_ANCHOR}`} className="inline-flex items-center gap-[6px] text-primary hover:underline">
+                    {tr("scopeVersion", { version: scopeVersion.version })}
+                    <ScopeStatusChip chip={scopeChip(t.scope, scopeVersion)} />
+                  </a>
                 </Row>
               )}
-              {t.mou && <Row label={tr("mandays")}>{f.mandays(t.mou.mandays)}</Row>}
+              {t.scope?.mandays != null && <Row label={tr("mandays")}>{f.mandays(t.scope.mandays)}</Row>}
+              {t.scope?.scheduleStart && t.scope.scheduleEnd && (
+                <Row label={tr("schedule")}>
+                  {f.longDate(t.scope.scheduleStart)} – {f.longDate(t.scope.scheduleEnd)}
+                </Row>
+              )}
               {t.release && <Row label={tr("release")}>{t.release.version}</Row>}
               {t.legacyNumber && <Row label={tr("legacy")}>{t.legacyNumber}</Row>}
               <Row label={tr("reporter")}>{t.reporter.name}</Row>

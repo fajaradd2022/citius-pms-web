@@ -7,7 +7,7 @@ import { NOTIFY_EVENTS, type NotifyEvent, type TemplateDef } from "@/server/noti
 import { getSetting } from "@/server/settings";
 import { rolloverIfDue } from "@/server/services/credit";
 import { decryptSecret, signPayload } from "@/server/services/integrations";
-import { expireMou, processWaitingCredit } from "@/server/services/mou";
+import { processWaitingCredit, sendScopeReminder } from "@/server/services/scope";
 import { myTasks } from "@/server/services/reports";
 import { SLA_LABEL } from "@/server/services/sla";
 import { autoAcceptUat, autoCloseUnconfirmed, purgeExpiredDrafts } from "@/server/services/tickets";
@@ -171,38 +171,16 @@ export async function slaTick(now = new Date()) {
           });
         }
         break;
-      case "mou_draft":
-        if (remaining <= dayMin && !due) await once("h-1", async () => slaNotify(ticket.id, "mou_draft", "jatuh tempo besok (H-1)", [...(await teamByLevel(db, "L2")), ...(await teamByLevel(db, "L3"))]));
-        if (due) await once("breach", async () => slaNotify(ticket.id, "mou_draft", "terlewati", await teamByLevel(db, "L4")));
+      case "scope_draft":
+        if (remaining <= dayMin && !due) await once("h-1", async () => slaNotify(ticket.id, "scope_draft", "jatuh tempo besok (H-1)", await teamByLevel(db, "L2")));
+        if (due) await once("breach", async () => slaNotify(ticket.id, "scope_draft", "terlewati", await teamByLevel(db, "L4")));
         break;
-      case "mou_sign": {
-        const [mi] = await db
-          .select({ mou: schema.mous })
-          .from(schema.mouItems)
-          .innerJoin(schema.mous, eq(schema.mous.id, schema.mouItems.mouId))
-          .where(and(eq(schema.mouItems.ticketId, ticket.id), isNull(schema.mouItems.removedAt)));
-        if (!mi) break;
-        if (due) {
-          await db.transaction((tx) => expireMou(tx, mi.mou.id));
-          log("[SLA] MoU kedaluwarsa", mi.mou.number);
-          break;
-        }
-        for (const day of sla.mouSignReminders) {
-          if (elapsed >= day * dayMin) {
-            await once(`h+${day}:${mi.mou.id}`, async () => {
-              // Satu reminder per MoU (bukan per tiket) - tandai juga timer tiket lain di MoU yang sama.
-              const others = await db
-                .select({ id: schema.slaTimers.id, sent: schema.slaTimers.remindersSent })
-                .from(schema.slaTimers)
-                .innerJoin(schema.mouItems, eq(schema.mouItems.ticketId, schema.slaTimers.ticketId))
-                .where(and(eq(schema.mouItems.mouId, mi.mou.id), eq(schema.slaTimers.kind, "mou_sign"), isNull(schema.slaTimers.completedAt)));
-              if (others.some((o) => o.id !== timer.id && o.sent.includes(`h+${day}:${mi.mou.id}`))) return;
-              const reporters = await db.select({ userId: schema.tickets.reporterId }).from(schema.mouItems).innerJoin(schema.tickets, eq(schema.tickets.id, schema.mouItems.ticketId)).where(and(eq(schema.mouItems.mouId, mi.mou.id), isNull(schema.mouItems.removedAt)));
-              const to: Recipient[] = mi.mou.signerRole === "approver" ? await orgApprovers(db, mi.mou.orgId) : reporters.flatMap((r) => (r.userId ? [{ userId: r.userId }] : []));
-              await db.transaction((tx) => notify(tx, "mou_sign_reminder", { to, vars: { no_mou: mi.mou.number, total_md: Number(mi.mou.totalMandays), batas: fmtLongDate(mi.mou.signDueAt) }, link: links.mou(mi.mou.number) }));
-            });
-          }
-        }
+      case "scope_approval": {
+        // Tanpa batas waktu & tanpa tutup otomatis - hanya pengingat berkala (PRD §11.2 no. 6, §7.5).
+        if (!sla.scopeReminderEnabled) break;
+        const every = sla.scopeReminderDays * dayMin;
+        const n = Math.floor(elapsed / every);
+        if (n >= 1) await once(`w${n}`, () => sendScopeReminder(ticket.id, n * sla.scopeReminderDays));
         break;
       }
       case "uat":
@@ -224,7 +202,7 @@ export async function slaTick(now = new Date()) {
         }
         break;
     }
-    if (due && !timer.breachedAt && ["response", "classify", "fix", "mou_draft"].includes(timer.kind)) {
+    if (due && !timer.breachedAt && ["response", "classify", "fix", "scope_draft"].includes(timer.kind)) {
       await db.update(schema.slaTimers).set({ breachedAt: now }).where(eq(schema.slaTimers.id, timer.id));
     }
   }

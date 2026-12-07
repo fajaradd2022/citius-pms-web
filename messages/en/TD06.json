@@ -1,6 +1,6 @@
 {
   "title": "My Tasks",
-  "subtitle": "All your tasks across tickets, MoUs & the board for {user}",
+  "subtitle": "All your tasks across tickets & the board for {user}",
   "stats": {
     "late": "Overdue",
     "today": "Today",

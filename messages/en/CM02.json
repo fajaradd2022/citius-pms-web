@@ -31,16 +31,15 @@
   },
   "card": {
     "tag": {
-      "mou": "MoU",
+      "scope": "Scope",
       "info": "Need info",
       "uat": "Ready for UAT"
     },
-    "mouTitle": "{count} CR · {mandays} mandays total",
     "waitingYou": "Waiting for you",
     "waitingApproval": "Awaiting approval",
-    "digitalSign": "Digital signature",
-    "sign": "Sign",
-    "viewMou": "View MoU",
+    "oneClick": "One-click approval in the discussion",
+    "approve": "Review & Approve",
+    "viewScope": "View scope",
     "teamQuestion": "Team question",
     "team": "Citius team",
     "replyHint": "Reply to move the ticket on",
@@ -49,8 +48,8 @@
     "dueToday": "Due today",
     "readyToCheck": "Ready to check",
     "you": "You",
+    "picOrApprover": "PIC / Approver",
     "uatHint": "Check the result on the UAT server",
-    "startUat": "Start UAT",
-    "due": "Due {date}"
+    "startUat": "Start UAT"
   }
 }

@@ -22,7 +22,6 @@ export function appUrl(path = "/") {
 /** Link publik sesuai PRD §10.5 (`/` di nomor diganti `-`). */
 export const links = {
   ticket: (number: string) => `/t/${number.replace("/", "-")}`,
-  mou: (number: string) => `/mou/${number}`,
   card: (id: number) => `/board?card=${id}`,
   release: (version: string) => `/rilis/${encodeURIComponent(version)}`,
   tasks: () => `/tugas`,
@@ -129,7 +128,7 @@ export function inAppText(text: string, link: string) {
 }
 
 /** Webhook keluar (PRD §11.7 tab API) - dikirim worker dengan tanda tangan HMAC. */
-export const WEBHOOK_EVENTS = ["ticket.created", "ticket.status_changed", "mou.signed", "release.published"] as const;
+export const WEBHOOK_EVENTS = ["ticket.created", "ticket.status_changed", "scope.approved", "release.published"] as const;
 export type WebhookEvent = (typeof WEBHOOK_EVENTS)[number];
 
 export async function emitWebhook(tx: Tx, event: WebhookEvent, payload: Record<string, unknown>) {
@@ -152,7 +151,7 @@ export async function teamByLevel(tx: Tx, level: "L1" | "L2" | "L3" | "L4"): Pro
   return rows.map((r) => ({ userId: r.id }));
 }
 
-/** Approver organisasi customer (penanda tangan MoU > batas mandays). */
+/** Approver DSSP organisasi customer (persetujuan & pengingat ruang lingkup CR, PRD §10.2 no. 8–9). */
 export async function orgApprovers(tx: Tx, orgId: number): Promise<Recipient[]> {
   const rows = await tx
     .select({ id: schema.users.id })

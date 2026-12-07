@@ -21,7 +21,6 @@
   "reportedAt": "Report date / time",
   "readySince": "Ready for UAT since",
   "uatDue": "UAT deadline",
-  "mou": "MoU No.",
   "credit": "Credit deduction",
   "creditYes": "Yes ({mandays}, at release)",
   "creditNo": "No",

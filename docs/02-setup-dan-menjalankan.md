@@ -82,7 +82,7 @@ Nilai yang dipaksa compose (menimpa `.env`): `DATABASE_URL` (host `postgres`), `
 
 | Variabel | Default | Dipakai di | Fungsi |
 |---|---|---|---|
-| `CAP_SERVER_URL` | `https://pms.citius.id` | `capacitor.config.ts`, `scripts/cap-sync.mjs`, `scripts/apk-build.mjs` | URL web app yang dimuat APK |
+| `CAP_SERVER_URL` | `https://pms.fajarsodiq.com` | `capacitor.config.ts`, `scripts/cap-sync.mjs`, `scripts/apk-build.mjs` | URL web app yang dimuat APK |
 | `CAP_SKIP_SYNC` | kosong | `scripts/cap-sync.mjs` | Diisi apa saja → hanya menulis `capacitor/www`, tanpa `npx cap sync android` |
 | `PMS_VERSION` / `PMS_BUILD` | `1.0.0` / `1` | `scripts/apk-build.mjs` → Gradle | `versionName` / `versionCode` APK |
 | `JAVA_HOME` | dicari otomatis | `scripts/apk-build.mjs` | JDK 17–21 untuk Gradle |
@@ -109,7 +109,7 @@ Yang terjadi:
    `__drizzle_migrations`).
 3. `npm run db:seed` - [seed.ts](../src/server/db/seed.ts) **TRUNCATE semua tabel schema `public`** (kecuali
    `__drizzle_migrations`) lalu mengisi: organisasi DSSP (customer) & Citius (vendor), role bawaan, 11 modul + kata kunci,
-   hari libur, template WA (ID/EN), board + 5 kolom, 11 user, kredit periode berjalan, tiket/MoU/release contoh yang dibuat
+   hari libur, template WA (ID/EN), board + 5 kolom, 11 user, kredit periode berjalan, tiket (termasuk CR di berbagai tahap ruang lingkup) & release contoh yang dibuat
    **lewat service sungguhan** sebagai persona masing-masing. Outbox WA hasil seed dihapus agar tidak terkirim.
 4. Buka `http://localhost:3000` → diarahkan ke `/login`. Galeri semua layar: `http://localhost:3000/layar` (dev saja).
 
@@ -220,5 +220,4 @@ Tidak ada skrip lint - ESLint/Prettier hanya direkomendasikan sebagai ekstensi V
 | `password authentication failed for user "pms"` setelah mengubah `POSTGRES_PASSWORD` | Password hanya dipakai saat volume `pgdata` dibuat | Ubah password di dalam DB (`ALTER USER pms PASSWORD '…'`) atau, **di dev saja**, hapus volume (`docker compose down -v` - semua data hilang) |
 | `warning: in the working copy of '…', LF will be replaced by CRLF` | `core.autocrlf=true` di Windows, repo memakai LF | Lihat [konvensi CRLF/LF](14-konvensi-dan-kontribusi.md#line-ending-crlf--lf) |
 | `warning: ignoring broken ref refs/.../desktop.ini` | Proyek berada di folder Google Drive | Pindahkan ke disk lokal, hapus `desktop.ini` di `.git/` |
-| Sync/build Gradle gagal di Android Studio terbaru | Gradle JDK = JDK 25 bawaan Android Studio; Gradle 8.14 belum mendukungnya |  Set Gradle JDK ke 17–21 - lihat [12-android.md](12-android.md#5-build-di-android-studio) |
 | `npm test` gagal membuat database | User DB tidak punya hak `CREATE DATABASE` | Di Docker dev user `pms` adalah superuser; di server lain beri `CREATEDB` atau buat `<db>_test`/`<db>_acceptance_test` manual |

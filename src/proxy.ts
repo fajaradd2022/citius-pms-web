@@ -13,7 +13,7 @@ export default function proxy(req: NextRequest) {
   if (PUBLIC.some((r) => r.test(pathname))) return NextResponse.next();
   // Link WA di browser Android (bukan APK) → tawaran install dulu, sebelum login (PRD §10.5).
   const ua = req.headers.get("user-agent") ?? "";
-  if (/^\/(t|mou)\//.test(pathname) && /Android/i.test(ua) && !ua.includes("CitiusPMS-App") && !req.cookies.get("pms-browser-ok")) {
+  if (/^\/t\//.test(pathname) && /Android/i.test(ua) && !ua.includes("CitiusPMS-App") && !req.cookies.get("pms-browser-ok")) {
     const url = req.nextUrl.clone();
     url.pathname = "/c-m12";
     url.search = `?next=${encodeURIComponent(pathname + search)}`;

@@ -62,9 +62,12 @@ export function LanguageToggle() {
 type NotifRow = { id: number; event: string; title: string; body: string; link: string | null; readAt: Date | null; createdAt: Date };
 
 const EVENT_STYLE: Record<string, { icon: LucideIcon; tone: string }> = {
-  mou_ready_sign: { icon: FilePenLineIcon, tone: "bg-warning-tint text-warning-dark" },
-  mou_sign_reminder: { icon: FilePenLineIcon, tone: "bg-warning-tint text-warning-dark" },
-  mou_decided: { icon: CircleCheckIcon, tone: "bg-success-tint text-success-dark" },
+  scope_submitted: { icon: FilePenLineIcon, tone: "bg-warning-tint text-warning-dark" },
+  scope_reminder: { icon: FilePenLineIcon, tone: "bg-warning-tint text-warning-dark" },
+  scope_edited: { icon: FilePenLineIcon, tone: "bg-warning-tint text-warning-dark" },
+  scope_mandays_request: { icon: FilePenLineIcon, tone: "bg-info-tint text-info-dark" },
+  scope_decided: { icon: CircleCheckIcon, tone: "bg-success-tint text-success-dark" },
+  scope_dispute: { icon: TriangleAlertIcon, tone: "bg-primary-tint text-primary-hover" },
   ticket_uat: { icon: ClipboardCheckIcon, tone: "bg-warning-tint text-warning-dark" },
   uat_reminder: { icon: ClipboardCheckIcon, tone: "bg-warning-tint text-warning-dark" },
   ticket_reply: { icon: MessageSquareIcon, tone: "bg-info-tint text-info-dark" },
@@ -74,6 +77,7 @@ const EVENT_STYLE: Record<string, { icon: LucideIcon; tone: string }> = {
   sla_warning: { icon: TriangleAlertIcon, tone: "bg-primary-tint text-primary-hover" },
   card_assigned: { icon: ClipboardCheckIcon, tone: "bg-info-tint text-info-dark" },
   cr_changed: { icon: TriangleAlertIcon, tone: "bg-primary-tint text-primary-hover" },
+  ticket_cancelled: { icon: TriangleAlertIcon, tone: "bg-line-2 text-ink-soft" },
 };
 const DEFAULT_STYLE = { icon: BellIcon, tone: "bg-line-2 text-ink-soft" };
 

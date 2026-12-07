@@ -74,7 +74,7 @@ export const users = pgTable(
       .notNull()
       .references(() => roles.id),
     level: level(),
-    /** Jabatan - dicatat di jejak tanda tangan MoU (PRD §11.2). */
+    /** Jabatan - dicatat di jejak persetujuan ruang lingkup CR (PRD §11.2 no. 4). */
     jobTitle: text().notNull().default(""),
     waNumber: text(),
     waVerifiedAt: timestamp({ withTimezone: true }),

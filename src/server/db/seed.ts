@@ -15,13 +15,13 @@ import { NOTIFY_EVENTS, type NotifyEvent } from "@/server/notify-templates";
 import { createUser, ensureSystemRoles } from "@/server/services/admin";
 import { createInternalCard, getBoard, moveCard, setAssignees } from "@/server/services/board";
 import { currentPeriod } from "@/server/services/credit";
-import { createMou, sendMou, signMou, updateItem } from "@/server/services/mou";
 import { createRelease, publishRelease } from "@/server/services/release";
+import { decideScope, saveScopeDraft, setMandays, submitScope } from "@/server/services/scope";
 import { classify, createTicket, decide, escalate, requestInfo, respond, uatAccept } from "@/server/services/tickets";
 
 const PASSWORD = "citius123";
 
-const MODULES: [string, string[]][] = [
+export const MODULES: [string, string[]][] = [
   ["SLP", ["slp", "saldo leave", "cuti tahunan", "sisa cuti"]],
   ["Leave Permit", ["leave permit", "izin", "ijin", "cuti", "leave"]],
   ["Overtime", ["overtime", "lembur", "spl"]],
@@ -36,7 +36,7 @@ const MODULES: [string, string[]][] = [
   ["Workflow Approval", ["workflow", "workflow approval", "alur persetujuan umum"]],
 ];
 
-const HOLIDAYS: [string, string][] = [
+export const HOLIDAYS: [string, string][] = [
   ["2026-12-25", "Hari Raya Natal"],
   ["2026-12-26", "Cuti Bersama Natal"],
   ["2027-01-01", "Tahun Baru 2027 Masehi"],
@@ -61,16 +61,17 @@ async function bootstrapAdmin(orgId: number, roleId: number): Promise<string> {
   return id;
 }
 
-async function setCounter(key: "ticket" | "mou", value: number) {
+async function setCounter(key: "ticket", value: number) {
   await db.insert(schema.counters).values({ key, value }).onConflictDoUpdate({ target: schema.counters.key, set: { value } });
 }
 
-export async function seed() {
-  console.log("• Reset database");
-  await reset();
-
-  const [dssp] = await db.insert(schema.organizations).values({ name: "PT DSSP Power Sumsel", shortName: "DSSP", type: "customer" }).returning();
-  const [citius] = await db.insert(schema.organizations).values({ name: "PT Citius Solusi Indonesia", shortName: "Citius", type: "vendor" }).returning();
+/**
+ * Data dasar yang wajib ada sebelum aplikasi dipakai (dipakai seed demo & bootstrap produksi):
+ * organisasi Citius (vendor) + customer, role sistem, modul & kata kunci, hari libur, template WA, board Kanban.
+ */
+export async function createMasterData(customer: { name: string; shortName: string }) {
+  const [cust] = await db.insert(schema.organizations).values({ name: customer.name, shortName: customer.shortName, type: "customer" }).returning();
+  const [vendor] = await db.insert(schema.organizations).values({ name: "PT Citius Solusi Indonesia", shortName: "Citius", type: "vendor" }).returning();
   const roles = await db.transaction((tx) => ensureSystemRoles(tx));
 
   await db.insert(schema.modules).values(MODULES.map(([name, keywords], i) => ({ name, keywords, position: i + 1 })));
@@ -81,7 +82,7 @@ export async function seed() {
       { event, lang: "en" as const, name: NOTIFY_EVENTS[event].name, body: NOTIFY_EVENTS[event].en },
     ]),
   );
-  const [board] = await db.insert(schema.boards).values({ id: 1, name: "Board Intraweb DSSP" }).returning();
+  const [board] = await db.insert(schema.boards).values({ id: 1, name: `Board Intraweb ${customer.shortName}` }).returning();
   await db.insert(schema.boardColumns).values([
     { boardId: board.id, name: "To Do", position: 0, systemKey: "todo" },
     { boardId: board.id, name: "In Progress", position: 1 },
@@ -89,6 +90,14 @@ export async function seed() {
     { boardId: board.id, name: "Siap UAT", position: 3, systemKey: "uat" },
     { boardId: board.id, name: "Done", position: 4, systemKey: "done" },
   ]);
+  return { customer: cust, vendor, roles };
+}
+
+export async function seed() {
+  console.log("• Reset database");
+  await reset();
+
+  const { customer: dssp, vendor: citius, roles } = await createMasterData({ name: "PT DSSP Power Sumsel", shortName: "DSSP" });
 
   console.log("• User (password semua akun demo: citius123)");
   const adminId = await bootstrapAdmin(citius.id, roles.super_admin);
@@ -139,12 +148,12 @@ export async function seed() {
     const [k] = await db.select({ id: schema.cards.id }).from(schema.cards).where(eq(schema.cards.ticketId, ticketId));
     await setAssignees(sari, k.id, userIds);
   };
-  const fillItems = async (mouId: number, plan: { mandays: number; start: string; end: string; scope?: string }[]) => {
-    const items = await db.select().from(schema.mouItems).where(eq(schema.mouItems.mouId, mouId)).orderBy(schema.mouItems.position);
-    for (let i = 0; i < items.length; i++) {
-      if (plan[i].scope) await updateItem(sari, items[i].id, { scope: plan[i].scope });
-      await updateItem(dimas, items[i].id, { mandays: plan[i].mandays, scheduleStart: plan[i].start, scheduleEnd: plan[i].end });
-    }
+  /** Ruang lingkup CR di tiket (PRD v1.7 §11.1–11.2): L2 ajukan → DSSP setujui → L3 isi mandays & jadwal. */
+  const scope = async (ticketId: number, inScope: string[], opts: { outOfScope?: string[]; approveBy?: Viewer; mandays?: { md: number; start: string; end: string } } = {}) => {
+    await submitScope(sari, ticketId, { inScope, outOfScope: opts.outOfScope ?? [] });
+    if (!opts.approveBy) return;
+    await decideScope(opts.approveBy, ticketId, { decision: "approve" });
+    if (opts.mandays) await setMandays(dimas, ticketId, { mandays: opts.mandays.md, scheduleStart: opts.mandays.start, scheduleEnd: opts.mandays.end });
   };
 
   // --- Sudah rilis di v1.1 -------------------------------------------------
@@ -158,37 +167,24 @@ export async function seed() {
   const t4 = await create({ n: 4, by: budi, module: "Website", type: "CR", title: "Update banner halaman beranda", description: "Banner beranda perlu diganti untuk pengumuman HR.", expected: "Banner baru + link pengumuman.", at: "2026-12-01T09:15" });
   await toAnalysis(t4.id);
   await decide(sari, t4.id, { classification: "CR" });
-  await setCounter("mou", 2);
-  const m3 = await createMou(sari, [t4.id]);
-  await fillItems(m3.id, [{ mandays: 1, start: "2026-12-02", end: "2026-12-03", scope: "Ganti banner beranda + tautan ke halaman pengumuman HR." }]);
-  await sendMou(sari, m3.id);
-  await signMou(budi, m3.id, { decision: "approve" });
+  await scope(t4.id, ["Ganti banner beranda", "Tautan banner ke halaman pengumuman HR"], { approveBy: budi, mandays: { md: 1, start: "2026-12-02", end: "2026-12-03" } });
   await assign(t4.id, [ids.fajar]);
   await toCardColumn(t4.id, "Siap UAT", "Banner baru tampil di beranda, klik banner membuka halaman pengumuman HR.");
   await uatAccept(budi, t4.id);
-  await db.update(schema.mous).set({ number: "MOU-2611-0003" }).where(eq(schema.mous.id, m3.id));
-  await db.update(schema.creditLedger).set({ reference: "MOU-2611-0003" }).where(eq(schema.creditLedger.reference, "MOU-2612-0003"));
-  await db.update(schema.tickets).set({ baselineRef: "CR MOU-2611-0003" }).where(eq(schema.tickets.id, t4.id));
 
   const rel = await createRelease(sari, { version: "v1.1", summary: "Perbaikan stok ATK & banner beranda baru.", ticketIds: [t2.id, t4.id] });
   await publishRelease(sari, rel.id, { deployedConfirmed: true });
   await db.update(schema.releases).set({ publishedAt: new Date("2026-12-03T16:30:00+07:00"), releaseDate: "2026-12-03" }).where(eq(schema.releases.id, rel.id));
 
-  // --- MOU-2612-0002 disetujui Budi (4 md) = C-2612/0006 + C-2612/0014 -----
+  // --- CR disetujui Budi, mandays dari developer (2 md + 2 md) = C-2612/0006 + C-2612/0014 -----
   const t6 = await create({ n: 6, by: rina, module: "Overtime", type: "CR", title: "Batasi jam lembur maksimal 56 jam per bulan", description: "Form Overtime belum membatasi total jam lembur per bulan.", expected: "Pengajuan ditolak bila total jam lembur bulan berjalan > 56 jam.", at: "2026-12-02T10:05" });
   const t14 = await create({ n: 14, by: budi, module: "SLP", type: "CR", title: "SLP – Ubah flow approval SLP", description: "rubah flow approval SLP. Saat ini approval SLP langsung ke HR tanpa atasan & Dept Head.", expected: "atasan langsung → dept head → HR", at: "2026-12-03T08:51" });
   for (const t of [t6, t14]) {
     await toAnalysis(t.id);
     await decide(sari, t.id, { classification: "CR", baselineRef: t.id === t14.id ? "Baseline v1.0 – SLP §3.2" : "Baseline v1.0 – Overtime §2.4" });
   }
-  await setCounter("mou", 1);
-  const m2 = await createMou(sari, [t6.id, t14.id]);
-  await fillItems(m2.id, [
-    { mandays: 2, start: "2026-12-07", end: "2026-12-09", scope: "Validasi total jam lembur per bulan di form & API pengajuan Overtime." },
-    { mandays: 2, start: "2026-12-09", end: "2026-12-11", scope: "Ubah urutan approval SLP: atasan langsung → Dept Head → HR." },
-  ]);
-  await sendMou(sari, m2.id);
-  await signMou(budi, m2.id, { decision: "approve" });
+  await scope(t6.id, ["Validasi total jam lembur per bulan di form pengajuan Overtime", "Validasi yang sama di API pengajuan Overtime"], { outOfScope: ["Perubahan laporan Overtime"], approveBy: budi, mandays: { md: 2, start: "2026-12-07", end: "2026-12-09" } });
+  await scope(t14.id, ["Urutan approval SLP: atasan langsung → Dept Head → HR", "Notifikasi approval mengikuti urutan baru"], { outOfScope: ["Perubahan saldo SLP"], approveBy: budi, mandays: { md: 2, start: "2026-12-09", end: "2026-12-11" } });
   await assign(t6.id, [ids.fajar]);
   await assign(t14.id, [ids.dimas]);
   await toCardColumn(t14.id, "In Progress");
@@ -201,7 +197,7 @@ export async function seed() {
   await toCardColumn(t9.id, "Siap UAT", "Konfigurasi SMTP diperbaiki. Cek: buat tiket Helpdesk → email masuk ke requester.");
   await uatAccept(andi, t9.id);
 
-  // --- MOU-2612-0007 menunggu TTD Approver (6 md) = 0018 + 0022 + 0026 -------
+  // --- Ruang lingkup menunggu persetujuan (0018, 0026) & disetujui menunggu mandays L3 (0022) -------
   const t18 = await create({ n: 18, by: rina, module: "Overtime", type: "CR", title: "Tambah kolom NIK di laporan Overtime", description: "Laporan Overtime belum ada NIK, HR perlu untuk payroll.", expected: "Kolom NIK tampil di laporan & export Excel.", at: "2026-12-05T10:12" });
   const t22 = await create({ n: 22, by: andi, module: "Leave Permit", type: "CR", title: "Ubah aturan saldo Leave Permit", description: "Saldo Leave Permit belum pro-rata untuk karyawan baru.", expected: "Saldo dihitung pro-rata per bulan masuk kerja.", at: "2026-12-02T11:18" });
   const t26 = await create({ n: 26, by: rina, module: "SLP", type: "CR", title: "Tampilkan sisa saldo SLP di form pengajuan", description: "Karyawan tidak tahu sisa saldo SLP saat mengajukan.", expected: "Sisa saldo SLP tampil di atas form pengajuan.", at: "2026-12-04T09:30" });
@@ -209,14 +205,9 @@ export async function seed() {
     await toAnalysis(t.id);
     await decide(sari, t.id, { classification: "CR" });
   }
-  await setCounter("mou", 6);
-  const m7 = await createMou(sari, [t18.id, t22.id, t26.id]);
-  await fillItems(m7.id, [
-    { mandays: 1, start: "2026-12-14", end: "2026-12-14", scope: "Tambah kolom NIK di laporan Overtime & export Excel." },
-    { mandays: 3, start: "2026-12-15", end: "2026-12-17", scope: "Perhitungan saldo Leave Permit pro-rata untuk karyawan baru." },
-    { mandays: 2, start: "2026-12-18", end: "2026-12-23", scope: "Tampilkan sisa saldo SLP di form pengajuan." },
-  ]);
-  await sendMou(sari, m7.id);
+  await scope(t18.id, ["Kolom NIK tampil di laporan Overtime (layar & export Excel)", "NIK diambil dari master karyawan"], { outOfScope: ["Perubahan format laporan lain"] });
+  await scope(t22.id, ["Perhitungan saldo Leave Permit pro-rata untuk karyawan baru", "Saldo dihitung per bulan masuk kerja"], { approveBy: andi });
+  await scope(t26.id, ["Sisa saldo SLP tampil di atas form pengajuan"]);
 
   // --- Bug Car Request di UAT ------------------------------------------------
   const t25 = await create({ n: 25, by: budi, module: "Car Request", type: "BUG", title: "Tombol Submit tidak bisa diklik di form Car Request", description: "Tombol Submit mati saat field opsional dikosongkan.", expected: "Pengajuan bisa disubmit.", at: "2026-12-04T15:22" });
@@ -239,15 +230,14 @@ export async function seed() {
   // --- Data Master Canteen: baru ---------------------------------------------
   await create({ n: 31, by: dewi, module: "Canteen", type: "CR", title: "Tambah menu vegetarian di master Canteen", description: "Menu vegetarian belum ada di pilihan.", expected: "Menu vegetarian tersedia di form pesanan.", at: "2026-12-05T14:30" });
 
-  // --- MOU-2612-0008 draft = 0033 + 0035 ------------------------------------
+  // --- Penyusunan ruang lingkup: 0033 (draft tersimpan) & 0035 (belum disusun) -----------
   const t33 = await create({ n: 33, by: andi, module: "Training", type: "CR", title: "Tambah filter departemen di laporan Training", description: "Laporan Training belum bisa difilter per departemen.", expected: "Filter departemen di laporan Training & export.", at: "2026-12-05T15:10" });
   const t35 = await create({ n: 35, by: rina, module: "Medical", type: "CR", title: "Notifikasi email saat klaim Medical disetujui", description: "Karyawan tidak tahu klaimnya sudah disetujui.", expected: "Email otomatis ke karyawan saat klaim disetujui.", at: "2026-12-05T16:20" });
   for (const t of [t33, t35]) {
     await toAnalysis(t.id);
     await decide(sari, t.id, { classification: "CR" });
   }
-  await setCounter("mou", 7);
-  await createMou(sari, [t33.id, t35.id]);
+  await saveScopeDraft(sari, t33.id, { inScope: ["Filter departemen di laporan Training", "Filter ikut ke export Excel"], outOfScope: [] });
 
   // --- Kartu internal --------------------------------------------------------
   const internal = await createInternalCard(sari, { title: "Backup bulanan database Intraweb", description: "Backup & uji restore database production.", dueDate: "2026-12-10" });

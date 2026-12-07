@@ -3,7 +3,7 @@ import type { Locale } from "@/i18n/config";
 import { term } from "@/i18n/export-terms";
 
 /**
- * Dokumen PDF (PRD §13.1 `@react-pdf/renderer`): tabel export, MoU, dan Release Doc.
+ * Dokumen PDF (PRD §13.1 `@react-pdf/renderer`): tabel export dan Release Doc.
  * Font bawaan Helvetica; warna mengikuti token desain (merah Citius).
  */
 const RED = "#DC2626";
@@ -93,91 +93,6 @@ export function tablePdf(title: string, subtitle: string, columns: Col[], rows: 
   );
 }
 
-export type MouDoc = {
-  number: string;
-  revision: number;
-  orgName: string;
-  status: string;
-  createdAt: string;
-  items: { ticketNumber: string; title: string; module: string; scope: string; outOfScope: string; mandays: number | null; scheduleStart: string | null; scheduleEnd: string | null }[];
-  totalMandays: number;
-  scheduleStart: string | null;
-  scheduleEnd: string | null;
-  credit: { before: number; total: number; after: number };
-  terms: string;
-  signerLabel: string;
-  docHash: string | null;
-  signature: { name: string; title: string; at: string } | null;
-};
-
-/** PDF MoU; setelah disetujui ber-stempel "Disetujui secara elektronik oleh … pada …" (PRD §11.2 no. 6). */
-export function mouPdf(d: MouDoc, locale: Locale = "id") {
-  const T = (x: string) => term(x, locale);
-  return renderToBuffer(
-    <Document title={d.number}>
-      <Page size="A4" style={s.page}>
-        <Header title={`MoU ${d.number}`} subtitle={`${T("Revisi ke-")}${d.revision} · ${d.orgName}`} />
-        <View style={s.kv}>
-          <Text style={s.k}>{T("Tanggal")}</Text>
-          <Text>{d.createdAt}</Text>
-        </View>
-        <View style={s.kv}>
-          <Text style={s.k}>{T("Penandatangan")}</Text>
-          <Text>{d.signerLabel}</Text>
-        </View>
-        <View style={s.kv}>
-          <Text style={s.k}>{T("Jadwal keseluruhan")}</Text>
-          <Text>
-            {d.scheduleStart ?? "—"} {T("s.d.")} {d.scheduleEnd ?? "—"}
-          </Text>
-        </View>
-        <Text style={s.h2}>{T("Item Change Request")}</Text>
-        <Table
-          columns={[
-            { header: T("No. Tiket"), key: "ticketNumber", width: 1.1 },
-            { header: T("Judul / Modul"), key: "title", width: 2.2 },
-            { header: T("Ruang lingkup"), key: "scope", width: 2.6 },
-            { header: T("Di luar lingkup"), key: "outOfScope", width: 1.6 },
-            { header: T("Mandays"), key: "mandays", width: 0.8 },
-            { header: T("Jadwal"), key: "schedule", width: 1.4 },
-          ]}
-          rows={d.items.map((i) => ({ ...i, title: `${i.title} (${i.module})`, schedule: `${i.scheduleStart ?? "—"} ${T("s.d.")} ${i.scheduleEnd ?? "—"}` }))}
-        />
-        <Text style={s.h2}>{T("Total & Kredit")}</Text>
-        <View style={s.kv}>
-          <Text style={s.k}>{T("Total mandays")}</Text>
-          <Text>{d.totalMandays} md</Text>
-        </View>
-        <View style={s.kv}>
-          <Text style={s.k}>{T("Saldo tersedia sebelum")}</Text>
-          <Text>{d.credit.before} md</Text>
-        </View>
-        <View style={s.kv}>
-          <Text style={s.k}>{T("Perkiraan saldo sesudah rilis")}</Text>
-          <Text>{d.credit.after} md</Text>
-        </View>
-        <Text style={s.h2}>{T("Syarat & Ketentuan")}</Text>
-        <Text>{d.terms}</Text>
-        {d.signature ? (
-          <View style={s.stamp}>
-            <Text style={{ fontFamily: "Helvetica-Bold" }}>
-              {T("Disetujui secara elektronik oleh")} {d.signature.name} ({d.signature.title}) {T("pada")} {d.signature.at} WIB
-            </Text>
-            <Text>
-              {T("Hash dokumen")}: {d.docHash}
-            </Text>
-          </View>
-        ) : (
-          <Text style={[s.muted, { marginTop: 14 }]}>
-            Status: {d.status} · {T("Hash dokumen")}: {d.docHash ?? `— (${T("belum dikirim")})`}
-          </Text>
-        )}
-        <Footer locale={locale} />
-      </Page>
-    </Document>,
-  );
-}
-
 export type ReleaseDoc = {
   version: string;
   releaseDate: string | null;
@@ -185,7 +100,7 @@ export type ReleaseDoc = {
   status: string;
   publishedAt: string | null;
   publishedBy: string | null;
-  items: { number: string; title: string; module: string; classificationLabel: string; mouNumber: string | null; mandays: number | null; changeNote: string }[];
+  items: { number: string; title: string; module: string; classificationLabel: string; mandays: number | null; changeNote: string }[];
 };
 
 /** Dokumen Version Release (PRD §11.3). */
@@ -215,7 +130,6 @@ export function releasePdf(d: ReleaseDoc, locale: Locale = "id") {
             { header: T("Judul"), key: "title", width: 2.4 },
             { header: T("Modul"), key: "module", width: 1 },
             { header: T("Jenis"), key: "classificationLabel", width: 0.7 },
-            { header: T("No. MoU"), key: "mouNumber", width: 1.2 },
             { header: T("Md"), key: "mandays", width: 0.5 },
             { header: T("Catatan perubahan"), key: "changeNote", width: 2.6 },
           ]}

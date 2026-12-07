@@ -19,7 +19,7 @@ export default function CM05TiketBerhasilDibuat({ detail: t }: { detail: TicketD
   const steps = [
     { label: tr("steps.received"), done: true },
     { label: tr("steps.reviewing"), done: t.status !== "NEW" },
-    { label: isCR ? tr("steps.mou") : t.typeSuggested === "QUESTION" ? tr("steps.answered") : tr("steps.fixed"), done: false },
+    { label: isCR ? tr("steps.scope") : t.typeSuggested === "QUESTION" ? tr("steps.answered") : tr("steps.fixed"), done: false },
   ];
   return (
     <div className="w-full min-h-full h-fit flex flex-col items-start bg-canvas overflow-clip relative">

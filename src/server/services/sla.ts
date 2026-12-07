@@ -1,4 +1,4 @@
-import { and, eq, inArray, isNull } from "drizzle-orm";
+import { and, eq, inArray, isNull, ne } from "drizzle-orm";
 import { schema, type Tx } from "@/server/db";
 import type { SlaKind } from "@/server/db/schema";
 import { addWorkMinutes, workMinutesBetween, type WorkCalendar } from "@/server/work-calendar";
@@ -8,15 +8,15 @@ import { addWorkMinutes, workMinutesBetween, type WorkCalendar } from "@/server/
  * Pengaturan hanya berlaku untuk tahap yang dimulai setelahnya (PRD §11.7).
  */
 
-/** Timer milik tim - dijeda saat menunggu customer (NEED_INFO, MoU, UAT, kredit) / gangguan sisi DSSP. */
-export const TEAM_TIMERS: SlaKind[] = ["response", "classify", "fix", "mou_draft"];
+/** Timer milik tim - dijeda saat menunggu customer (NEED_INFO, persetujuan ruang lingkup, UAT, kredit) / gangguan sisi DSSP. */
+export const TEAM_TIMERS: SlaKind[] = ["response", "classify", "fix", "scope_draft"];
 
 export const SLA_LABEL: Record<SlaKind, string> = {
   response: "Respon awal",
   classify: "Klasifikasi",
   fix: "Perbaikan Bug",
-  mou_draft: "Penyusunan MoU",
-  mou_sign: "Tanda tangan MoU",
+  scope_draft: "Penyusunan ruang lingkup",
+  scope_approval: "Persetujuan ruang lingkup",
   uat: "UAT",
   confirm: "Konfirmasi PIC",
 };
@@ -89,10 +89,11 @@ export function slaBadge(t: typeof schema.slaTimers.$inferSelect, cal: WorkCalen
   return { kind: t.kind, label, dueAt: t.dueAt, remainingMinutes: rem, state: rem <= t.targetMinutes * 0.2 ? "warn" : "ok" };
 }
 
+/** Timer aktif untuk tampilan badge SLA. Pengingat ruang lingkup (`scope_approval`) bukan SLA - tidak ditampilkan. */
 export async function activeTimers(tx: Tx, ticketIds: number[]) {
   if (ticketIds.length === 0) return [];
   return tx
     .select()
     .from(schema.slaTimers)
-    .where(and(inArray(schema.slaTimers.ticketId, ticketIds), isNull(schema.slaTimers.completedAt)));
+    .where(and(inArray(schema.slaTimers.ticketId, ticketIds), isNull(schema.slaTimers.completedAt), ne(schema.slaTimers.kind, "scope_approval")));
 }

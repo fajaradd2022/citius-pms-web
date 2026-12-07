@@ -58,16 +58,16 @@ src/
 │   ├── (customer)/c-dNN/         # layar Customer desktop + layout.tsx (sidebar) + template.tsx (transisi)
 │   ├── (team)/t-dNN[x]/          # layar Tim desktop (termasuk Master Data, Pengaturan, Audit Log)
 │   ├── (mobile)/{c-m,t-m,sa-m}NN/ # semua layar mobile (Customer, Tim, Super Admin)
-│   ├── (links)/                  # tujuan link WA: t/[slug], mou/[number], rilis/[version], board, tugas, tiket
+│   ├── (links)/                  # tujuan link WA: t/[slug], rilis/[version], board, tugas, tiket
 │   ├── (patterns)/p-0N/          # spesifikasi pola UI P-01…P-05 - dev saja
 │   ├── (screens)/c-d00/          # mockup login desktop
 │   ├── .well-known/assetlinks.json/route.ts   # Android App Links
 │   ├── actions/                  # Server Action: tickets.ts, work.ts, admin.ts, docs.ts, team.ts
 │   └── api/                      # Route Handler: auth/[...all], files, export/[table], import,
-│                                 #   mous/[number]/pdf, releases/[id]/pdf, docs (OpenAPI), v1/*
+│                                 #   releases/[id]/pdf, docs (OpenAPI), v1/*
 ├── screens/                      # TAMPILAN tiap layar (props in, JSX out) - satu file per kode layar
 │   ├── customer-desktop/         # CD00…CD12
-│   ├── tim-desktop/              # TD01…TD14 (+ TD07a, TD09a, TD10b-d, TD11b-i)
+│   ├── tim-desktop/              # TD01…TD14 (+ TD09a, TD10b-d, TD11b/d-i; TD07, TD07a, TD11c dihapus di v1.7)
 │   ├── customer-mobile/          # CM00…CM18
 │   ├── tim-mobile/               # TM01…TM17b
 │   ├── superadmin-mobile/        # SAM00…SAM18
@@ -83,7 +83,7 @@ src/
 │   ├── board/                    # Kanban (dnd-kit), CardModal, filter, tampilan List
 │   ├── customer/, customer-mobile/   # komponen khusus layar customer (install-offer.tsx = C-M12)
 │   ├── team/, team-mobile/       # komponen khusus layar tim
-│   ├── docs/                     # MoU/Release editor, kredit, laporan, audit (layar dokumen tim)
+│   ├── docs/                     # Release editor, kredit, laporan, audit (layar dokumen tim)
 │   ├── admin/, sa/               # Master Data & Pengaturan (desktop: admin/, Super Admin mobile: sa/)
 │   ├── ScreenFrame.tsx           # AppShell (sesi + badge), DesktopFrame, MobileFrame, PageTransition, MobileScroll
 │   ├── DeviceSwitch.tsx          # pindah otomatis desktop → mobile di layar < 768px
@@ -120,7 +120,7 @@ src/
 │   ├── api-v1.ts                 # authApi (API key + rate limit), apiJson
 │   ├── nav.ts                    # badge navigasi
 │   ├── params.ts                 # parsing searchParams
-│   └── pdf/documents.tsx         # PDF tabel, MoU, Release (@react-pdf/renderer)
+│   └── pdf/documents.tsx         # PDF tabel & Release (@react-pdf/renderer)
 └── worker/index.ts               # entry point worker pg-boss
 ```
 
@@ -133,7 +133,8 @@ src/
 | `cr.ts` | Batalkan / Tutup / Ubah Permintaan CR |
 | `sla.ts` | Timer SLA |
 | `board.ts` | Kanban & kartu |
-| `mou.ts`, `credit.ts`, `release.ts` | MoU multi-CR, ledger kredit, release |
+| `scope.ts` | Ruang lingkup CR di dalam tiket: versi, ajukan, keputusan DSSP, edit tim, mandays developer, sengketa, pengingat (pengganti `mou.ts`, PRD v1.7) |
+| `credit.ts`, `release.ts` | Ledger kredit per tiket, release |
 | `import.ts` | Import tiket Excel |
 | `reports.ts` | Laporan bulanan, laporan tim SLA, Tugas Saya |
 | `admin.ts`, `account.ts` | Master data, role, template WA, audit log; akun & preferensi user |
@@ -219,7 +220,7 @@ Panduan lengkap komponen & pola: [09-frontend.md](09-frontend.md), [INTEGRATION.
 
 ### Server Action baru
 
-Tambahkan ke file area yang cocok di `src/app/actions/` (`tickets.ts` tiket & Buat Tiket, `work.ts` board/MoU/kredit/release,
+Tambahkan ke file area yang cocok di `src/app/actions/` (`tickets.ts` tiket & Buat Tiket, `work.ts` board/ruang lingkup CR/kredit/release,
 `admin.ts` akun/master data/pengaturan/integrasi, `docs.ts` & `team.ts` pelengkap layar tim):
 
 ```ts

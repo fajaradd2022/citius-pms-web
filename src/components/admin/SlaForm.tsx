@@ -3,12 +3,12 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { useLabels } from "@/i18n/labels";
-import { Card, Check, NumberBox, Row, SaveBar, SelectBox, TextBox, okNum, useSettingForm } from "@/components/admin/settings-ui";
+import { Card, Check, NumberBox, Row, SaveBar, SelectBox, TextBox, Toggle, okNum, useSettingForm } from "@/components/admin/settings-ui";
 import { Badge } from "@/components/ui/badge";
 import { Card as UiCard } from "@/components/ui/card";
 import type { Duration, Settings } from "@/lib/settings-schema";
 
-/** Tab SLA (T-D11, PRD §11.7): tahap tiket, jadwal reminder, target perbaikan Bug per prioritas. */
+/** Tab SLA (T-D11, PRD §11.7): tahap tiket, pengingat ruang lingkup CR, jadwal reminder, target perbaikan Bug per prioritas. */
 const PRIORITIES = [{ key: "CRITICAL" }, { key: "HIGH" }, { key: "NORMAL" }] as const;
 
 const parseList = (s: string) =>
@@ -34,20 +34,20 @@ export function SlaForm({ initial, canUpdate }: { initial: Settings["sla"]; canU
   ];
   const remList = (l: number[]) => l.map((d) => t("dayOffset", { n: d })).join(", ");
   const [respUnit, setRespUnit] = useState<"h" | "m">(initial.responseMinutes % 60 === 0 ? "h" : "m");
-  const [signRem, setSignRem] = useState(initial.mouSignReminders.join(", "));
   const [uatRem, setUatRem] = useState(initial.uatReminders.join(", "));
   const ro = !canUpdate;
 
-  const remDirty = signRem !== s.mouSignReminders.join(", ") || uatRem !== s.uatReminders.join(", ");
+  const remDirty = uatRem !== s.uatReminders.join(", ");
   const bugOk = PRIORITIES.every((p) => okNum(s.bugFix[p.key].value));
+  const scopeRemOk = Number.isInteger(s.scopeReminderDays) && s.scopeReminderDays > 0;
   const valid =
     Number.isInteger(s.responseMinutes) &&
     s.responseMinutes > 0 &&
     Number.isInteger(s.responseReminderMinutes) &&
     s.responseReminderMinutes > 0 &&
-    [s.classifyDays, s.mouDraftDays, s.mouSignDays, s.uatDays, s.confirmDays].every((n) => okNum(n)) &&
+    [s.classifyDays, s.scopeDraftDays, s.uatDays, s.confirmDays].every((n) => okNum(n)) &&
+    scopeRemOk &&
     bugOk &&
-    listOk(signRem) &&
     listOk(uatRem);
 
   const setBug = (k: (typeof PRIORITIES)[number]["key"], d: Partial<Duration>) => f.patch({ bugFix: { ...s.bugFix, [k]: { ...s.bugFix[k], ...d } } });
@@ -83,15 +83,16 @@ export function SlaForm({ initial, canUpdate }: { initial: Settings["sla"]; canU
           <SelectBox label={t("classifyUnit")} value="days" onChange={() => {}} options={HK} />
           <div className="w-[190px] shrink-0 h-[40px] hidden 2xl:block" />
         </Row>
-        <Row label={t("mouDraft")} hint={t("mouDraftHint")}>
-          <NumberBox label={t("mouDraftInput")} width={90} step={0.5} value={s.mouDraftDays} onChange={(n) => f.patch({ mouDraftDays: n })} disabled={ro} invalid={!okNum(s.mouDraftDays)} />
-          <SelectBox label={t("mouDraftUnit")} value="days" onChange={() => {}} options={HK} />
+        <Row label={t("scopeDraft")} hint={t("scopeDraftHint")}>
+          <NumberBox label={t("scopeDraftInput")} width={90} step={0.5} value={s.scopeDraftDays} onChange={(n) => f.patch({ scopeDraftDays: n })} disabled={ro} invalid={!okNum(s.scopeDraftDays)} />
+          <SelectBox label={t("scopeDraftUnit")} value="days" onChange={() => {}} options={HK} />
           <div className="w-[190px] shrink-0 h-[40px] hidden 2xl:block" />
         </Row>
-        <Row label={t("mouSign")} hint={t("reminderHint", { list: remList(s.mouSignReminders) })}>
-          <NumberBox label={t("mouSignInput")} width={90} step={0.5} value={s.mouSignDays} onChange={(n) => f.patch({ mouSignDays: n })} disabled={ro} invalid={!okNum(s.mouSignDays)} />
-          <SelectBox label={t("mouSignUnit")} value="days" onChange={() => {}} options={HK} />
-          <SelectBox label={t("mouSignAction")} width={190} value={s.mouSignAction} onChange={() => {}} options={[{ value: "close", label: t("actionClose") }]} />
+        {/* Tanpa batas waktu persetujuan: hanya pengingat berkala ke customer selama ruang lingkup belum disepakati. */}
+        <Row label={t("scopeReminder")} hint={s.scopeReminderEnabled ? t("scopeReminderHint", { n: s.scopeReminderDays }) : t("scopeReminderOff")}>
+          <Toggle label={t("scopeReminderEnabled")} checked={s.scopeReminderEnabled} disabled={ro} onChange={(v) => f.patch({ scopeReminderEnabled: v })} />
+          <NumberBox label={t("scopeReminderInput")} width={90} step={1} value={s.scopeReminderDays} onChange={(n) => f.patch({ scopeReminderDays: n })} disabled={ro || !s.scopeReminderEnabled} invalid={!scopeRemOk} />
+          <SelectBox label={t("scopeReminderUnit")} value="days" onChange={() => {}} options={HK} />
         </Row>
         <Row label={t("uat")} hint={t("reminderHint", { list: remList(s.uatReminders) })}>
           <NumberBox label={t("uatInput")} width={90} step={0.5} value={s.uatDays} onChange={(n) => f.patch({ uatDays: n })} disabled={ro} invalid={!okNum(s.uatDays)} />
@@ -106,9 +107,6 @@ export function SlaForm({ initial, canUpdate }: { initial: Settings["sla"]; canU
       </UiCard>
 
       <Card title={t("reminders")} subtitle={t("remindersHint")}>
-        <Row label={t("mouSignReminders")} hint={t("mouSignRemindersHint")}>
-          <TextBox label={t("mouSignReminders")} width={160} value={signRem} onChange={setSignRem} placeholder="3, 4" disabled={ro} />
-        </Row>
         <Row label={t("uatReminders")} hint={t("uatRemindersHint")} last>
           <TextBox label={t("uatReminders")} width={160} value={uatRem} onChange={setUatRem} placeholder="3" disabled={ro} />
         </Row>
@@ -148,10 +146,9 @@ export function SlaForm({ initial, canUpdate }: { initial: Settings["sla"]; canU
         disabled={!valid}
         onReset={() => {
           f.reset();
-          setSignRem(f.base.mouSignReminders.join(", "));
           setUatRem(f.base.uatReminders.join(", "));
         }}
-        onSave={() => f.save({ ...s, mouSignReminders: parseList(signRem), uatReminders: parseList(uatRem) })}
+        onSave={() => f.save({ ...s, uatReminders: parseList(uatRem) })}
       />
     </>
   );

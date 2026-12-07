@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { ArrowLeftIcon, FileTextIcon, ImageIcon } from "lucide-react";
 import { BackButton } from "@/components/BackButton";
@@ -8,6 +7,8 @@ import { StatusPill } from "@/components/customer-mobile/cards";
 import { TicketActionsButton } from "@/components/customer-mobile/ticket-actions";
 import { CustomerActionCard } from "@/components/tickets/CustomerActionCard";
 import { ReplyBox } from "@/components/tickets/ReplyBox";
+import { ScopeStatusChip } from "@/components/tickets/ScopeCard";
+import { SCOPE_ANCHOR, activeScopeVersion, scopeChip } from "@/components/tickets/scope-utils";
 import { TicketStepper } from "@/components/tickets/TicketStepper";
 import { TicketThread } from "@/components/tickets/TicketThread";
 import { useFmt } from "@/i18n/format";
@@ -40,7 +41,7 @@ export default function CM07DetailTiket({ detail: t }: { detail: TicketDetail })
   const kind = t.classification ? L.classification(t.classification) : t.typeSuggested ? L.requestType(t.typeSuggested) : null;
   const ticketFiles = t.attachments.filter((a) => a.ownerType === "ticket");
   const msgCount = t.messages.filter((m) => m.kind !== "system").length;
-  const mouHref = t.mou ? `/c-m08?no=${encodeURIComponent(t.mou.number)}` : null;
+  const scopeVersion = activeScopeVersion(t.scope);
   return (
     <div className="w-full min-h-full h-fit flex flex-col items-start bg-canvas overflow-clip relative">
       <StatusBar />
@@ -54,7 +55,7 @@ export default function CM07DetailTiket({ detail: t }: { detail: TicketDetail })
           <div className="text-[12px] text-ink-2 font-normal truncate max-w-full">{[t.module, kind].filter(Boolean).join(" · ")}</div>
         </div>
         <TicketActionsButton
-          info={{ id: t.id, number: t.number, title: t.title, canReply: t.actions.reply, canCancel: t.actions.cancel, mouHref }}
+          info={{ id: t.id, number: t.number, title: t.title, canReply: t.actions.reply, canCancel: t.actions.cancel }}
           className="block size-[40px] shrink-0 bg-surface outline outline-line outline-offset-[-0.5px] rounded-full relative"
         />
       </div>
@@ -72,7 +73,7 @@ export default function CM07DetailTiket({ detail: t }: { detail: TicketDetail })
         <Card as="div" className="h-fit shrink-0 flex-row gap-0 py-[14px] px-[4px] rounded-[14px]">
           <TicketStepper status={t.status} isCR={isCR} compact />
         </Card>
-        {/* Status Now + aksi (Ubah, Batalkan, Batalkan CR, Tutup CR, Ubah Permintaan, UAT, MoU) */}
+        {/* Status Now + aksi (Ubah, Batalkan, Batalkan CR, Tutup CR, Ubah Permintaan, UAT, Setujui Ruang Lingkup) */}
         <CustomerActionCard detail={t} mobile />
         {/* Summary */}
         <Card as="div" className="h-fit shrink-0 gap-[10px] p-[14px] rounded-[14px]">
@@ -80,12 +81,18 @@ export default function CM07DetailTiket({ detail: t }: { detail: TicketDetail })
           {t.expectedResult && <Row label={tr("expected")}>{t.expectedResult}</Row>}
           {t.baselineRef && <Row label={tr("baseline")}>{t.baselineRef}</Row>}
           {t.followUpNote && <Row label={tr("followUp")}>{sys(t.followUpNote)}</Row>}
-          {t.mou && mouHref && (
-            <Row label="MoU">
-              <Link href={mouHref} className="text-primary hover:underline">
-                {t.mou.number}
-              </Link>{" "}
-              · {f.mandays(t.mou.mandays)}
+          {t.scope && scopeVersion && (
+            <Row label={tr("scope")}>
+              <a href={`#${SCOPE_ANCHOR}`} className="inline-flex flex-wrap items-center gap-[6px] text-primary hover:underline">
+                {tr("scopeVersion", { version: scopeVersion.version })}
+                <ScopeStatusChip chip={scopeChip(t.scope, scopeVersion)} />
+              </a>
+            </Row>
+          )}
+          {t.scope?.mandays != null && (
+            <Row label={tr("mandays")}>
+              {f.mandays(t.scope.mandays)}
+              {t.scope.scheduleStart && t.scope.scheduleEnd ? ` · ${f.longDate(t.scope.scheduleStart)} – ${f.longDate(t.scope.scheduleEnd)}` : ""}
             </Row>
           )}
           {t.release && <Row label={tr("release")}>{t.release.version}</Row>}

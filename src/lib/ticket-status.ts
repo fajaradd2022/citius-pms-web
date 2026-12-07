@@ -7,8 +7,9 @@ export type TicketStatus =
   | "TRIAGE"
   | "NEED_INFO"
   | "ANALYSIS"
-  | "MOU_DRAFTING"
-  | "MOU_WAITING_SIGN"
+  | "SCOPE_DRAFTING"
+  | "SCOPE_WAITING_APPROVAL"
+  | "SCOPE_APPROVED"
   | "DISPUTE"
   | "WAITING_CREDIT"
   | "IN_DEVELOPMENT"
@@ -33,8 +34,9 @@ export const TICKET_STATUS: Record<TicketStatus, StatusDef> = {
   TRIAGE: { customerLabel: "Sedang Ditinjau", tone: "blue" },
   NEED_INFO: { customerLabel: "Butuh Info Anda", tone: "yellow", awaitsCustomer: true },
   ANALYSIS: { customerLabel: "Sedang Ditinjau", tone: "blue" },
-  MOU_DRAFTING: { customerLabel: "Menyiapkan Penawaran (MoU)", tone: "blue" },
-  MOU_WAITING_SIGN: { customerLabel: "Menunggu Persetujuan Anda", tone: "yellow", awaitsCustomer: true },
+  SCOPE_DRAFTING: { customerLabel: "Menyiapkan Ruang Lingkup", tone: "blue" },
+  SCOPE_WAITING_APPROVAL: { customerLabel: "Menunggu Persetujuan Anda", tone: "yellow", awaitsCustomer: true },
+  SCOPE_APPROVED: { customerLabel: "Ruang Lingkup Disetujui", tone: "blue" },
   DISPUTE: { customerLabel: "Sedang Ditinjau Manajemen", tone: "purple" },
   WAITING_CREDIT: { customerLabel: "Menunggu Kredit / Antre", tone: "gray" },
   IN_DEVELOPMENT: { customerLabel: "Under Development", tone: "navy" },

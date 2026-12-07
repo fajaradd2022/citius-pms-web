@@ -6,8 +6,7 @@
   "ctaWork": "Kerjakan",
   "kind": {
     "card": "Kartu",
-    "ticket": "Tiket",
-    "mou": "MoU"
+    "ticket": "Tiket"
   },
   "noDue": "Tanpa tenggat",
   "task": "Tugas",
@@ -37,7 +36,6 @@
     "newTickets": "Tiket Baru",
     "myTasks": "Tugas Saya",
     "board": "Board",
-    "mou": "Daftar MoU",
     "credit": "Kredit Mandays",
     "release": "Release",
     "reports": "Laporan SLA",

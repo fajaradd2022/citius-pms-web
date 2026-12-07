@@ -39,7 +39,7 @@ export async function updateTicketAction(id: number, patch: Parameters<typeof T.
 
 export async function cancelTicketAction(id: number, reason: string) {
   return run(async () => {
-    await T.cancelByReporter(await requireViewer(), id, reason);
+    await T.cancelTicket(await requireViewer(), id, reason);
   });
 }
 

@@ -9,7 +9,7 @@
   "donePct": "{pct}% of incoming tickets",
   "needAction": "Needs your action",
   "awaiting": {
-    "mou": "{count} MoU",
+    "scope": "{count} scope",
     "uat": "{count} UAT",
     "info": "{count} need info"
   },

@@ -1,6 +1,6 @@
 {
   "title": "Credit",
-  "banner": "MoU mandays stay in the available balance until release. The system runs the automatic top-up at the start of each period.",
+  "banner": "CR mandays stay in the available balance until release. The system runs the automatic top-up at the start of each period.",
   "group": "BALANCE & PERIOD",
   "initial": "Opening balance per period",
   "period": "Period",

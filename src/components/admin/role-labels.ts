@@ -6,11 +6,11 @@ import { useTranslations } from "next-intl";
  * Role custom - atau role bawaan yang sudah diganti namanya - tetap memakai teks tersimpan.
  */
 const BUILT_IN: Record<string, { name: string; description: string }> = {
-  pic: { name: "PIC DSSP", description: "Pelapor: buat tiket, UAT, sign MoU ≤ batas mandays" },
-  approver: { name: "Approver DSSP", description: "Semua hak PIC + sign MoU > batas mandays, lihat kredit & laporan bulanan" },
+  pic: { name: "PIC DSSP", description: "Pelapor: buat tiket, UAT, setujui ruang lingkup CR tiketnya" },
+  approver: { name: "Approver DSSP", description: "Semua hak PIC + setujui ruang lingkup CR organisasi, lihat kredit & laporan bulanan" },
   l1: { name: "L1 – Operation", description: "Terima tiket, prioritas, klasifikasi awal, jawab pertanyaan" },
-  l2: { name: "L2 – Project Supervisor", description: "Analisis vs Baseline, Bug/CR, MoU, board, release" },
-  l3: { name: "L3 – Developer", description: "Kerjakan kartu, mandays & jadwal MoU" },
+  l2: { name: "L2 – Project Supervisor", description: "Analisis vs Baseline, Bug/CR, ruang lingkup CR, board, release" },
+  l3: { name: "L3 – Developer", description: "Kerjakan kartu, mandays & jadwal CR" },
   l4: { name: "L4 – Management", description: "Putuskan sengketa, lihat semua dashboard" },
   super_admin: { name: "Super Admin", description: "Semua izin (terkunci)" },
 };

@@ -24,7 +24,6 @@ const MASTER_TABS: Tab[] = [
 export const SETTINGS_TABS = [
   { key: "sla", href: "/t-d11" },
   { key: "workHours", href: "/t-d11b" },
-  { key: "mou", href: "/t-d11c" },
   { key: "credit", href: "/t-d11d" },
   { key: "ticket", href: "/t-d11e" },
   { key: "whatsapp", href: "/t-d11f" },

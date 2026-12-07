@@ -139,7 +139,7 @@ export default function CD07RiwayatRilis({ releases, selected, publisher }: { re
                           </div>
                           <div className="flex-1 flex flex-col gap-[2px] px-[12px] py-[8px] justify-center items-start min-w-0">
                             <div className="text-[13px] leading-[17px] w-full text-ink font-medium">{i.title}</div>
-                            <div className="text-[11px] leading-[14px] w-full text-ink-2 font-normal">{[i.module, i.mouNumber].filter(Boolean).join(" · ")}</div>
+                            <div className="text-[11px] leading-[14px] w-full text-ink-2 font-normal">{i.module}</div>
                           </div>
                           <div className="w-[80px] shrink-0 flex gap-[6px] px-[12px] items-center">
                             <div className={`w-fit shrink-0 h-fit flex gap-[6px] py-[2px] px-[8px] items-center rounded-full ${cr ? "bg-info-tint" : "bg-primary-tint"}`}>

@@ -3,10 +3,8 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { BanIcon, CopyIcon, EllipsisIcon, EyeIcon, FilePenLineIcon, MessageSquareIcon, Share2Icon, type LucideIcon } from "lucide-react";
-import { cancelTicketAction } from "@/app/actions/tickets";
-import { ConfirmDialog } from "@/components/app/confirm-dialog";
-import { useAction } from "@/components/app/use-action";
+import { BanIcon, CopyIcon, EllipsisIcon, EyeIcon, MessageSquareIcon, Share2Icon, type LucideIcon } from "lucide-react";
+import { CancelPanel } from "@/components/tickets/CancelTicketButton";
 import { Dialog } from "@/components/ui/dialog";
 import { toast } from "@/components/ui/toast";
 import { ticketSlug } from "@/lib/labels";
@@ -20,7 +18,6 @@ export type TicketSheetInfo = {
   /** Fokus ke kotak balas di halaman detail. */
   canReply?: boolean;
   canCancel?: boolean;
-  mouHref?: string | null;
 };
 
 async function copy(text: string) {
@@ -42,7 +39,6 @@ export function TicketActionsButton({ info, className, iconClassName = "size-[18
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [cancelOpen, setCancelOpen] = useState(false);
-  const cancel = useAction(cancelTicketAction, { success: ta("cancelledToast") });
 
   const link = () => `${window.location.origin}/t/${ticketSlug(info.number)}`;
   const items: { icon: LucideIcon; label: string; run: () => void; danger?: boolean }[] = [];
@@ -57,7 +53,6 @@ export function TicketActionsButton({ info, className, iconClassName = "size-[18
         setTimeout(() => el?.focus(), 300);
       },
     });
-  if (info.mouHref) items.push({ icon: FilePenLineIcon, label: t("viewMou"), run: () => router.push(info.mouHref!) });
   items.push({
     icon: CopyIcon,
     label: t("copyNumber"),
@@ -127,12 +122,9 @@ export function TicketActionsButton({ info, className, iconClassName = "size-[18
         </div>
       </Dialog>
       {info.canCancel && (
-        <ConfirmDialog
-          open={cancelOpen}
-          onClose={() => setCancelOpen(false)}
-          spec={{ icon: BanIcon, tone: "danger", title: ta("cancelTitle", { number: info.number }), description: ta("cancelDesc"), reason: { label: ta("cancelLabel"), placeholder: ta("cancelPlaceholder") }, confirm: ta("cancelConfirm"), confirmIcon: BanIcon }}
-          onConfirm={(r) => cancel.call(info.id, r)}
-        />
+        <Dialog open={cancelOpen} onClose={() => setCancelOpen(false)} label={ta("cancelTitle", { number: info.number })}>
+          {cancelOpen && <CancelPanel ticketId={info.id} number={info.number} team={false} onDone={() => setCancelOpen(false)} />}
+        </Dialog>
       )}
     </>
   );

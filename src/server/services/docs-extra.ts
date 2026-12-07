@@ -3,14 +3,13 @@ import { db, schema, outer } from "@/server/db";
 import { can, isCustomer, requirePermission, type Viewer } from "@/server/access";
 import { ForbiddenError, NotFoundError } from "@/server/errors";
 import { getBalance, defaultCustomerOrg } from "@/server/services/credit";
-import { listMous } from "@/server/services/mou";
 import { listReleases, releasableTickets } from "@/server/services/release";
 import { slaBadge } from "@/server/services/sla";
 import { loadCalendar } from "@/server/work-calendar";
 
 /**
- * Pelengkap data layar dokumen tim (T-D07/07a/08/09/09a/12/14) yang belum disediakan service utama.
- * Hanya baca; semua aturan bisnis tetap di service `mou`, `credit`, `release`, `reports`, `admin`.
+ * Pelengkap data layar dokumen tim (T-D08/09/09a/12/14) yang belum disediakan service utama.
+ * Hanya baca; semua aturan bisnis tetap di service `credit`, `release`, `reports`, `admin`.
  */
 
 const num = (v: string | number | null | undefined) => Number(v ?? 0);
@@ -69,170 +68,10 @@ export function pageRows<T>(all: T[], query: ListQuery, text: (r: T) => string, 
 }
 
 // ---------------------------------------------------------------------------
-// MoU (T-D07a / T-D07)
-// ---------------------------------------------------------------------------
-
-export const MOU_FILTERS = {
-  draft: ["draft"],
-  waiting_sign: ["waiting_sign"],
-  signed: ["signed", "waiting_credit"],
-  revision: ["rejected", "dispute"],
-  expired: ["expired", "cancelled"],
-} as const;
-export type MouFilter = keyof typeof MOU_FILTERS;
-
-/** Daftar MoU tim + pembuat, modul, jumlah item yang belum diisi L3. */
-export async function mouListTeam(v: Viewer) {
-  assertTeam(v);
-  const rows = await listMous(v);
-  if (!rows.length) return [];
-  const ids = rows.map((r) => r.id);
-  const extra = await db
-    .select({
-      id: schema.mous.id,
-      createdBy: schema.users.name,
-      modules: sql<string[]>`coalesce((select array_agg(distinct m.name) from ${schema.mouItems} mi join ${schema.tickets} t on t.id = mi.ticket_id join ${schema.modules} m on m.id = t.module_id where mi.mou_id = ${outer("mous")} and mi.removed_at is null), '{}')`,
-      pendingL3: sql<number>`(select count(*)::int from ${schema.mouItems} mi where mi.mou_id = ${outer("mous")} and mi.removed_at is null and (mi.mandays is null or mi.schedule_start is null or mi.schedule_end is null))`,
-    })
-    .from(schema.mous)
-    .leftJoin(schema.users, eq(schema.users.id, schema.mous.createdBy))
-    .where(inArray(schema.mous.id, ids));
-  const byId = new Map(extra.map((e) => [e.id, e]));
-  return rows.map((r) => ({ ...r, totalMandays: num(r.totalMandays), createdByName: byId.get(r.id)?.createdBy ?? null, modules: byId.get(r.id)?.modules ?? [], pendingL3: byId.get(r.id)?.pendingL3 ?? 0 }));
-}
-
-/** Kartu ringkasan Daftar MoU tim. */
-export async function mouKpis(v: Viewer, rows: Awaited<ReturnType<typeof mouListTeam>>) {
-  assertTeam(v);
-  const monthStart = startOfMonthWib();
-  const drafts = rows.filter((r) => r.status === "draft");
-  const waiting = rows.filter((r) => r.status === "waiting_sign");
-  const signed = rows.filter((r) => r.signedAt && new Date(r.signedAt) >= monthStart && (r.status === "signed" || r.status === "waiting_credit"));
-  const [sla] = await db
-    .select({
-      total: sql<number>`count(*)::int`,
-      onTime: sql<number>`count(*) filter (where ${schema.slaTimers.completedAt} <= ${schema.slaTimers.dueAt})::int`,
-    })
-    .from(schema.slaTimers)
-    .where(and(eq(schema.slaTimers.kind, "mou_draft"), isNotNull(schema.slaTimers.completedAt), gte(schema.slaTimers.completedAt, monthStart)));
-  const due = waiting.map((r) => r.signDueAt).filter(Boolean).sort((a, b) => +new Date(a!) - +new Date(b!))[0] ?? null;
-  return {
-    draft: drafts.length,
-    draftWaitingL3: drafts.filter((r) => r.pendingL3 > 0).length,
-    waitingSign: waiting.length,
-    nearestDue: due,
-    signedMonth: signed.length,
-    signedMonthMd: signed.reduce((s, r) => s + r.totalMandays, 0),
-    signedMonthCr: signed.reduce((s, r) => s + r.itemCount, 0),
-    sla: { total: sla.total, onTime: sla.onTime, pct: sla.total ? Math.round((sla.onTime / sla.total) * 100) : null },
-  };
-}
-
-/** Pelengkap editor MoU: pembuat, peringatan SLA penyusunan, siapa yang mengisi mandays, riwayat. */
-export async function mouEditorExtra(v: Viewer, mou: { id: number; number: string; createdBy: string | null; orgId: number }, items: { id: number; ticketId: number; ticketNumber: string }[]) {
-  assertTeam(v);
-  requirePermission(v, "mou", "view");
-  const [creator] = mou.createdBy ? await db.select({ name: schema.users.name }).from(schema.users).where(eq(schema.users.id, mou.createdBy)) : [];
-  const [org] = await db.select({ name: schema.organizations.name, shortName: schema.organizations.shortName }).from(schema.organizations).where(eq(schema.organizations.id, mou.orgId));
-  const ticketIds = items.map((i) => i.ticketId);
-  const cal = await loadCalendar();
-  const timers = ticketIds.length
-    ? await db.select().from(schema.slaTimers).where(and(inArray(schema.slaTimers.ticketId, ticketIds), inArray(schema.slaTimers.kind, ["mou_draft", "mou_sign"]), isNull(schema.slaTimers.completedAt)))
-    : [];
-  const sla = timers
-    .map((t) => ({ ticketNumber: items.find((i) => i.ticketId === t.ticketId)?.ticketNumber ?? "", ...slaBadge(t, cal) }))
-    .map((b) => ({ ticketNumber: b.ticketNumber, kind: b.kind, dueAt: b.dueAt.toISOString(), remainingMinutes: b.remainingMinutes, state: b.state }))
-    .sort((a, b) => a.remainingMinutes - b.remainingMinutes);
-
-  const itemIds = items.map((i) => String(i.id));
-  const fills = itemIds.length
-    ? await db
-        .select({ entityId: schema.auditLogs.entityId, actorName: schema.auditLogs.actorName, newValue: schema.auditLogs.newValue, createdAt: schema.auditLogs.createdAt })
-        .from(schema.auditLogs)
-        .where(and(eq(schema.auditLogs.entity, "mou_item"), inArray(schema.auditLogs.entityId, itemIds)))
-        .orderBy(desc(schema.auditLogs.createdAt))
-    : [];
-  const filledBy: Record<number, { scope?: string; mandays?: string }> = {};
-  for (const f of fills) {
-    const id = Number(f.entityId);
-    const nv = (f.newValue ?? {}) as Record<string, unknown>;
-    filledBy[id] ??= {};
-    if (("mandays" in nv || "scheduleStart" in nv || "scheduleEnd" in nv) && !filledBy[id].mandays) filledBy[id].mandays = f.actorName;
-    if (("scope" in nv || "outOfScope" in nv) && !filledBy[id].scope) filledBy[id].scope = f.actorName;
-  }
-
-  const history = await db
-    .select({ id: schema.auditLogs.id, actorName: schema.auditLogs.actorName, action: schema.auditLogs.action, newValue: schema.auditLogs.newValue, createdAt: schema.auditLogs.createdAt })
-    .from(schema.auditLogs)
-    .where(and(eq(schema.auditLogs.entity, "mou"), eq(schema.auditLogs.entityId, mou.number)))
-    .orderBy(desc(schema.auditLogs.createdAt))
-    .limit(12);
-
-  return {
-    /** null = dibuat sistem (label ditampilkan UI sesuai bahasa). */
-    createdByName: creator?.name ?? null,
-    orgName: org?.name ?? "",
-    sla,
-    filledBy,
-    history: history.map((h) => ({ ...h, createdAt: h.createdAt.toISOString(), summary: summarizeMouAudit(h.action, (h.newValue ?? {}) as Record<string, unknown>) })),
-  };
-}
-
-/** Ringkasan riwayat MoU sebagai data terstruktur - teksnya dirangkai UI sesuai bahasa aktif. */
-export type MouAuditSummary =
-  | { kind: "created"; tickets: string[] }
-  | { kind: "approved" }
-  | { kind: "rejected"; reason: string | null }
-  | { kind: "l4"; outcome: "resend" | "revise" | "close"; note: string | null }
-  | { kind: "sent"; total: string | null; signer: "approver" | "pic" }
-  | { kind: "revision"; revision: string | null }
-  | { kind: "escalated" }
-  | { kind: "added"; tickets: string[] }
-  | { kind: "removed" }
-  | { kind: "terms" }
-  | { kind: "changed" };
-
-function summarizeMouAudit(action: string, nv: Record<string, unknown>): MouAuditSummary {
-  const str = (x: unknown) => (x == null || x === "" ? null : String(x));
-  if (action === "create") return { kind: "created", tickets: Array.isArray(nv.tickets) ? (nv.tickets as string[]) : [] };
-  if (action === "approve") {
-    if (nv.decision === "approve") return { kind: "approved" };
-    if (nv.decision === "reject") return { kind: "rejected", reason: str(nv.reason) };
-    if (nv.outcome) return { kind: "l4", outcome: nv.outcome === "resend" ? "resend" : nv.outcome === "revise" ? "revise" : "close", note: str(nv.note) };
-  }
-  if (nv.status === "waiting_sign") return { kind: "sent", total: str(nv.total), signer: nv.signerRole === "approver" ? "approver" : "pic" };
-  if (nv.status === "draft") return { kind: "revision", revision: str(nv.revision) };
-  if (nv.status === "dispute") return { kind: "escalated" };
-  if (Array.isArray(nv.added)) return { kind: "added", tickets: nv.added as string[] };
-  if ("removedTicketId" in nv) return { kind: "removed" };
-  if ("terms" in nv) return { kind: "terms" };
-  return { kind: "changed" };
-}
-
-/** Tiket CR siap MoU dari organisasi tertentu (pilihan "Tambah tiket CR" di editor). */
-export async function draftableForOrg(v: Viewer, orgId: number) {
-  requirePermission(v, "mou", "create");
-  return db
-    .select({ id: schema.tickets.id, number: schema.tickets.number, title: schema.tickets.title, module: schema.modules.name, reportedAt: schema.tickets.reportedAt })
-    .from(schema.tickets)
-    .innerJoin(schema.modules, eq(schema.modules.id, schema.tickets.moduleId))
-    .where(
-      and(
-        eq(schema.tickets.orgId, orgId),
-        eq(schema.tickets.status, "MOU_DRAFTING"),
-        eq(schema.tickets.classification, "CR"),
-        isNull(schema.tickets.deletedAt),
-        sql`not exists (select 1 from ${schema.mouItems} mi where mi.ticket_id = ${outer("tickets")} and mi.removed_at is null)`,
-      ),
-    )
-    .orderBy(asc(schema.tickets.id));
-}
-
-// ---------------------------------------------------------------------------
 // Release (T-D09 / T-D09a)
 // ---------------------------------------------------------------------------
 
-/** Tiket Menunggu Rilis + No. MoU, mandays, catatan UAT (default catatan perubahan). */
+/** Tiket Menunggu Rilis + mandays (developer), catatan UAT (default catatan perubahan). */
 export async function releaseCandidates(v: Viewer) {
   const base = await releasableTickets(v);
   if (!base.length) return [];
@@ -240,14 +79,13 @@ export async function releaseCandidates(v: Viewer) {
   const extra = await db
     .select({
       id: schema.tickets.id,
-      mouNumber: sql<string | null>`(select m.number from ${schema.mouItems} mi join ${schema.mous} m on m.id = mi.mou_id where mi.ticket_id = ${outer("tickets")} and mi.removed_at is null limit 1)`,
-      mandays: sql<string | null>`(select mi.mandays from ${schema.mouItems} mi where mi.ticket_id = ${outer("tickets")} and mi.removed_at is null limit 1)`,
+      mandays: schema.tickets.mandays,
       uatNote: sql<string | null>`(select c.uat_note from ${schema.cards} c where c.ticket_id = ${outer("tickets")} order by c.id desc limit 1)`,
     })
     .from(schema.tickets)
     .where(inArray(schema.tickets.id, ids));
   const byId = new Map(extra.map((e) => [e.id, e]));
-  return base.map((t) => ({ ...t, mouNumber: byId.get(t.id)?.mouNumber ?? null, mandays: byId.get(t.id)?.mandays == null ? null : num(byId.get(t.id)!.mandays), uatNote: byId.get(t.id)?.uatNote ?? "" }));
+  return base.map((t) => ({ ...t, mandays: byId.get(t.id)?.mandays == null ? null : num(byId.get(t.id)!.mandays), uatNote: byId.get(t.id)?.uatNote ?? "" }));
 }
 
 /** Release → versi (route `?id=`). */
