@@ -82,7 +82,7 @@ Nilai yang dipaksa compose (menimpa `.env`): `DATABASE_URL` (host `postgres`), `
 
 | Variabel | Default | Dipakai di | Fungsi |
 |---|---|---|---|
-| `CAP_SERVER_URL` | `https://pms.fajarsodiq.com` | `capacitor.config.ts`, `scripts/cap-sync.mjs`, `scripts/apk-build.mjs` | URL web app yang dimuat APK |
+| `CAP_SERVER_URL` | `https://pms.ptcitius.com` | `capacitor.config.ts`, `scripts/cap-sync.mjs`, `scripts/apk-build.mjs` | URL web app yang dimuat APK |
 | `CAP_SKIP_SYNC` | kosong | `scripts/cap-sync.mjs` | Diisi apa saja → hanya menulis `capacitor/www`, tanpa `npx cap sync android` |
 | `PMS_VERSION` / `PMS_BUILD` | `1.0.0` / `1` | `scripts/apk-build.mjs` → Gradle | `versionName` / `versionCode` APK |
 | `JAVA_HOME` | dicari otomatis | `scripts/apk-build.mjs` | JDK 17–21 untuk Gradle |

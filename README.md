@@ -207,7 +207,7 @@ tanpa rilis ulang APK. Proyek Android ada di `android/`, konfigurasi di `capacit
 
 1. Sinkronkan proyek (menulis URL server & halaman lokal, lalu `cap sync android`):
    ```powershell
-   npm run cap:sync                                  # produksi: https://pms.fajarsodiq.com
+   npm run cap:sync                                  # produksi: https://pms.ptcitius.com
    $env:CAP_SERVER_URL="http://10.0.2.2:3005"; npm run cap:sync   # uji di emulator → dev server Docker (port 3005)
    ```
    Ulangi setiap kali `capacitor.config.ts`, plugin Capacitor, atau URL server berubah.
@@ -223,7 +223,7 @@ tanpa rilis ulang APK. Proyek Android ada di `android/`, konfigurasi di `capacit
    web (`docker compose --profile prod up -d --build`). Perbarui versi di Pengaturan → Umum (`apkVersion`).
 
 Properti Gradle opsional (`-P…` atau `android/gradle.properties`): `PMS_HOST` (host App Links, default
-`pms.fajarsodiq.com`), `PMS_VERSION` (versionName, default `1.0.0`), `PMS_BUILD` (versionCode, naikkan setiap rilis).
+`pms.ptcitius.com`), `PMS_VERSION` (versionName, default `1.0.0`), `PMS_BUILD` (versionCode, naikkan setiap rilis).
 Atau dari terminal: `npm run apk:build` (sync + Gradle + salin ke `public/download/pms.apk`).
 
 > **Sidik jari sertifikat**: `ANDROID_CERT_SHA256` di `.env` server harus sama dengan sertifikat penandatangan APK

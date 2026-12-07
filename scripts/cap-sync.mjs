@@ -1,10 +1,10 @@
 // Siapkan halaman lokal aplikasi Android (index & offline) dengan URL server lalu `cap sync android`.
-// Pemakaian: CAP_SERVER_URL=https://pms.fajarsodiq.com node scripts/cap-sync.mjs   (default https://pms.fajarsodiq.com)
+// Pemakaian: CAP_SERVER_URL=https://pms.ptcitius.com node scripts/cap-sync.mjs   (default https://pms.ptcitius.com)
 import { execSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
-const url = (process.env.CAP_SERVER_URL ?? "https://pms.fajarsodiq.com").replace(/\/$/, "");
+const url = (process.env.CAP_SERVER_URL ?? "https://pms.ptcitius.com").replace(/\/$/, "");
 const dir = path.resolve("capacitor/www");
 mkdirSync(dir, { recursive: true });
 

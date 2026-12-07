@@ -26,7 +26,7 @@ Ringkasan singkat ada di [README §6](../README.md#6-aplikasi-android-capacitor-
 
 ```mermaid
 flowchart LR
-  WA["Link WA<br/>https://pms.fajarsodiq.com/t/C-2612-0014"] --> Q{HP Android?}
+  WA["Link WA<br/>https://pms.ptcitius.com/t/C-2612-0014"] --> Q{HP Android?}
   Q -- tidak --> BR[Browser: halaman tujuan]
   Q -- ya, APK terpasang & App Links terverifikasi --> APP["APK: MainActivity<br/>appUrlOpen → router.push(path)"]
   Q -- ya, tanpa APK --> PX["proxy.ts: UA Android,<br/>tanpa 'CitiusPMS-App',<br/>tanpa cookie pms-browser-ok"]
@@ -38,7 +38,7 @@ flowchart LR
 
 | Fitur | Implementasi |
 |---|---|
-| Memuat web app | `server.url` di [capacitor.config.ts](../capacitor.config.ts) (default `https://pms.fajarsodiq.com`) |
+| Memuat web app | `server.url` di [capacitor.config.ts](../capacitor.config.ts) (default `https://pms.ptcitius.com`) |
 | Penanda aplikasi | `appendUserAgent: "CitiusPMS-App/1.0"` → server tidak menampilkan tawaran install di dalam APK |
 | Link WA → aplikasi | Android App Links (`autoVerify`) + `/.well-known/assetlinks.json` |
 | Navigasi, tombol Back, status bar, splash | [NativeBridge.tsx](../src/components/app/NativeBridge.tsx) |
@@ -60,7 +60,7 @@ Plugin terpasang (`package.json`, versi dipin): `@capacitor/core` & `@capacitor/
 | `appName` | `Citius PMS` | |
 | `webDir` | `capacitor/www` | Hanya halaman cadangan (`index.html`, `offline.html`), dibuat `cap-sync.mjs` |
 | `appendUserAgent` | `CitiusPMS-App/1.0` | Dicek `src/proxy.ts` & `androidInstallOffer()` |
-| `server.url` | `CAP_SERVER_URL` atau `https://pms.fajarsodiq.com` (slash akhir dibuang) | |
+| `server.url` | `CAP_SERVER_URL` atau `https://pms.ptcitius.com` (slash akhir dibuang) | |
 | `server.cleartext` / `android.allowMixedContent` | `true` hanya bila URL `http://` | Untuk uji lokal |
 | `server.androidScheme` | `https` | |
 | `server.errorPath` | `offline.html` | Ditampilkan hanya untuk gangguan **jaringan** (tanpa internet, DNS, timeout). Bawaan Capacitor juga memakainya untuk respons HTTP 4xx/5xx - dimatikan di [MainActivity.java](../android/app/src/main/java/id/citius/pms/MainActivity.java) agar halaman verifikasi Cloudflare (403) & halaman 404 tidak tampil sebagai "Tidak ada koneksi" |
@@ -71,7 +71,7 @@ Plugin terpasang (`package.json`, versi dipin): `@capacitor/core` & `@capacitor/
 
 ### `npm run cap:sync` → [scripts/cap-sync.mjs](../scripts/cap-sync.mjs)
 
-1. Membentuk URL dari `CAP_SERVER_URL` (default `https://pms.fajarsodiq.com`).
+1. Membentuk URL dari `CAP_SERVER_URL` (default `https://pms.ptcitius.com`).
 2. Menulis `capacitor/www/index.html` (spinner + `location.replace(url)`) dan `capacitor/www/offline.html`
    ("Tidak ada koneksi" ID/EN + tombol **Coba lagi · Retry**, otomatis memuat ulang saat event `online`).
    Halaman ini tidak punya akses plugin Capacitor.
@@ -80,7 +80,7 @@ Plugin terpasang (`package.json`, versi dipin): `@capacitor/core` & `@capacitor/
 Jalankan ulang setiap kali `capacitor.config.ts`, daftar plugin Capacitor, atau URL server berubah.
 
 ```powershell
-npm run cap:sync                                                # produksi: https://pms.fajarsodiq.com
+npm run cap:sync                                                # produksi: https://pms.ptcitius.com
 $env:CAP_SERVER_URL="https://pms-staging.contoh.id"; npm run cap:sync
 ```
 
@@ -95,7 +95,7 @@ $env:CAP_SERVER_URL="https://pms-staging.contoh.id"; npm run cap:sync
    dengan pesan `APK bertanda tangan tidak ditemukan …`.
 
 ```powershell
-$env:CAP_SERVER_URL="https://pms.fajarsodiq.com"; $env:PMS_VERSION="1.1.0"; $env:PMS_BUILD="2"; npm run apk:build
+$env:CAP_SERVER_URL="https://pms.ptcitius.com"; $env:PMS_VERSION="1.1.0"; $env:PMS_BUILD="2"; npm run apk:build
 ```
 
 > Perhatian: `apk:debug` juga **menimpa** `public/download/pms.apk`. Jangan deploy web setelah build debug tanpa membangun
@@ -122,7 +122,7 @@ proyek di Android Studio.
 
   | Properti | Default | Efek |
   |---|---|---|
-  | `PMS_HOST` | `pms.fajarsodiq.com` | `manifestPlaceholders.appLinkHost` → host App Links di manifest |
+  | `PMS_HOST` | `pms.ptcitius.com` | `manifestPlaceholders.appLinkHost` → host App Links di manifest |
   | `PMS_VERSION` | `1.0.0` | `versionName` |
   | `PMS_BUILD` | `1` | `versionCode` - **wajib naik** setiap rilis agar Android mau meng-update |
 
@@ -326,7 +326,7 @@ Catatan:
 - `next dev` memblokir request dev-asset lintas origin; `10.0.2.2` sudah didaftarkan di `allowedDevOrigins`
   ([next.config.ts](../next.config.ts)).
 - App Links tidak bisa diverifikasi untuk `10.0.2.2` (bukan HTTPS). Uji navigasi link dengan
-  `adb shell am start -a android.intent.action.VIEW -d "https://pms.fajarsodiq.com/t/C-2612-0014" id.citius.pms`
+  `adb shell am start -a android.intent.action.VIEW -d "https://pms.ptcitius.com/t/C-2612-0014" id.citius.pms`
   (APK harus dibangun dengan `PMS_HOST` itu) atau langsung di dalam aplikasi.
 - Samakan `PUBLIC_URL` dengan URL yang dibuka emulator bila link di notifikasi perlu diuji.
 - Kembalikan ke produksi sebelum build rilis: `npm run cap:sync` tanpa `CAP_SERVER_URL`.
@@ -335,7 +335,7 @@ Catatan:
 
 Rilis APK hanya perlu bila ada perubahan native (lihat pembuka). Perubahan web cukup deploy web.
 
-- [ ] `CAP_SERVER_URL` = URL produksi (atau kosong → `https://pms.fajarsodiq.com`); host = domain App Links.
+- [ ] `CAP_SERVER_URL` = URL produksi (atau kosong → `https://pms.ptcitius.com`); host = domain App Links.
 - [ ] `PMS_BUILD` dinaikkan (> versionCode terpasang), `PMS_VERSION` diperbarui.
 - [ ] `android/keystore.properties` + `pms-release.jks` tersedia (keystore **yang sama** dengan rilis sebelumnya).
 - [ ] `npm run apk:build` sukses → `public/download/pms.apk` diperbarui.

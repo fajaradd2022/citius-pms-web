@@ -15,6 +15,9 @@ const DAY = 60 * 60 * 24;
 export const auth = betterAuth({
   appName: "Citius PMS",
   baseURL: process.env.BETTER_AUTH_URL,
+  // Domain tambahan yang boleh login (pisah koma), mis. domain lama selama masa transisi ganti domain:
+  // APK lama masih memuat domain lama sampai pengguna memasang APK baru.
+  trustedOrigins: (process.env.BETTER_AUTH_TRUSTED_ORIGINS ?? "").split(",").map((s) => s.trim()).filter(Boolean),
   secret: process.env.BETTER_AUTH_SECRET,
   database: drizzleAdapter(db, {
     provider: "pg",
