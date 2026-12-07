@@ -20,7 +20,7 @@ import type { SlaProgress } from "@/server/services/team-mobile-extra";
  * T-M06 · Detail Tiket – Triage
  * Sumber: design-mockup-dssp.pen › 04 Mobile Tim (node l7Hkr), 390x844 px.
  * Data: `getTicketDetail` (panel tim). Aksi: Respon Awal + prioritas, klasifikasi, PIC, Butuh Info,
- * Eskalasi L2, Jawab & Tutup, keputusan L2 (Bug → kartu / CR → MoU), "Tanya via WA" ke pelapor.
+ * Eskalasi L2, Jawab & Tutup, keputusan L2 (Bug → kartu / CR → Ruang Lingkup), "Tanya via WA" ke pelapor.
  */
 export default function TM06DetailTiketTriage({ detail: t, members, sla }: { detail: TicketDetail; members: Member[]; sla: SlaProgress[] }) {
   const tr = useTranslations("TM06");

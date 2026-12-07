@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { LayoutGridIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 
-/** "/t-d07a" → "T-D07a", "/sa-m03" → "SA-M03" (kode layar PRD). */
+/** "/t-d09a" → "T-D09a", "/sa-m03" → "SA-M03" (kode layar PRD). */
 export function screenCode(pathname: string): string {
   const [prefix, rest = ""] = pathname.replace(/^\//, "").split("/")[0].split("-");
   return rest ? `${prefix.toUpperCase()}-${rest.charAt(0).toUpperCase()}${rest.slice(1)}` : prefix;

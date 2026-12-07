@@ -15,7 +15,7 @@ dokumen di sini menjelaskan **bagaimana** aturan itu diimplementasikan di kode.
 | 03 | [Struktur proyek](03-struktur-proyek.md) | Peta folder, penamaan kode layar ↔ file ↔ rute, tempat menambah kode baru |
 | 04 | [Database](04-database.md) | Skema tabel, relasi (ER), migrasi, seed, soft delete, zona waktu |
 | 05 | [Auth & RBAC](05-auth-rbac.md) | Better Auth, sesi 90 hari, proxy, `Viewer`, izin per role & menu, guardrail customer |
-| 06 | [Alur bisnis](06-alur-bisnis.md) | State machine tiket, SLA jam kerja, MoU multi-CR, kredit, CR, Kanban, release, import, mention |
+| 06 | [Alur bisnis](06-alur-bisnis.md) | State machine tiket, SLA jam kerja, ruang lingkup CR di tiket, kredit, CR, Kanban, release, import, mention |
 | 07 | [Notifikasi & worker](07-notifikasi-dan-worker.md) | In-app, antrean WhatsApp (WAHA), webhook, template event, job terjadwal |
 | 08 | [API & webhook](08-api-dan-webhook.md) | REST API v1 (API key, scope, rate limit), webhook bertanda tangan, Route Handler & Server Action |
 | 09 | [Frontend](09-frontend.md) | Route group & layout, layar desktop/mobile, komponen UI, tabel standar, dialog, resep |

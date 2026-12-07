@@ -1,19 +1,18 @@
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { ChevronRightIcon, Clock3Icon, CodeXmlIcon, FilePenLineIcon, GlobeIcon, MessageCircleIcon, SparklesIcon, TicketIcon, TimerIcon, TriangleAlertIcon, WalletIcon, type LucideIcon } from "lucide-react";
+import { ChevronRightIcon, Clock3Icon, CodeXmlIcon, GlobeIcon, MessageCircleIcon, SparklesIcon, TicketIcon, TimerIcon, TriangleAlertIcon, WalletIcon, type LucideIcon } from "lucide-react";
 import { StatusBar } from "@/components/layout/StatusBar";
 import { Card } from "@/components/ui/card";
 import { Banner, SAHeader, SCREEN_CLASS } from "@/components/sa/SAHeader";
 import { useFmt } from "@/i18n/format";
 
 /**
- * SA-M06 · Pengaturan (daftar 9 tab, PRD §11.7). Ringkasan tiap tab dibaca dari nilai tersimpan (dirangkai di sini
+ * SA-M06 · Pengaturan (daftar 8 tab, PRD §11.7). Ringkasan tiap tab dibaca dari nilai tersimpan (dirangkai di sini
  * dalam bahasa aktif); tab SLA diberi tanda peringatan selama target perbaikan Bug belum dikonfirmasi (wajib sebelum go-live).
  */
 export type SettingsSummary = {
-  sla: { responseMinutes: number; classifyDays: number; uatDays: number; bugFixConfigured: boolean };
+  sla: { responseMinutes: number; classifyDays: number; scopeDraftDays: number; uatDays: number; bugFixConfigured: boolean };
   workHours: { days: number[]; start: string; end: string; upcomingHolidays: number };
-  mou: { picMaxMandays: number };
   credit: { initialMandays: number; period: "monthly" | "yearly"; remainder: "carry" | "expire"; carryMax: number };
   ticket: { keywords: number; synonyms: number };
   whatsapp: { groupSet: boolean; reminderStart: string; reminderEnd: string };
@@ -44,7 +43,7 @@ export default function SAM06PengaturanDaftarTab({ summary: s }: { summary: Sett
       href: "/sa-m07",
       icon: TimerIcon,
       title: t("sla.title"),
-      desc: t("sla.desc", { response: f.minutes(s.sla.responseMinutes), classify: s.sla.classifyDays, uat: s.sla.uatDays }),
+      desc: t("sla.desc", { response: f.minutes(s.sla.responseMinutes), classify: s.sla.classifyDays, scope: s.sla.scopeDraftDays, uat: s.sla.uatDays }),
       warn: s.sla.bugFixConfigured ? undefined : t("sla.warn"),
     },
     {
@@ -53,7 +52,6 @@ export default function SAM06PengaturanDaftarTab({ summary: s }: { summary: Sett
       title: t("workHours.title"),
       desc: t("workHours.desc", { days: daysLabel(s.workHours.days), start: hm(s.workHours.start), end: hm(s.workHours.end), count: s.workHours.upcomingHolidays }),
     },
-    { href: "/sa-m09", icon: FilePenLineIcon, title: t("mou.title"), desc: t("mou.desc", { max: s.mou.picMaxMandays }) },
     {
       href: "/sa-m10",
       icon: WalletIcon,

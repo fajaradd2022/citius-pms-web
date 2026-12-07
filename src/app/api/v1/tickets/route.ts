@@ -55,7 +55,7 @@ export async function GET(req: Request) {
       page: res.page,
       pageCount: res.pageCount,
       notFound: res.notFound,
-      data: res.rows.map((r) => ({ number: r.number, reportedAt: r.reportedAt, module: r.module, title: r.title, status: r.status, statusLabel: r.customerStatus, classification: r.classification, followUpNote: r.followUpNote, updatedAt: r.updatedAt, mouNumber: r.mouNumber, releaseVersion: r.releaseVersion })),
+      data: res.rows.map((r) => ({ number: r.number, reportedAt: r.reportedAt, module: r.module, title: r.title, status: r.status, statusLabel: r.customerStatus, classification: r.classification, followUpNote: r.followUpNote, updatedAt: r.updatedAt, releaseVersion: r.releaseVersion })),
     });
   });
 }

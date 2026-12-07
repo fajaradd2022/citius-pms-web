@@ -11,10 +11,10 @@ import {
   CircleCheckIcon,
   ClipboardCheckIcon,
   CoinsIcon,
+  FilePenLineIcon,
   MessageSquareIcon,
   PencilIcon,
   RocketIcon,
-  SignatureIcon,
   UploadIcon,
   ZapIcon,
   type LucideIcon,
@@ -26,9 +26,10 @@ import { useAction } from "@/components/app/use-action";
 export type NotifRow = { id: number; event: string; title: string; body: string; href: string | null; read: boolean; ago: string };
 
 const ICON: Record<string, { icon: LucideIcon; box: string; fg: string }> = {
-  mou_ready_sign: { icon: SignatureIcon, box: "bg-purple-tint", fg: "text-[#5B21B6]" },
-  mou_sign_reminder: { icon: SignatureIcon, box: "bg-purple-tint", fg: "text-[#5B21B6]" },
-  mou_decided: { icon: SignatureIcon, box: "bg-purple-tint", fg: "text-[#5B21B6]" },
+  scope_submitted: { icon: FilePenLineIcon, box: "bg-purple-tint", fg: "text-[#5B21B6]" },
+  scope_reminder: { icon: FilePenLineIcon, box: "bg-purple-tint", fg: "text-[#5B21B6]" },
+  scope_edited: { icon: FilePenLineIcon, box: "bg-purple-tint", fg: "text-[#5B21B6]" },
+  scope_decided: { icon: FilePenLineIcon, box: "bg-purple-tint", fg: "text-[#5B21B6]" },
   ticket_uat: { icon: ClipboardCheckIcon, box: "bg-warning-tint", fg: "text-warning-dark" },
   uat_reminder: { icon: ClipboardCheckIcon, box: "bg-warning-tint", fg: "text-warning-dark" },
   ticket_reply: { icon: MessageSquareIcon, box: "bg-info-tint", fg: "text-info-dark" },
@@ -40,6 +41,7 @@ const ICON: Record<string, { icon: LucideIcon; box: string; fg: string }> = {
   ticket_in_dev: { icon: ZapIcon, box: "bg-[#E0E7FF]", fg: "text-navy" },
   ticket_classified: { icon: ZapIcon, box: "bg-[#E0E7FF]", fg: "text-navy" },
   cr_changed: { icon: PencilIcon, box: "bg-[#E0E7FF]", fg: "text-navy" },
+  ticket_cancelled: { icon: CircleAlertIcon, box: "bg-line-2", fg: "text-ink-soft" },
   import_done: { icon: UploadIcon, box: "bg-line-2", fg: "text-ink-soft" },
   credit_topup: { icon: CoinsIcon, box: "bg-[#E0E7FF]", fg: "text-navy" },
 };

@@ -26,25 +26,19 @@ const ACTION_KEY: Record<string, string> = {
   "Respon awal": "respond",
   "Klasifikasi / jawab": "classify",
   "Analisis vs Baseline": "analysis",
-  "Susun ruang lingkup MoU": "mouScope",
-  "Isi mandays & jadwal MoU": "mouMandays",
+  "Susun ruang lingkup CR": "scope",
+  "Isi mandays & jadwal": "mandays",
   "Putuskan sengketa": "dispute",
   "Kerjakan kartu": "card",
-  "Tinjau MoU": "reviewMou",
 };
 
 type Tr = (key: string, values?: Record<string, string | number>) => string;
 
-/** Terjemahkan teks tugas buatan server (aksi, judul & subjudul MoU ditolak). */
+/** Terjemahkan teks aksi tugas buatan server. */
 export function useTaskText() {
   const t = useTranslations("team.tasks");
   return {
     action: (s: string) => (ACTION_KEY[s] ? t(`action.${ACTION_KEY[s]}`) : s),
-    title: (s: string) => {
-      const m = s.match(/^MoU (\S+) tidak disetujui$/);
-      return m ? t("mouRejected", { number: m[1] }) : s;
-    },
-    subtitle: (s: string) => (s === "Revisi atau eskalasi ke L4" ? t("mouRejectedHint") : s),
   };
 }
 
@@ -57,7 +51,7 @@ export function taskHref(t: TaskItem) {
   return t.href;
 }
 
-const reference = (t: TaskItem) => (t.kind === "card" ? `#${t.key.replace("card-", "")}` : t.kind === "mou" ? t.key.replace("mou-", "") : t.subtitle);
+const reference = (t: TaskItem) => (t.kind === "card" ? `#${t.key.replace("card-", "")}` : t.subtitle);
 
 function dueLabel(t: TaskItem, now: Date, tr: Tr, f: ReturnType<typeof useFmt>) {
   if (!t.dueAt) return { text: "—", tone: STATE.none };
@@ -83,7 +77,7 @@ export function TaskTable({ items, now: nowIso }: { items: TaskItem[]; now: stri
   const [hidden, setHidden] = useState<Set<string>>(new Set());
   const show = (c: (typeof COLUMNS)[number]) => !hidden.has(col(c));
 
-  const filtered = search?.active ? items.filter((t) => rowMatches(`${text.action(t.action)} ${text.title(t.title)} ${text.subtitle(t.subtitle)} ${reference(t)}`, search).ok) : items;
+  const filtered = search?.active ? items.filter((t) => rowMatches(`${text.action(t.action)} ${t.title} ${t.subtitle} ${reference(t)}`, search).ok) : items;
   const pageCount = Math.max(1, Math.ceil(filtered.length / size));
   const current = Math.min(page, pageCount);
   const rows = filtered.slice((current - 1) * size, current * size);
@@ -129,7 +123,7 @@ export function TaskTable({ items, now: nowIso }: { items: TaskItem[]; now: stri
                 {show("task") && (
                   <div role="cell" className="w-[200px] shrink-0 h-full flex flex-col gap-[2px] px-[12px] justify-center items-start">
                     <div className="text-[13px] leading-[17px] w-full text-ink font-medium">{action}</div>
-                    <div className="truncate text-[11px] leading-[14px] w-full text-ink-2 font-normal">{t.kind === "card" ? t.subtitle.split(" · ").slice(1).join(" · ") : t.kind === "mou" ? text.subtitle(t.subtitle) : tr(`kind.${t.kind}`)}</div>
+                    <div className="truncate text-[11px] leading-[14px] w-full text-ink-2 font-normal">{t.kind === "card" ? t.subtitle.split(" · ").slice(1).join(" · ") : tr(`kind.${t.kind}`)}</div>
                   </div>
                 )}
                 {show("reference") && (
@@ -141,7 +135,7 @@ export function TaskTable({ items, now: nowIso }: { items: TaskItem[]; now: stri
                 )}
                 {show("title") && (
                   <div role="cell" className="flex-1 min-w-[200px] h-full flex px-[12px] items-center">
-                    <span className="line-clamp-2 text-[13px] leading-[18px] text-ink">{text.title(t.title)}</span>
+                    <span className="line-clamp-2 text-[13px] leading-[18px] text-ink">{t.title}</span>
                   </div>
                 )}
                 {show("source") && (

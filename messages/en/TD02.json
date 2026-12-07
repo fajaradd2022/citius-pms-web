@@ -12,5 +12,5 @@
     "waiting": "Waiting on customer",
     "closed": "Closed"
   },
-  "optionalInfo": "Tick rows for bulk actions. Optional columns (Priority, Urgency, Assignee, Age, SLA, MoU No., Release No., Mandays, Reporter, Legacy Ticket No.) can be shown via the Columns button."
+  "optionalInfo": "Tick rows for bulk actions. Optional columns (Priority, Urgency, Assignee, Age, SLA, Release No., Mandays, Reporter, Legacy Ticket No.) can be shown via the Columns button."
 }

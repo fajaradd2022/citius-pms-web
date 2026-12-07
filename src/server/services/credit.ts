@@ -59,14 +59,14 @@ export async function getBalance(tx: Tx, orgId: number): Promise<Balance> {
   return { total, used, available: total - used, allocated, free: total - used - allocated, period: { start: period.startDate, end: period.endDate } };
 }
 
-/** Alokasi MoU yang masih berjalan (belum dipotong / dilepas) - dipakai cek kecukupan saat sign (PRD §11.4). */
+/** Alokasi CR yang masih berjalan (belum dipotong / dilepas) - dipakai cek kecukupan saat developer menetapkan mandays (PRD §11.4). */
 export async function outstandingAllocation(tx: Tx, orgId: number): Promise<number> {
   const [r] = await tx
     .select({
       v: sql<string>`coalesce(sum(case
         when ${schema.creditLedger.kind} = 'allocate' then ${schema.creditLedger.mandays}
         when ${schema.creditLedger.kind} = 'unallocate' then -${schema.creditLedger.mandays}
-        when ${schema.creditLedger.kind} = 'consume' and ${schema.creditLedger.mouItemId} is not null then ${schema.creditLedger.mandays}
+        when ${schema.creditLedger.kind} = 'consume' and ${schema.creditLedger.ticketId} is not null then ${schema.creditLedger.mandays}
         else 0 end), 0)`,
     })
     .from(schema.creditLedger)
@@ -80,7 +80,7 @@ type LedgerInput = {
   kind: (typeof schema.creditLedger.$inferInsert)["kind"];
   /** Selalu angka positif; tanda diterapkan sesuai jenis. */
   mandays: number;
-  mouItemId?: number | null;
+  ticketId?: number | null;
   releaseId?: number | null;
   reference?: string | null;
   note?: string | null;
@@ -105,7 +105,7 @@ async function appendLedger(tx: Tx, e: LedgerInput, actor: Actor) {
       kind: e.kind,
       mandays: md(signed),
       availableAfter: md(availableAfter),
-      mouItemId: e.mouItemId ?? null,
+      ticketId: e.ticketId ?? null,
       releaseId: e.releaseId ?? null,
       reference: e.reference ?? null,
       note: e.note ?? null,
@@ -116,43 +116,39 @@ async function appendLedger(tx: Tx, e: LedgerInput, actor: Actor) {
   return row;
 }
 
-async function itemLedgerState(tx: Tx, mouItemId: number) {
-  const rows = await tx.select({ kind: schema.creditLedger.kind }).from(schema.creditLedger).where(eq(schema.creditLedger.mouItemId, mouItemId));
+async function ticketLedgerState(tx: Tx, ticketId: number) {
+  const rows = await tx.select({ kind: schema.creditLedger.kind }).from(schema.creditLedger).where(eq(schema.creditLedger.ticketId, ticketId));
   const count = (k: string) => rows.filter((r) => r.kind === k).length;
   return { allocated: count("allocate") - count("unallocate") > 0, consumed: count("consume") > 0 };
 }
 
-async function itemContext(tx: Tx, mouItemId: number) {
-  const [r] = await tx
-    .select({ mandays: schema.mouItems.mandays, orgId: schema.mous.orgId, mouNumber: schema.mous.number, ticketNumber: schema.tickets.number })
-    .from(schema.mouItems)
-    .innerJoin(schema.mous, eq(schema.mous.id, schema.mouItems.mouId))
-    .innerJoin(schema.tickets, eq(schema.tickets.id, schema.mouItems.ticketId))
-    .where(eq(schema.mouItems.id, mouItemId));
+async function ticketContext(tx: Tx, ticketId: number) {
+  const [r] = await tx.select({ mandays: schema.tickets.mandays, orgId: schema.tickets.orgId, number: schema.tickets.number }).from(schema.tickets).where(eq(schema.tickets.id, ticketId));
   return r;
 }
 
-/** MoU ditandatangani → ALOKASI per item CR (Tersedia tidak berubah). */
-export async function allocateItem(tx: Tx, mouItemId: number, actor: Actor) {
-  const c = await itemContext(tx, mouItemId);
-  if ((await itemLedgerState(tx, mouItemId)).allocated) return;
-  await appendLedger(tx, { orgId: c.orgId, kind: "allocate", mandays: num(c.mandays), mouItemId, reference: c.mouNumber, note: `${c.ticketNumber} dialokasikan` }, actor);
+/** Developer menetapkan mandays & saldo cukup → ALOKASI CR (Tersedia tidak berubah) - PRD §11.4. */
+export async function allocateTicket(tx: Tx, ticketId: number, actor: Actor) {
+  if ((await ticketLedgerState(tx, ticketId)).allocated) return;
+  const c = await ticketContext(tx, ticketId);
+  await appendLedger(tx, { orgId: c.orgId, kind: "allocate", mandays: num(c.mandays), ticketId, reference: c.number, note: `${c.number} dialokasikan (mandays developer)` }, actor);
 }
 
-/** CR dibatalkan di tahap MoU / dikeluarkan / MoU kedaluwarsa → LEPAS ALOKASI. */
-export async function unallocateItem(tx: Tx, mouItemId: number, note: string, actor: Actor) {
-  const state = await itemLedgerState(tx, mouItemId);
+/** CR dibatalkan sebelum Under Development / persetujuan ruang lingkup dibatalkan atau direvisi → LEPAS ALOKASI. */
+export async function unallocateTicket(tx: Tx, ticketId: number, note: string, actor: Actor) {
+  const state = await ticketLedgerState(tx, ticketId);
   if (!state.allocated || state.consumed) return;
-  const c = await itemContext(tx, mouItemId);
-  await appendLedger(tx, { orgId: c.orgId, kind: "unallocate", mandays: num(c.mandays), mouItemId, reference: c.mouNumber, note: `${c.ticketNumber} – ${note}` }, actor);
+  const c = await ticketContext(tx, ticketId);
+  await appendLedger(tx, { orgId: c.orgId, kind: "unallocate", mandays: num(c.mandays), ticketId, reference: c.number, note: `${c.number} – ${note}` }, actor);
 }
 
-/** Release dipublish / CR ditutup setelah tahap developer → POTONG penuh sesuai MoU. Mengembalikan mandays terpotong. */
-export async function consumeItem(tx: Tx, mouItemId: number, note: string, actor: Actor, releaseId?: number): Promise<number> {
-  const state = await itemLedgerState(tx, mouItemId);
+/** Release dipublish / CR ditutup setelah tahap developer → POTONG penuh sesuai mandays dari developer. Mengembalikan mandays terpotong. */
+export async function consumeTicket(tx: Tx, ticketId: number, note: string, actor: Actor, releaseId?: number): Promise<number> {
+  const state = await ticketLedgerState(tx, ticketId);
   if (state.consumed) return 0;
-  const c = await itemContext(tx, mouItemId);
-  await appendLedger(tx, { orgId: c.orgId, kind: "consume", mandays: num(c.mandays), mouItemId, releaseId, reference: c.ticketNumber, note }, actor);
+  const c = await ticketContext(tx, ticketId);
+  if (c.mandays == null) return 0;
+  await appendLedger(tx, { orgId: c.orgId, kind: "consume", mandays: num(c.mandays), ticketId, releaseId, reference: c.number, note }, actor);
   return num(c.mandays);
 }
 

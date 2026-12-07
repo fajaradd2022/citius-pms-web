@@ -6,8 +6,7 @@
   "ctaWork": "Work on it",
   "kind": {
     "card": "Card",
-    "ticket": "Ticket",
-    "mou": "MoU"
+    "ticket": "Ticket"
   },
   "noDue": "No due date",
   "task": "Task",
@@ -37,7 +36,6 @@
     "newTickets": "New Tickets",
     "myTasks": "My Tasks",
     "board": "Board",
-    "mou": "MoU List",
     "credit": "Mandays Credit",
     "release": "Release",
     "reports": "SLA Reports",

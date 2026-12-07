@@ -28,7 +28,6 @@ export default async function Page({ searchParams }: { searchParams: SearchParam
       modules={modules}
       perms={{
         canExport: can(v, "tickets", "export"),
-        canMou: can(v, "mou", "create"),
         canRelease: can(v, "release", "create"),
         canCancel: can(v, "tickets", "update"),
         canDelete: can(v, "tickets", "delete"),

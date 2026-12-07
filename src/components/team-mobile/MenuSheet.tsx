@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useTransition } from "react";
 import { useTranslations } from "next-intl";
-import { BellIcon, ChartColumnIcon, DatabaseIcon, FilePenLineIcon, LoaderCircleIcon, LogOutIcon, RocketIcon, UserRoundIcon, WalletIcon, type LucideIcon } from "lucide-react";
+import { BellIcon, ChartColumnIcon, DatabaseIcon, LoaderCircleIcon, LogOutIcon, RocketIcon, UserRoundIcon, WalletIcon, type LucideIcon } from "lucide-react";
 import { logoutAction } from "@/app/actions/admin";
 import { useApp, type NavCounts } from "@/components/app/app-context";
 import { Badge } from "@/components/ui/badge";
@@ -14,7 +14,6 @@ type Item = { key: string; href: string; icon: LucideIcon; feature?: FeatureKey;
 
 const ITEMS: Item[] = [
   { key: "account", href: "/t-m07", icon: UserRoundIcon },
-  { key: "mou", href: "/t-m09", icon: FilePenLineIcon, feature: "mou", badge: "mou" },
   { key: "credit", href: "/t-m10", icon: WalletIcon, feature: "credit" },
   { key: "release", href: "/t-m11", icon: RocketIcon, feature: "release" },
   { key: "reports", href: "/t-m13", icon: ChartColumnIcon, feature: "reports" },

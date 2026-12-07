@@ -39,7 +39,6 @@
     "settings": {
       "sla": "SLA",
       "workHours": "Working Hours",
-      "mou": "MoU",
       "credit": "Credit",
       "ticket": "Tickets",
       "whatsapp": "WhatsApp",
@@ -99,11 +98,11 @@
         "responseMinutes": "First response",
         "responseReminderMinutes": "First response reminder",
         "classifyDays": "Classification",
-        "mouDraftDays": "MoU drafting",
-        "mouSignDays": "MoU signing deadline",
+        "scopeDraftDays": "CR scope drafting",
+        "scopeReminderEnabled": "Scope reminders",
         "uatDays": "UAT deadline",
         "confirmDays": "Question confirmation",
-        "mouSignReminders": "MoU signing reminders",
+        "scopeReminderDays": "Scope reminder interval",
         "uatReminders": "UAT reminders",
         "bugFix": {
           "CRITICAL": "Critical bug target",
@@ -116,10 +115,6 @@
         "days": "Working days",
         "start": "Work start time",
         "end": "Work end time"
-      },
-      "mou": {
-        "picMaxMandays": "PIC mandays limit",
-        "terms": "MoU terms & conditions"
       },
       "credit": {
         "initialMandays": "Initial credit balance",
@@ -173,14 +168,16 @@
     "classifyHint": "Overdue → WA to L2",
     "classifyInput": "Classification (WD)",
     "classifyUnit": "Classification unit",
-    "mouDraft": "MoU drafting",
-    "mouDraftHint": "From MOU_DRAFTING · WA to L2 & L3 one day before",
-    "mouDraftInput": "MoU drafting (WD)",
-    "mouDraftUnit": "MoU drafting unit",
-    "mouSign": "MoU signing deadline",
-    "mouSignInput": "MoU signing deadline (WD)",
-    "mouSignUnit": "Signing deadline unit",
-    "mouSignAction": "Action when the signing deadline passes",
+    "scopeDraft": "CR scope drafting",
+    "scopeDraftHint": "From when the CR is set · WA to L2 one day before, overdue → L4",
+    "scopeDraftInput": "CR scope drafting (WD)",
+    "scopeDraftUnit": "Scope drafting unit",
+    "scopeReminder": "Reminder while the scope is not agreed",
+    "scopeReminderHint": "No approval deadline · WA to the customer every {n} WD until approved",
+    "scopeReminderOff": "Off · no approval deadline, the CR keeps waiting for the customer",
+    "scopeReminderEnabled": "Enable scope reminders",
+    "scopeReminderInput": "Scope reminder interval (WD)",
+    "scopeReminderUnit": "Reminder interval unit",
     "reminderHint": "Reminders {list}",
     "actionClose": "Ticket closed",
     "actionAccept": "Deemed OK",
@@ -194,8 +191,6 @@
     "confirmAction": "Action when the confirmation deadline passes",
     "reminders": "Reminder schedule",
     "remindersHint": "Working days after the stage starts, comma-separated (e.g. 3, 4 = D+3 and D+4).",
-    "mouSignReminders": "MoU signing reminders",
-    "mouSignRemindersHint": "To the MoU signer (PIC / Approver)",
     "uatReminders": "UAT reminders",
     "uatRemindersHint": "To the ticket reporter",
     "bugFix": "Bug fix targets per priority",
@@ -248,20 +243,6 @@
     "name": "Holiday name",
     "namePlaceholder": "E.g. Christmas Day / Cuti bersama Natal",
     "nameHint": "Start with “Cuti bersama” (or “Collective leave”) to mark collective leave."
-  },
-  "mou": {
-    "signers": "MoU signers",
-    "picMax": "PIC signing mandays limit",
-    "picMaxHint": "MoU total ≤ limit → DSSP ticket PIC. Above the limit → DSSP Approver.",
-    "aboveLimit": "Signer above the limit",
-    "aboveLimitHint": "Fixed rule (PRD §5.1).",
-    "approver": "DSSP Approver",
-    "document": "MoU document",
-    "numberFormat": "MoU number format",
-    "numberFormatHint": "Generated automatically by the system, e.g. MOU-2612-0007.",
-    "terms": "Default terms & conditions",
-    "termsHint": "Inserted automatically into every new MoU (existing MoUs are unchanged).",
-    "termsBody": "Terms text"
   },
   "credit": {
     "balance": "Balance & period",
@@ -492,11 +473,12 @@
     "ticket_mention": "Mentioned in a ticket discussion",
     "ticket_confirm": "Ticket answered, please confirm",
     "escalate_l2": "Escalated to L2",
-    "mou_mandays_request": "MoU mandays estimate request",
-    "mou_ready_sign": "MoU ready to sign",
-    "mou_sign_reminder": "MoU signing reminder",
-    "mou_decided": "MoU signed / rejected",
-    "dispute": "Dispute to L4",
+    "scope_submitted": "CR scope awaiting approval",
+    "scope_reminder": "Weekly scope reminder",
+    "scope_decided": "Scope approved / revision requested / approval withdrawn",
+    "scope_edited": "Scope edited by the Citius team",
+    "scope_mandays_request": "Scope approved → set mandays & schedule",
+    "scope_dispute": "Scope / classification dispute",
     "card_assigned": "Card assigned to developer",
     "card_comment": "Comment on card",
     "card_due": "Card due date D-1 / overdue",
@@ -509,6 +491,7 @@
     "release_published": "Release published",
     "import_done": "Ticket import finished",
     "cr_changed": "CR cancelled / stopped / replaced",
+    "ticket_cancelled": "Ticket cancelled (Question / Data Master / Bug)",
     "wa_test": "WA number test message"
   },
   "templates": {
@@ -594,8 +577,10 @@
       "classification": {
         "approve": "Set final classification"
       },
-      "mou": {
-        "approve": "Sign MoU"
+      "scope": {
+        "create": "Draft & submit the scope",
+        "update": "Edit the scope · set mandays & schedule",
+        "approve": "Approve / request a revision / withdraw approval (customer) · decide disputes (L4)"
       },
       "credit": {
         "create": "Manual top-up"
@@ -625,11 +610,11 @@
   "systemRoles": {
     "pic": {
       "name": "DSSP PIC",
-      "description": "Reporter: create tickets, UAT, sign MoUs ≤ mandays limit"
+      "description": "Reporter: create tickets, UAT, approve the CR scope of own tickets"
     },
     "approver": {
       "name": "DSSP Approver",
-      "description": "All PIC rights + sign MoUs > mandays limit, view credit & monthly reports"
+      "description": "All PIC rights + approve the organization's CR scopes, view credit & monthly reports"
     },
     "l1": {
       "name": "L1 – Operation",
@@ -637,11 +622,11 @@
     },
     "l2": {
       "name": "L2 – Project Supervisor",
-      "description": "Analysis vs Baseline, Bug/CR, MoU, board, release"
+      "description": "Analysis vs Baseline, Bug/CR, CR scope, board, release"
     },
     "l3": {
       "name": "L3 – Developer",
-      "description": "Work on cards, MoU mandays & schedule"
+      "description": "Work on cards, CR mandays & schedule"
     },
     "l4": {
       "name": "L4 – Management",

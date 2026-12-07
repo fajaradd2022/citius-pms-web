@@ -83,7 +83,7 @@ export function WaRow({ number, verifiedAt, verifiedLabel }: { number: string | 
   );
 }
 
-/** Saklar notifikasi WhatsApp opsional; notifikasi wajib (MoU, UAT) tidak bisa dimatikan. */
+/** Saklar notifikasi WhatsApp opsional; notifikasi wajib (ruang lingkup CR, UAT) tidak bisa dimatikan. */
 export function NotifPrefsRow({ prefs }: { prefs: { event: NotifyEvent; name: string; enabled: boolean }[] }) {
   const t = useTranslations("customerMobile.account");
   const nameOf = (p: { event: string; name: string }) => (t.has(`notifyEvents.${p.event}`) ? t(`notifyEvents.${p.event}`) : p.name);

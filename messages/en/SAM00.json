@@ -7,7 +7,6 @@
   "hint": "Manage Master Data, Settings and the Audit Log from the ⋮ menu at the top right.",
   "menu": {
     "account": "Account",
-    "mou": "MoU",
     "credit": "Mandays Credit",
     "release": "Release",
     "reports": "Reports",
@@ -15,5 +14,5 @@
     "settings": "Settings",
     "auditLog": "Audit Log"
   },
-  "tiles": { "tasks": "My tasks", "inbox": "New tickets", "mou": "MoUs in progress" }
+  "tiles": { "tasks": "My tasks", "inbox": "New tickets", "unread": "New notifications" }
 }

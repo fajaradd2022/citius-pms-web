@@ -23,20 +23,9 @@ export const RESPONSE_STATUS_LABEL = {
   LATE: "Direspon – Terlambat",
 } as const;
 
-export const MOU_STATUS_LABEL = {
-  draft: "Draft",
-  waiting_sign: "Menunggu TTD",
-  signed: "Disetujui",
-  waiting_credit: "Menunggu Kredit",
-  rejected: "Revisi",
-  dispute: "Sengketa",
-  expired: "Kedaluwarsa",
-  cancelled: "Dibatalkan",
-} as const;
-
 export const CREDIT_KIND_LABEL = {
   topup: "TOP-UP",
-  allocate: "ALOKASI MoU",
+  allocate: "ALOKASI CR",
   consume: "POTONG",
   unallocate: "LEPAS ALOKASI",
   carry_over: "CARRY OVER",

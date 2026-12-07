@@ -109,7 +109,7 @@ src/server/db/                             Drizzle: skema, koneksi, migrasi, see
 | `src/app/actions/**` | Ambil `Viewer` (`requireViewer`), panggil service di dalam `run()` | Logika bisnis |
 | `src/server/services/**` | Validasi, cek izin (`requirePermission`), transaksi, `audit()`, `notify()`, `emitWebhook()` | Bergantung pada runtime Next (lihat catatan di bawah) |
 
-**Catatan penting - modul server dipakai di luar Next.js.** Service inti (`tickets.ts`, `mou.ts`, `credit.ts`, ...)
+**Catatan penting - modul server dipakai di luar Next.js.** Service inti (`tickets.ts`, `scope.ts`, `credit.ts`, ...)
 diimpor oleh worker (`src/server/jobs.ts`), seed (`src/server/db/seed.ts`), dan tes (`tests/*.test.ts`) yang
 berjalan dengan `tsx` biasa. Karena itu service inti **tidak** mengimpor `server-only`; modul yang hanya dipakai
 Next (mis. `dal.ts`, `screen.ts`, `action.ts`, `http.ts`, `exports.ts`, service `*-extra.ts`) memakainya.
@@ -134,7 +134,7 @@ sequenceDiagram
   U->>P: GET /c-d03?q=...
   alt path publik (/login, /api/auth, /api/v1, /api/docs, /download, /.well-known, /c-m12, /c-m13)
     P-->>Pg: lanjut
-  else /t/... atau /mou/... di browser Android (bukan APK, tanpa cookie pms-browser-ok)
+  else /t/... di browser Android (bukan APK, tanpa cookie pms-browser-ok)
     P-->>U: 307 → /c-m12?next=...
   else tidak ada cookie sesi "pms"
     P-->>U: 307 → /login?next=... (API: 401 JSON)
@@ -202,7 +202,7 @@ gagal. Pengiriman WA/webhook yang sesungguhnya dilakukan worker (bagian 6).
 
 | | Server Action | Route Handler (internal) | API publik v1 |
 |---|---|---|---|
-| Lokasi | [src/app/actions/](../src/app/actions) (`tickets.ts`, `work.ts`, `admin.ts`, `docs.ts`, `team.ts`) | [src/app/api/](../src/app/api) (`files`, `export/[table]`, `import`, `mous/[number]/pdf`, `releases/[id]/pdf`, `docs`, `auth/[...all]`) | [src/app/api/v1/](../src/app/api/v1) (`tickets`, `tickets/[number]`, `reports/monthly`) |
+| Lokasi | [src/app/actions/](../src/app/actions) (`tickets.ts`, `work.ts`, `admin.ts`, `docs.ts`, `team.ts`) | [src/app/api/](../src/app/api) (`files`, `export/[table]`, `import`, `releases/[id]/pdf`, `docs`, `auth/[...all]`) | [src/app/api/v1/](../src/app/api/v1) (`tickets`, `tickets/[number]`, `reports/monthly`) |
 | Dipakai untuk | Semua mutasi dari UI (form, tombol, dialog) | Hal yang butuh HTTP mentah: unggah multipart, unduh file Excel/PDF, OpenAPI JSON | Integrasi sistem lain (mis. Intraweb DSSP) |
 | Autentikasi | Cookie sesi → `requireViewer()` | Cookie sesi → `requireViewer()` | `Authorization: Bearer pms_…` → `authApi(req, scope)` ([api-v1.ts](../src/server/api-v1.ts)) |
 | Pembungkus | `run()` → `ActionResult` | `handle()` ([http.ts](../src/server/http.ts)) → JSON error + status HTTP | `handle()` + rate limit per key (Pengaturan → API, default 60/menit) |
@@ -229,10 +229,10 @@ Web app **tidak pernah** memanggil WAHA atau URL webhook secara langsung. Polany
 
 | Job | Cron | Fungsi |
 |---|---|---|
-| `sla-tick` | `* * * * *` | `slaTick()` - reminder, eskalasi, auto-close MoU, auto-OK UAT, tutup otomatis tanpa konfirmasi |
+| `sla-tick` | `* * * * *` | `slaTick()` - reminder, eskalasi, pengingat mingguan ruang lingkup CR (tanpa tutup otomatis), auto-OK UAT, tutup otomatis tanpa konfirmasi |
 | `card-due` | `0 8 * * 1-5` | `cardDueReminders()` - kartu H-1 / lewat tenggat |
 | `daily-digest` | `0 8 * * 1-5` | `dailyDigest()` - ringkasan Tugas Saya ke anggota tim |
-| `credit-rollover` | `10 0 * * *` | `creditRollover()` - periode kredit baru + proses MoU menunggu kredit |
+| `credit-rollover` | `10 0 * * *` | `creditRollover()` - periode kredit baru + proses CR menunggu kredit |
 | `housekeeping` | `30 2 * * *` | `housekeeping()` - hapus draft kedaluwarsa, audit > 2 tahun, notifikasi dibaca > 90 hari, outbox terkirim > 30 hari, sesi kedaluwarsa |
 
 Semua fungsi job dirancang idempoten. Tanpa `WAHA_URL`, `wahaSend()` hanya mencatat `[WA dry-run]` ke log dan baris
@@ -245,8 +245,8 @@ outbox tetap ditandai `sent`. Detail event & template: [07-notifikasi-dan-worker
 - File ditulis ke `${STORAGE_DIR}/<tahun>/<bulan>/<uuid><ext>` (default `./storage`), metadata di tabel `attachments`
   dengan `ownerId = 0` ("pending") sampai ditautkan service ke tiket/pesan/kartu.
 - Unduh lewat `GET /api/files/:id` → `readAttachment()` yang memeriksa hak akses sesuai pemilik (tiket, pesan internal,
-  kartu, MoU) dan menolak path di luar root storage.
-- PDF MoU/Release & export Excel/PDF dibuat on-the-fly (tidak disimpan) - [src/server/pdf/documents.tsx](../src/server/pdf/documents.tsx),
+  kartu, ruang lingkup CR) dan menolak path di luar root storage.
+- PDF Release & export Excel/PDF dibuat on-the-fly (tidak disimpan) - [src/server/pdf/documents.tsx](../src/server/pdf/documents.tsx),
   [src/server/exports.ts](../src/server/exports.ts). `@react-pdf/renderer` dan `exceljs` didaftarkan di
   `serverExternalPackages` ([next.config.ts](../next.config.ts)).
 
@@ -268,7 +268,8 @@ Detail: [10-i18n.md](10-i18n.md).
 
 ## 9. Layar desktop/mobile & route group
 
-101 layar mockup (registry [src/lib/screens.ts](../src/lib/screens.ts)) dipetakan ke route group App Router.
+Layar mockup (registry [src/lib/screens.ts](../src/lib/screens.ts)) dipetakan ke route group App Router. Sepuluh layar MoU
+(C-D05, C-D08, C-M08, C-M14, T-D07, T-D07a, T-M09, T-M15, T-D11c, SA-M09) dihapus di PRD v1.7; URL-nya kini 404.
 Route group (folder berkurung) **tidak** muncul di URL - `src/app/(customer)/c-d03/page.tsx` dilayani di `/c-d03`.
 
 | Route group | Layar | Layout | Catatan |
@@ -276,7 +277,7 @@ Route group (folder berkurung) **tidak** muncul di URL - `src/app/(customer)/c-d
 | `(customer)` | C-D01…C-D12 | `AppShell` + `DesktopFrame` + `CustomerSidebar` | Sidebar dipasang sekali, menu aktif dari rute |
 | `(team)` | T-D01…T-D14 (termasuk Master Data & Pengaturan Super Admin) | `AppShell` + `TimSidebar` | |
 | `(mobile)` | C-M00…C-M18, T-M01…T-M17b, SA-M00…SA-M18 | `AppShell` + `MobileFrame` | Header/tab bar milik tiap layar |
-| `(links)` | `/t/[slug]`, `/mou/[number]`, `/rilis/[version]`, `/board`, `/tugas`, `/tiket` | - | Link WA → redirect ke layar sesuai peran & perangkat |
+| `(links)` | `/t/[slug]`, `/rilis/[version]`, `/board`, `/tugas`, `/tiket` | - | Link WA → redirect ke layar sesuai peran & perangkat |
 | `(patterns)` | P-01…P-05 | `notFound()` di produksi | Spesifikasi pola UI dari mockup |
 | `(screens)` | C-D00 | `ScreenFrame` | Mockup login desktop; login sungguhan di `/login` |
 | - | `/layar` | `notFound()` di produksi | Galeri semua layar (dev) |

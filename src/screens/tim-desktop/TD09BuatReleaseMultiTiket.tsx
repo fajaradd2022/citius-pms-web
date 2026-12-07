@@ -10,7 +10,7 @@ import { useFmt } from "@/i18n/format";
 /**
  * T-D09 · Buat Release (multi-tiket)
  * Sumber: design-mockup-dssp.pen › 02 Desktop Tim (node Etapi), 1440x997 px.
- * Data: `releasableTickets` (+ MoU/mandays/Catatan UAT), `getRelease` untuk draft `?id=`; Publish wajib centang deploy (PRD §12.8).
+ * Data: `releasableTickets` (+ mandays developer/Catatan UAT), `getRelease` untuk draft `?id=`; Publish wajib centang deploy (PRD §12.8).
  */
 export type TD09Props = {
   draft: ReleaseDraft;

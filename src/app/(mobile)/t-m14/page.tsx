@@ -14,7 +14,6 @@ export default async function Page() {
     tickets: can(v, "tickets", "view"),
     myTasks: can(v, "my_tasks", "view"),
     board: can(v, "board", "view"),
-    mou: can(v, "mou", "view"),
     credit: can(v, "credit", "view"),
     release: can(v, "release", "view"),
     reports: can(v, "reports", "view"),

@@ -1,14 +1,13 @@
 {
   "kind": {
     "card": "Card",
-    "ticket": "Ticket",
-    "mou": "MoU"
+    "ticket": "Ticket"
   },
   "paused": "SLA paused",
   "tabs": {
     "all": "Active · {count}",
     "card": "Cards · {count}",
-    "ticket": "Tickets/MoU · {count}"
+    "ticket": "Tickets · {count}"
   },
   "tabsLabel": "Task type",
   "hello": "Hi, {name}",

@@ -9,7 +9,6 @@ import {
   ChartColumnIcon,
   ClipboardCheckIcon,
   EllipsisVerticalIcon,
-  FilePenLineIcon,
   HouseIcon,
   PackageCheckIcon,
   PlusIcon,
@@ -21,7 +20,7 @@ import { useTranslations } from "next-intl";
 import { useApp, type NavCounts } from "@/components/app/app-context";
 import type { FeatureKey } from "@/lib/rbac";
 
-export type CustomerNavKey = "Beranda" | "Tiket" | "MoU" | "UAT" | "Rilis" | "Laporan" | "Akun";
+export type CustomerNavKey = "Beranda" | "Tiket" | "UAT" | "Rilis" | "Laporan" | "Akun";
 
 type NavItem = {
   key: CustomerNavKey;
@@ -36,7 +35,6 @@ type NavItem = {
 const NAV: NavItem[] = [
   { key: "Beranda", icon: HouseIcon, href: "/c-d01", feature: "dashboard" },
   { key: "Tiket", icon: TicketIcon, href: "/c-d03", feature: "tickets", count: { of: "tickets", tone: "neutral" } },
-  { key: "MoU", icon: FilePenLineIcon, href: "/c-d08", feature: "mou", count: { of: "mou", tone: "alert" } },
   { key: "UAT", icon: ClipboardCheckIcon, href: "/c-d12", feature: "tickets", count: { of: "uat", tone: "neutral" } },
   { key: "Rilis", icon: PackageCheckIcon, href: "/c-d07", feature: "release" },
   { key: "Laporan", icon: ChartColumnIcon, href: "/c-d09", feature: "reports" },
@@ -51,8 +49,6 @@ const ACTIVE_BY_PATH: Record<string, CustomerNavKey> = {
   "/c-d04": "Tiket",
   "/c-d06": "Tiket",
   "/c-d10": "Tiket",
-  "/c-d05": "MoU",
-  "/c-d08": "MoU",
   "/c-d12": "UAT",
   "/c-d07": "Rilis",
   "/c-d09": "Laporan",

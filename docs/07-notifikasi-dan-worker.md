@@ -106,7 +106,6 @@ Karena `vars` disimpan (kolom `notifications.vars`, migrasi `0001`), saat user m
 | `teamByLevel(tx, "L1" \| "L2" \| "L3" \| "L4")` | Semua user vendor aktif dengan level tersebut |
 | `orgApprovers(tx, orgId)` | User aktif organisasi dengan role `approver` |
 | `links.ticket(no)` | `/t/C-2612-0014` |
-| `links.mou(no)` | `/mou/MOU-2612-0007` |
 | `links.card(id)` | `/board?card=12` |
 | `links.release(v)` | `/rilis/v1.1` |
 | `links.tasks()` / `links.tickets()` | `/tugas` / `/tiket` |
@@ -132,15 +131,16 @@ Short link ini diarahkan ke layar yang tepat (desktop/mobile, customer/tim) oleh
 | `ticket_mention` | Disebut di diskusi tiket | User yang di-mention | `addMessage` | ✔ | | — |
 | `ticket_confirm` | Tiket dijawab, mohon konfirmasi | Pelapor | `answer` | | | (#17) |
 | `escalate_l2` | Eskalasi ke L2 | Semua L2 | `escalate`, `createTicket` (CR pengganti) | | | #6 |
-| `mou_mandays_request` | Permintaan bobot mandays MoU | Semua L3 | `createMou`, `remindL3Action` | | | #7 |
-| `mou_ready_sign` | MoU siap ditandatangani | Approver organisasi (total > batas) / pelapor tiap CR (≤ batas) | `sendMou`, kirim ulang revisi | | | #8 |
-| `mou_sign_reminder` | Reminder tanda tangan MoU | Sama dengan `mou_ready_sign` | `slaTick` (H+3, H+4) | | ✔ | #9 |
-| `mou_decided` | MoU ditandatangani / ditolak | Semua L2 + grup | `signMou` | | | #10 |
-| `dispute` | Sengketa ke L4 | Semua L4 | `escalateDispute` | | | #11 |
+| `scope_submitted` | Ruang lingkup CR menunggu persetujuan | PIC tiket + Approver DSSP organisasi tiket | `submitScope` | | | #8 |
+| `scope_reminder` | Pengingat mingguan ruang lingkup | PIC tiket + Approver DSSP, tembusan semua L2 | `slaTick` → `sendScopeReminder` (tiap `scopeReminderDays` HK) | | ✔ | #9 |
+| `scope_decided` | Ruang lingkup disetujui / minta revisi / persetujuan dibatalkan (juga keputusan L4) | Semua L2 + L3 + grup (keputusan L4: + PIC) | `decideScope`, `resolveScopeDispute` | | | #10 |
+| `scope_edited` | Ruang lingkup diedit tim Citius | PIC tiket + semua L2 + L3 + grup | `editScope` | | | — |
+| `scope_mandays_request` | Ruang lingkup disetujui → tentukan mandays & jadwal | Semua L3 | `decideScope(approve)`, `resolveScopeDispute(approve)` | | | #7 |
+| `scope_dispute` | Sengketa ruang lingkup ke L4 | Semua L4 | `escalateScopeDispute` | | | #11 |
 | `card_assigned` | Kartu di-assign ke developer | Assignee baru (bukan diri sendiri) | `setAssignees` | ✔ | | #12 |
 | `card_comment` | Komentar pada kartu | Assignee kartu selain penulis | `addCardComment` | ✔ | | — |
 | `card_due` | Due date kartu H-1 / lewat | Assignee (+ L2 bila lewat) | job `card-due` | ✔ | ✔ | #13 |
-| `ticket_in_dev` | Tiket Under Development | Pelapor | `decide(BUG)`, MoU ditandatangani & kredit cukup | | | #14 |
+| `ticket_in_dev` | Tiket Under Development | Pelapor | `decide(BUG)`, CR: mandays developer disimpan & kredit cukup (`{detail_cr}` = mandays, jadwal, "Ruang lingkup kini terkunci") | | | #14 |
 | `ticket_uat` | Siap UAT | Pelapor | `sendTicketToUat` (kartu ke Siap UAT) | | | #15 |
 | `uat_reminder` | Reminder UAT | Pelapor | `slaTick` (H+3) | | ✔ | #16 |
 | `ticket_closed` | Tiket selesai di luar Release | Pelapor | `confirmResolved`, `autoCloseUnconfirmed` | | | #17 |
@@ -149,19 +149,22 @@ Short link ini diarahkan ke layar yang tepat (desktop/mobile, customer/tim) oleh
 | `release_published` | Release dipublish | Grup (semua tiket) + setiap pelapor (tiket miliknya) | `publishRelease` | | | #20 |
 | `import_done` | Import tiket selesai | Grup (otomatis import customer / opsional tim) + pengimport **in-app saja** | `commitImport` | | | #21 |
 | `cr_changed` | CR dibatalkan / dihentikan / diganti | Grup + semua L2 + assignee kartu | `cancelCR`, `closeCR`, `changeRequest` | | | #22 |
+| `ticket_cancelled` | Tiket dibatalkan (Pertanyaan / Data Master / Bug) | Pelapor bila dibatalkan tim; semua L1 bila dibatalkan customer (tidak dikirim saat masih `NEW`) | `cancelTicket` | | | #22 |
 | `wa_test` | Kirim tes nomor WA | Diri sendiri | `sendWaTest` | | | §11.6 |
 
-Template default ditulis dua bahasa. Contoh (`mou_ready_sign`, ID):
+Template default ditulis dua bahasa. Contoh (`scope_submitted`, ID):
 
 ```
 Halo {nama},
-MoU *{no_mou}* siap ditinjau ({jumlah_cr} CR · total {total_md} mandays):
+Ruang lingkup CR *{no_tiket}* – {judul} sudah diajukan (v{versi}):
 {daftar_item}
-Target selesai: {target_selesai}
+Mandays & jadwal ditentukan developer setelah disetujui.
 
-Mohon tinjau & tanda tangani maks. *{batas}*:
+Mohon tinjau & setujui di diskusi tiket:
 {link}
 ```
+
+Event MoU lama (`mou_*`, `dispute`) dihapus di v1.7; migrasi `0003` menghapus baris `wa_templates` & `user_notification_prefs` miliknya, serta mengembalikan template `ticket_in_dev` dan `cr_changed` ke bawaan kode.
 
 ### Mengubah template
 
@@ -231,10 +234,10 @@ const JOBS = [
 
 | Job | Jadwal (WIB) | Fungsi | Yang dilakukan |
 |---|---|---|---|
-| `sla-tick` | tiap menit | `slaTick()` | Periksa semua timer aktif & tidak dijeda (tiket belum dihapus): reminder, eskalasi, kedaluwarsa MoU, auto-accept UAT, auto-close konfirmasi; isi `breachedAt` timer tim yang lewat. Rincian per timer: [06-alur-bisnis.md §2.4](06-alur-bisnis.md#24-badge--tindakan-otomatis) |
+| `sla-tick` | tiap menit | `slaTick()` | Periksa semua timer aktif & tidak dijeda (tiket belum dihapus): reminder, eskalasi, pengingat mingguan ruang lingkup (tanpa tutup otomatis), auto-accept UAT, auto-close konfirmasi; isi `breachedAt` timer tim yang lewat. Rincian per timer: [06-alur-bisnis.md §2.4](06-alur-bisnis.md#24-badge--tindakan-otomatis) |
 | `card-due` | 08.00 Sen–Jum | `cardDueReminders()` | Kartu di luar kolom Done dengan `due_date ≤ besok` (WIB): `card_due` ke assignee; bila sudah lewat, juga ke L2 ("sudah lewat tenggat") |
 | `daily-digest` | 08.00 Sen–Jum | `dailyDigest()` | Untuk setiap user vendor aktif ber-level: `myTasks()` → maks. 10 baris "• aksi: subjudul – judul" (+ "…dan N lainnya") → `daily_digest` |
-| `credit-rollover` | 00.10 setiap hari | `creditRollover()` | Per organisasi customer: `rolloverIfDue()` lalu `processWaitingCredit()` |
+| `credit-rollover` | 00.10 setiap hari | `creditRollover()` | Per organisasi customer: `rolloverIfDue()` lalu `processWaitingCredit()` (CR `WAITING_CREDIT` → Under Development bila saldo cukup) |
 | `housekeeping` | 02.30 setiap hari | `housekeeping()` | Retensi (§4.4) |
 | outbox | tiap 5 detik | `processOutbox(20)` | Kirim WA (§4.2) |
 | webhook | tiap 5 detik | `processWebhooks(20)` | Kirim webhook (§4.3) |
@@ -295,9 +298,9 @@ Signing secret disimpan terenkripsi AES-256-GCM (`secretEnc`, kunci diturunkan d
 | Mekanisme | Nilai default | Sumber |
 |---|---|---|
 | Jeda antar pesan WA (per worker) | 3 detik | `whatsapp.rateSeconds` |
-| Jam kirim reminder (`mou_sign_reminder`, `uat_reminder`, `card_due`) | 08:00–17:00 hari kerja | `whatsapp.reminderStart/End` + `workHours` + `holidays` |
+| Jam kirim reminder (`scope_reminder`, `uat_reminder`, `card_due`) | 08:00–17:00 hari kerja | `whatsapp.reminderStart/End` + `workHours` + `holidays` |
 | Digest balasan tiket | 1 WA / 15 menit / tiket / penerima | `whatsapp.replyDigestMinutes` |
 | Retry WA | 3 percobaan, backoff 2ⁿ menit | `processOutbox` |
 | Retry webhook | 3 percobaan, backoff 2ⁿ menit sejak dibuat | `processWebhooks` |
-| Reminder MoU | 1 per MoU per hari-reminder (bukan per tiket) | kunci `h+<hari>:<mouId>` di `reminders_sent` |
+| Pengingat ruang lingkup | 1 per tiket per interval (`scopeReminderDays` HK, default mingguan); bisa dimatikan | kunci `w<n>` di `reminders_sent` timer `scope_approval`; `sla.scopeReminderEnabled/Days` |
 | Saklar pribadi | Hanya event `optional` | `user_notification_prefs` |

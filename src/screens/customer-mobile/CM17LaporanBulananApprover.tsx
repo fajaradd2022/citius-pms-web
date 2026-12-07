@@ -28,7 +28,7 @@ export type CM17Props = {
   totals: { total: number; closed: number; active: number; cancelled: number };
   byModule: { module: string; n: number }[];
   credit: { usedThisMonth: number; available: number } | null;
-  action: { needInfo: number; mou: number; uat: number; total: number };
+  action: { needInfo: number; scope: number; uat: number; total: number };
   trend: { ym: string; total: number; closed: number }[];
   canExport: boolean;
 };
@@ -55,7 +55,7 @@ export default function CM17LaporanBulananApprover(p: CM17Props) {
   const diff = prev ? p.totals.total - prev.total : 0;
   const pct = p.totals.total ? Math.round((p.totals.closed / p.totals.total) * 100) : 0;
   const max = Math.max(1, ...p.trend.map((t) => t.total));
-  const parts = [p.action.mou && `${p.action.mou} MoU`, p.action.uat && `${p.action.uat} UAT`, p.action.needInfo && t("infoCount", { count: p.action.needInfo })].filter(Boolean).join(" · ");
+  const parts = [p.action.scope && t("scopeCount", { count: p.action.scope }), p.action.uat && `${p.action.uat} UAT`, p.action.needInfo && t("infoCount", { count: p.action.needInfo })].filter(Boolean).join(" · ");
   const topModules = p.byModule.slice(0, 5);
   return (
     <div className="w-full min-h-full h-fit flex flex-col items-start bg-canvas overflow-clip relative">

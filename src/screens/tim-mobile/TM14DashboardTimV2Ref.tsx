@@ -10,7 +10,6 @@ import {
   CircleCheckIcon,
   CoinsIcon,
   EllipsisVerticalIcon,
-  FilePenLineIcon,
   FlagIcon,
   HourglassIcon,
   InboxIcon,
@@ -39,7 +38,7 @@ import type { teamDashboard } from "@/server/services/reports";
  * Data: `teamDashboard` - KPI tiket, SLA berisiko, kredit (bila punya izin), Tugas Saya.
  */
 type Dashboard = Awaited<ReturnType<typeof teamDashboard>>;
-export type DashboardAccess = { tickets: boolean; myTasks: boolean; board: boolean; mou: boolean; credit: boolean; release: boolean; reports: boolean };
+export type DashboardAccess = { tickets: boolean; myTasks: boolean; board: boolean; credit: boolean; release: boolean; reports: boolean };
 
 /** Tiket di tahap awal dibuka di layar triage, sisanya di detail diskusi. */
 const ticketHref = (number: string, status: string) => `${status === "NEW" || status === "TRIAGE" || status === "ANALYSIS" ? "/t-m06" : "/t-m17"}?no=${encodeURIComponent(number)}`;
@@ -116,10 +115,10 @@ export default function TM14DashboardTimV2Ref({ data: d, userName, roleLabel, un
         code: k.kind === "card" ? (k.subtitle.split(" · ")[0] ?? "") : tt.taskSubtitle(k.subtitle),
         title: tt.taskTitle(k),
         left: k.dueAt ? tt.remaining(Math.round((new Date(k.dueAt).getTime() - Date.now()) / 60_000)) : t("noDue"),
-        flag: k.kind === "card" ? tt.column(k.subtitle.split(" · ")[1] ?? "Board") : k.kind === "mou" ? "MoU" : t("task"),
+        flag: k.kind === "card" ? tt.column(k.subtitle.split(" · ")[1] ?? "Board") : t("task"),
         note: tt.taskAction(k.action),
         cta: k.kind === "card" ? t("ctaWork") : t("ctaOpen"),
-        icon: k.kind === "card" ? SquareKanbanIcon : k.kind === "mou" ? FilePenLineIcon : ListChecksIcon,
+        icon: k.kind === "card" ? SquareKanbanIcon : ListChecksIcon,
       })),
   ].slice(0, 10);
 
@@ -231,7 +230,6 @@ export default function TM14DashboardTimV2Ref({ data: d, userName, roleLabel, un
           {access.tickets && <QuickItem href="/t-m02?view=action" icon={InboxIcon} label={t("q.newTickets")} badge={d.kpi.awaitingResponse} />}
           {access.myTasks && <QuickItem href="/t-m01" icon={ListChecksIcon} label={t("q.myTasks")} badge={d.myTaskCount} />}
           {access.board && <QuickItem href="/t-m03" icon={KanbanIcon} label={t("q.board")} />}
-          {access.mou && <QuickItem href="/t-m09" icon={FilePenLineIcon} label={t("q.mou")} />}
           {access.credit && <QuickItem href="/t-m10" icon={CoinsIcon} label={t("q.credit")} />}
           {access.release && <QuickItem href="/t-m11" icon={RocketIcon} label={t("q.release")} />}
           {access.reports && <QuickItem href="/t-m13" icon={ChartNoAxesColumnIcon} label={t("q.reports")} />}

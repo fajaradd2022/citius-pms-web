@@ -9,7 +9,6 @@ import {
   ChartColumnIcon,
   DatabaseIcon,
   EllipsisVerticalIcon,
-  FilePenLineIcon,
   HistoryIcon,
   InboxIcon,
   KanbanIcon,
@@ -30,7 +29,6 @@ export type TimNavKey =
   | "Tugas Saya"
   | "Inbox Tiket"
   | "Board"
-  | "MoU"
   | "Kredit"
   | "Release"
   | "Laporan"
@@ -53,7 +51,6 @@ const NAV: NavItem[] = [
   { key: "Tugas Saya", icon: ListChecksIcon, href: "/t-d06", features: [{ feature: "my_tasks", href: "/t-d06" }], count: { of: "tasks", tone: "muted" } },
   { key: "Inbox Tiket", icon: InboxIcon, href: "/t-d02", features: [{ feature: "tickets", href: "/t-d02" }], count: { of: "inbox", tone: "alert" } },
   { key: "Board", icon: KanbanIcon, href: "/t-d04", features: [{ feature: "board", href: "/t-d04" }] },
-  { key: "MoU", icon: FilePenLineIcon, href: "/t-d07a", features: [{ feature: "mou", href: "/t-d07a" }], count: { of: "mou", tone: "muted" } },
   { key: "Kredit", icon: WalletIcon, href: "/t-d08", features: [{ feature: "credit", href: "/t-d08" }] },
   { key: "Release", icon: RocketIcon, href: "/t-d09a", features: [{ feature: "release", href: "/t-d09a" }] },
   { key: "Laporan", icon: ChartColumnIcon, href: "/t-d12", features: [{ feature: "reports", href: "/t-d12" }] },
@@ -83,8 +80,6 @@ function activeOf(pathname: string): TimNavKey | undefined {
       "/t-d04": "Board",
       "/t-d05": "Board",
       "/t-d06": "Tugas Saya",
-      "/t-d07": "MoU",
-      "/t-d07a": "MoU",
       "/t-d08": "Kredit",
       "/t-d09": "Release",
       "/t-d09a": "Release",

@@ -76,7 +76,7 @@ const ICON: Record<FeatureKey, LucideIcon> = {
   classification: LightbulbIcon,
   board: KanbanIcon,
   my_tasks: ListChecksIcon,
-  mou: FilePenLineIcon,
+  scope: FilePenLineIcon,
   credit: WalletIcon,
   release: RocketIcon,
   reports: ChartColumnIcon,

@@ -17,18 +17,18 @@ const AUDIENCE: Record<string, Audience> = { C: "customer", T: "team", SA: "supe
 
 /** Fitur yang wajib punya izin Lihat untuk membuka layar. */
 const SCREEN_FEATURE: Record<string, FeatureKey> = {
-  "C-D01": "dashboard", "C-D02": "tickets", "C-D03": "tickets", "C-D04": "tickets", "C-D05": "mou", "C-D06": "tickets", "C-D07": "release",
-  "C-D08": "mou", "C-D09": "reports", "C-D10": "ticket_import", "C-D12": "tickets",
-  "C-M02": "dashboard", "C-M03": "tickets", "C-M04": "tickets", "C-M05": "tickets", "C-M06": "tickets", "C-M07": "tickets", "C-M08": "mou",
-  "C-M09": "tickets", "C-M14": "mou", "C-M15": "tickets", "C-M16": "release", "C-M17": "reports", "C-M18": "ticket_import",
-  "T-D01": "dashboard", "T-D02": "tickets", "T-D03": "tickets", "T-D04": "board", "T-D05": "board", "T-D06": "my_tasks", "T-D07": "mou", "T-D07a": "mou",
+  "C-D01": "dashboard", "C-D02": "tickets", "C-D03": "tickets", "C-D04": "tickets", "C-D06": "tickets", "C-D07": "release",
+  "C-D09": "reports", "C-D10": "ticket_import", "C-D12": "tickets",
+  "C-M02": "dashboard", "C-M03": "tickets", "C-M04": "tickets", "C-M05": "tickets", "C-M06": "tickets", "C-M07": "tickets",
+  "C-M09": "tickets", "C-M15": "tickets", "C-M16": "release", "C-M17": "reports", "C-M18": "ticket_import",
+  "T-D01": "dashboard", "T-D02": "tickets", "T-D03": "tickets", "T-D04": "board", "T-D05": "board", "T-D06": "my_tasks",
   "T-D08": "credit", "T-D09": "release", "T-D09a": "release", "T-D10": "md_users", "T-D10b": "md_modules", "T-D10c": "md_modules", "T-D10d": "roles",
-  "T-D11": "settings", "T-D11b": "settings", "T-D11c": "settings", "T-D11d": "settings", "T-D11e": "settings", "T-D11f": "settings", "T-D11g": "settings",
+  "T-D11": "settings", "T-D11b": "settings", "T-D11d": "settings", "T-D11e": "settings", "T-D11f": "settings", "T-D11g": "settings",
   "T-D11h": "settings", "T-D11i": "settings", "T-D12": "reports", "T-D14": "audit_log",
-  "T-M01": "my_tasks", "T-M02": "tickets", "T-M03": "board", "T-M04": "board", "T-M05": "board", "T-M06": "tickets", "T-M09": "mou", "T-M10": "credit",
-  "T-M11": "release", "T-M12": "release", "T-M13": "reports", "T-M14": "dashboard", "T-M15": "mou", "T-M17": "tickets", "T-M17b": "tickets",
+  "T-M01": "my_tasks", "T-M02": "tickets", "T-M03": "board", "T-M04": "board", "T-M05": "board", "T-M06": "tickets", "T-M10": "credit",
+  "T-M11": "release", "T-M12": "release", "T-M13": "reports", "T-M14": "dashboard", "T-M17": "tickets", "T-M17b": "tickets",
   "SA-M02": "md_users", "SA-M03": "md_users", "SA-M04": "md_modules", "SA-M05": "md_modules", "SA-M06": "settings", "SA-M07": "settings",
-  "SA-M08": "settings", "SA-M09": "settings", "SA-M10": "settings", "SA-M11": "settings", "SA-M12": "settings", "SA-M13": "settings", "SA-M14": "settings",
+  "SA-M08": "settings", "SA-M10": "settings", "SA-M11": "settings", "SA-M12": "settings", "SA-M13": "settings", "SA-M14": "settings",
   "SA-M15": "settings", "SA-M16": "audit_log", "SA-M17": "roles", "SA-M18": "roles",
 };
 

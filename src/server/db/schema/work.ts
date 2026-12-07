@@ -1,90 +1,11 @@
 import { sql } from "drizzle-orm";
 import { boolean, date, index, integer, numeric, pgTable, primaryKey, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
-import { boardSystemKey, creditKind, mouStatus, priority, releaseStatus, signDecision } from "./enums";
+import { boardSystemKey, creditKind, priority, releaseStatus } from "./enums";
 import { organizations, users } from "./identity";
 import { tickets } from "./tickets";
 
 /** Mandays disimpan numeric(6,1) - boleh setengah hari (0,5 md). Dibaca sebagai string → `Number()`. */
 const mandays = () => numeric({ precision: 6, scale: 1 });
-
-// ---------------------------------------------------------------------------
-// MoU (PRD §11.1–11.2)
-// ---------------------------------------------------------------------------
-
-export const mous = pgTable(
-  "mous",
-  {
-    id: integer().primaryKey().generatedByDefaultAsIdentity(),
-    number: text().notNull().unique(),
-    orgId: integer()
-      .notNull()
-      .references(() => organizations.id),
-    revision: integer().notNull().default(0),
-    totalMandays: mandays().notNull().default("0"),
-    scheduleStart: date({ mode: "string" }),
-    scheduleEnd: date({ mode: "string" }),
-    /** `pic` (total ≤ batas) atau `approver` (total > batas) - ditetapkan saat dikirim. */
-    signerRole: text(),
-    status: mouStatus().notNull().default("draft"),
-    terms: text(),
-    sentAt: timestamp({ withTimezone: true }),
-    signDueAt: timestamp({ withTimezone: true }),
-    signedAt: timestamp({ withTimezone: true }),
-    pdfUrl: text(),
-    docHash: text(),
-    createdBy: text().references(() => users.id),
-    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
-    updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
-  },
-  (t) => [index().on(t.orgId, t.status)],
-);
-
-export const mouItems = pgTable(
-  "mou_items",
-  {
-    id: integer().primaryKey().generatedByDefaultAsIdentity(),
-    mouId: integer()
-      .notNull()
-      .references(() => mous.id, { onDelete: "cascade" }),
-    ticketId: integer()
-      .notNull()
-      .references(() => tickets.id),
-    scope: text().notNull().default(""),
-    outOfScope: text().notNull().default(""),
-    mandays: mandays(),
-    scheduleStart: date({ mode: "string" }),
-    scheduleEnd: date({ mode: "string" }),
-    /** Item dikeluarkan dari MoU (batal / pindah MoU) - riwayat tetap tersimpan. */
-    removedAt: timestamp({ withTimezone: true }),
-    position: integer().notNull().default(0),
-  },
-  (t) => [
-    // PRD §11.1: 1 tiket CR hanya boleh ada di 1 MoU aktif.
-    uniqueIndex("mou_items_active_ticket_uq")
-      .on(t.ticketId)
-      .where(sql`${t.removedAt} is null`),
-    index().on(t.mouId),
-  ],
-);
-
-export const mouSignatures = pgTable("mou_signatures", {
-  id: integer().primaryKey().generatedByDefaultAsIdentity(),
-  mouId: integer()
-    .notNull()
-    .references(() => mous.id, { onDelete: "cascade" }),
-  revision: integer().notNull(),
-  userId: text()
-    .notNull()
-    .references(() => users.id),
-  signerName: text().notNull(),
-  signerTitle: text().notNull(),
-  decision: signDecision().notNull(),
-  reason: text(),
-  ip: text(),
-  userAgent: text(),
-  docHash: text().notNull(),
-  signedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
-});
 
 // ---------------------------------------------------------------------------
 // Kredit mandays (PRD §11.4)
@@ -114,7 +35,8 @@ export const creditLedger = pgTable(
     /** Positif untuk TOPUP/CARRY_OVER, negatif untuk CONSUME/EXPIRE; ALLOCATE/UNALLOCATE = besaran alokasi (tidak mengubah Tersedia). */
     mandays: mandays().notNull(),
     availableAfter: mandays().notNull(),
-    mouItemId: integer().references(() => mouItems.id),
+    /** Tiket CR yang dialokasikan / dipotong (PRD §11.4 - per tiket CR, tanpa MoU). */
+    ticketId: integer().references(() => tickets.id),
     releaseId: integer(),
     reference: text(),
     note: text(),

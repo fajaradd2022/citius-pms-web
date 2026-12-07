@@ -19,7 +19,6 @@ export function makeLabels(t: T) {
     priority: (p: string) => t(`priority.${p}`),
     urgency: (u: string) => t(`urgency.${u}`),
     responseStatus: (r: string) => t(`responseStatus.${r}`),
-    mouStatus: (m: string) => t(`mouStatus.${m}`),
     creditKind: (k: string) => t(`creditKind.${k}`),
     slaKind: (k: string) => t(`slaKind.${k}`),
     auditAction: (a: string) => t(`auditAction.${a}`),

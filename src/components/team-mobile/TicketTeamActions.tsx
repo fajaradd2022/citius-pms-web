@@ -8,6 +8,7 @@ import {
   BugIcon,
   ChevronDownIcon,
   CircleCheckIcon,
+  CircleStopIcon,
   FilePenLineIcon,
   FlagIcon,
   InfoIcon,
@@ -21,10 +22,14 @@ import {
   ZapIcon,
   type LucideIcon,
 } from "lucide-react";
-import { answerAction, classifyAction, decideAction, escalateAction, requestInfoAction, respondAction, updateTeamFieldsAction } from "@/app/actions/tickets";
+import { answerAction, cancelCRAction, classifyAction, closeCRAction, decideAction, escalateAction, requestInfoAction, respondAction, updateTeamFieldsAction } from "@/app/actions/tickets";
 import { ConfirmButton, ConfirmDialog } from "@/components/app/confirm-dialog";
 import { useApp } from "@/components/app/app-context";
 import { useAction } from "@/components/app/use-action";
+import { CancelTicketButton } from "@/components/tickets/CancelTicketButton";
+import { CloseCRButton } from "@/components/tickets/CustomerActionCard";
+import { MandaysButton, ScopeDisputeEscalateButton, ScopeDisputeResolveButton, ScopeDraftButton, ScopeEditButton } from "@/components/tickets/ScopeDialogs";
+import { activeScopeVersion, scopeContentOf } from "@/components/tickets/scope-utils";
 import { Button, buttonClass } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Dialog } from "@/components/ui/dialog";
@@ -34,9 +39,10 @@ import type { TicketDetail } from "@/server/services/ticket-query";
 
 /**
  * Tindakan tim pada detail tiket mobile (T-M06 triage, T-M17 / T-M17b sheet "Tindakan L1"):
- * Respon Awal (+ prioritas), klasifikasi, PIC, Catatan Tindak Lanjut, Butuh Info, Eskalasi L2, Jawab & Tutup,
- * keputusan L2 (Bug → kartu / CR → MoU), jeda SLA "gangguan sisi DSSP". Tombol tanpa izin disembunyikan –
- * flag dari `getTicketDetail().team.actions`; penegakan tetap di server.
+ * Respon Awal (+ prioritas), klasifikasi, PIC, Catatan Tindak Lanjut, Butuh Info, Eskalasi L2, Jawab & Tutup (termasuk Bug),
+ * keputusan L2 (Bug → kartu / CR → Ruang Lingkup), Ruang Lingkup CR (Susun / Ajukan, Edit, Mandays & Jadwal, sengketa),
+ * Batalkan (non-CR, §11.5a), Batalkan / Tutup CR, jeda SLA "gangguan sisi DSSP". Tombol tanpa izin disembunyikan –
+ * flag dari `getTicketDetail().team.actions` / `.actions`; penegakan tetap di server.
  */
 export type Member = { id: string; name: string; level: string | null; jobTitle: string };
 type Priority = "CRITICAL" | "HIGH" | "NORMAL";
@@ -52,8 +58,26 @@ const BTN_SECONDARY = buttonClass("secondary", "md", "flex-1 h-[46px] min-w-0");
 export function hasTeamActions(t: TicketDetail): boolean {
   const a = t.team?.actions;
   if (!a || ["CLOSED", "CANCELLED", "TERMINATED"].includes(t.status)) return false;
-  return a.respond || a.classify || a.requestInfo || a.escalate || a.answer || a.decide || a.editFollowUp;
+  return (
+    a.respond ||
+    a.classify ||
+    a.requestInfo ||
+    a.escalate ||
+    a.answer ||
+    a.decide ||
+    a.editFollowUp ||
+    hasScopeActions(t) ||
+    t.actions.cancel ||
+    t.actions.cancelCR ||
+    t.actions.closeCR
+  );
 }
+
+/** Tindakan ruang lingkup CR untuk peran ini (PRD v1.7 §11.1–11.2). */
+const hasScopeActions = (t: TicketDetail) => {
+  const a = t.team?.actions;
+  return !!a && (a.draftScope || a.editScope || a.setMandays || a.escalateDispute || a.resolveDispute);
+};
 
 const isClosed = (t: TicketDetail) => ["CLOSED", "CANCELLED", "TERMINATED"].includes(t.status);
 const classLocked = (t: TicketDetail) => t.classificationStage === "final" && !t.team?.actions.editBaseline;
@@ -148,8 +172,9 @@ function AnswerButton({ t, className = BTN_SECONDARY }: { t: TicketDetail; class
 
 function DecideButton({ t, kind, className }: { t: TicketDetail; kind: "BUG" | "CR"; className: string }) {
   const tr = useTranslations("teamMobile.actions");
+  const ts = useTranslations("scope.team");
   const { call } = useAction(decideAction, {
-    success: kind === "BUG" ? tr("decidedBug") : tr("decidedCr"),
+    success: kind === "BUG" ? tr("decidedBug") : ts("decidedCr"),
   });
   const bug = kind === "BUG";
   return (
@@ -158,8 +183,8 @@ function DecideButton({ t, kind, className }: { t: TicketDetail; kind: "BUG" | "
       spec={{
         icon: bug ? BugIcon : FilePenLineIcon,
         tone: bug ? "danger" : "info",
-        title: bug ? tr("bugTitle") : tr("crTitle"),
-        description: bug ? tr("bugDesc", { number: t.number }) : tr("crDesc", { number: t.number }),
+        title: bug ? tr("bugTitle") : ts("decideCrTitleShort"),
+        description: bug ? tr("bugDesc", { number: t.number }) : ts("decideCrDescNumber", { number: t.number }),
         reason: { label: tr("baselineLabel"), placeholder: tr("baselinePlaceholder"), min: 0, initial: t.baselineRef ?? "" },
         confirm: bug ? tr("bugConfirm") : tr("crConfirm"),
       }}
@@ -479,6 +504,8 @@ function ActionSheetPanel({ t, members, onClose, slaText }: { t: TicketDetail; m
           {a.answer && <AnswerButton t={t} className={buttonClass("secondary", "md", "flex-1 h-[42px] min-w-0 gap-[6px] rounded-[12px]")} />}
         </div>
       )}
+      {/* Ruang lingkup CR + pembatalan */}
+      <ScopeAndCancelActions t={t} />
       {/* Pause SLA Row */}
       {a.editFollowUp && (
         <button
@@ -505,6 +532,67 @@ function ActionSheetPanel({ t, members, onClose, slaText }: { t: TicketDetail; m
         </button>
       )}
     </div>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Ruang lingkup CR (PRD v1.7 §11.1–11.2) & pembatalan (§11.5, §11.5a) di sheet tindakan
+// ---------------------------------------------------------------------------
+
+function ScopeAndCancelActions({ t }: { t: TicketDetail }) {
+  const a = t.team!.actions;
+  const ts = useTranslations("scope.team");
+  const tp = useTranslations("team.panel");
+  const cancelCR = useAction(cancelCRAction, { success: tp("crCancelled") });
+  const closeCR = useAction(closeCRAction, { success: tp("crClosed") });
+  const version = activeScopeVersion(t.scope);
+  const initial = scopeContentOf(version, t.baselineRef);
+  const primary = buttonClass("primary", "md", "w-full h-[46px] rounded-[12px]");
+  const secondary = buttonClass("secondary", "md", "flex-1 h-[42px] min-w-0 gap-[6px] rounded-[12px]");
+  const danger = buttonClass("secondary", "md", "flex-1 h-[42px] min-w-0 gap-[6px] rounded-[12px] text-primary");
+  const scope = hasScopeActions(t);
+  const cancels = t.actions.cancel || t.actions.cancelCR || t.actions.closeCR;
+  if (!scope && !cancels) return null;
+  return (
+    <>
+      {scope && (
+        <div className="w-full h-fit shrink-0 flex flex-col gap-[8px] items-stretch">
+          <div className="text-[12px] text-ink font-semibold">{ts("section")}</div>
+          {a.draftScope && <ScopeDraftButton ticketId={t.id} status={t.status} initial={initial} className={primary} />}
+          {a.setMandays && <MandaysButton ticketId={t.id} initial={{ mandays: t.scope?.mandays ?? null, scheduleStart: t.scope?.scheduleStart ?? null, scheduleEnd: t.scope?.scheduleEnd ?? null }} className={primary} />}
+          {a.resolveDispute && <ScopeDisputeResolveButton ticketId={t.id} number={t.number} className={primary} />}
+          {(a.editScope || a.escalateDispute) && (
+            <div className="w-full flex gap-[10px] flex-wrap">
+              {a.editScope && version && version.status !== "draft" && <ScopeEditButton ticketId={t.id} status={t.status} initial={initial} className={secondary} />}
+              {a.escalateDispute && <ScopeDisputeEscalateButton ticketId={t.id} number={t.number} className={secondary} />}
+            </div>
+          )}
+        </div>
+      )}
+      {cancels && (
+        <div className="w-full h-fit shrink-0 flex gap-[10px] items-start flex-wrap">
+          {t.actions.cancel && <CancelTicketButton ticketId={t.id} number={t.number} team className={danger} />}
+          {t.actions.cancelCR && (
+            <ConfirmButton
+              className={danger}
+              spec={{
+                icon: CircleStopIcon,
+                tone: "danger",
+                title: tp("cancelCrTitle", { number: t.number }),
+                description: tp("cancelCrDesc"),
+                reason: { label: tp("reasonLabel"), placeholder: tp("cancelCrPlaceholder") },
+                confirm: tp("cancelCr"),
+              }}
+              onConfirm={(r) => cancelCR.call(t.id, r)}
+            >
+              <CircleStopIcon className="size-[14px] shrink-0" />
+              {tp("cancelCr")}
+            </ConfirmButton>
+          )}
+          {t.actions.closeCR && <CloseCRButton ticketId={t.id} number={t.number} onConfirm={(r) => closeCR.call(t.id, r)} className={danger} />}
+        </div>
+      )}
+    </>
   );
 }
 

@@ -23,11 +23,17 @@ import {
 } from "@/app/actions/tickets";
 import { useTranslations } from "next-intl";
 import { useLabels } from "@/i18n/labels";
+import { CancelTicketButton } from "@/components/tickets/CancelTicketButton";
+import { CloseCRButton } from "@/components/tickets/CustomerActionCard";
+import { MandaysButton, ScopeDisputeEscalateButton, ScopeDisputeResolveButton, ScopeDraftButton, ScopeEditButton } from "@/components/tickets/ScopeDialogs";
+import { activeScopeVersion, scopeContentOf } from "@/components/tickets/scope-utils";
 import type { TicketDetail } from "@/server/services/ticket-query";
 
 /**
  * Panel "Tindakan" detail tiket tim (PRD §7.2, §7.4, §7.7 "Diisi oleh"). Tombol hanya tampil bila flag
  * `detail.team.actions` dari server bernilai true - aturan tetap ditegakkan di server.
+ * CR (PRD v1.7 §11.1–11.2): Susun / Ajukan Ruang Lingkup (L2), Edit Ruang Lingkup (L2/L3), Isi Mandays & Jadwal (L3),
+ * Eskalasi Sengketa (L2) & Putuskan Sengketa (L4). Non-CR: Batalkan (§11.5a) & Jawab & Tutup (termasuk Bug).
  */
 type Member = { id: string; name: string; level: string | null };
 const PRIORITIES = ["CRITICAL", "HIGH", "NORMAL"] as const;
@@ -50,6 +56,7 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
 
 export function TeamActionPanel({ detail: t, members }: { detail: TicketDetail; members: Member[] }) {
   const tr = useTranslations("team.panel");
+  const ts = useTranslations("scope.team");
   const tt = useTranslations("team");
   const L = useLabels();
   const app = useApp();
@@ -82,6 +89,10 @@ export function TeamActionPanel({ detail: t, members }: { detail: TicketDetail; 
   const editTeam = a.editFollowUp && !closed;
   const levelLabel = app?.user.level ?? tt("teamFallback");
   const noteDirty = note.trim() !== (t.followUpNote ?? "").trim();
+  // Ruang lingkup: prefill form dari versi terakhir (draft / diajukan) atau Acuan Baseline tiket.
+  const scopeVersion = activeScopeVersion(t.scope);
+  const scopeInitial = scopeContentOf(scopeVersion, t.baselineRef);
+  const anyScope = a.draftScope || a.editScope || a.setMandays || a.escalateDispute || a.resolveDispute;
 
   return (
     <Card id="aksi" className="h-fit shrink-0 p-[18px] max-w-full scroll-mt-[90px]">
@@ -193,7 +204,7 @@ export function TeamActionPanel({ detail: t, members }: { detail: TicketDetail; 
                 icon: c === "BUG" ? BugIcon : FilePenLineIcon,
                 tone: c === "BUG" ? "danger" : "info",
                 title: tr(c === "BUG" ? "decideBugTitle" : "decideCrTitle", { number: t.number }),
-                description: c === "BUG" ? tr("decideBugDesc") : tr("decideCrDesc"),
+                description: c === "BUG" ? tr("decideBugDesc") : ts("decideCrDesc"),
                 reason: { label: tr("baselineLabel"), placeholder: tr("baselinePlaceholder"), min: 0, initial: t.baselineRef ?? "" },
                 confirm: c === "BUG" ? tr("decideBug") : tr("decideCr"),
               }}
@@ -245,6 +256,28 @@ export function TeamActionPanel({ detail: t, members }: { detail: TicketDetail; 
         </div>
       )}
 
+      {/* Ruang lingkup CR (PRD v1.7 §11.1–11.2) */}
+      {anyScope && (
+        <div className="w-full h-fit shrink-0 flex flex-col gap-[8px] items-stretch">
+          <div className="text-[12px] text-ink-2 font-semibold">{ts("section")}</div>
+          {a.draftScope && <ScopeDraftButton ticketId={t.id} status={t.status} initial={scopeInitial} className={BTN_PRIMARY} />}
+          {a.setMandays && <MandaysButton ticketId={t.id} initial={{ mandays: t.scope?.mandays ?? null, scheduleStart: t.scope?.scheduleStart ?? null, scheduleEnd: t.scope?.scheduleEnd ?? null }} className={BTN_PRIMARY} />}
+          {a.resolveDispute && <ScopeDisputeResolveButton ticketId={t.id} number={t.number} className={BTN_PRIMARY} />}
+          {(a.editScope || a.escalateDispute) && (
+            <div className="w-full flex gap-[8px] flex-wrap">
+              {a.editScope && scopeVersion && scopeVersion.status !== "draft" && <ScopeEditButton ticketId={t.id} status={t.status} initial={scopeInitial} className={BTN_GHOST} />}
+              {a.escalateDispute && <ScopeDisputeEscalateButton ticketId={t.id} number={t.number} className={BTN_GHOST} />}
+            </div>
+          )}
+        </div>
+      )}
+
+      {t.actions.cancel && (
+        <div className="w-full h-fit shrink-0 flex gap-[8px] items-start flex-wrap">
+          <CancelTicketButton ticketId={t.id} number={t.number} team className={cn(BTN_GHOST, "text-primary")} />
+        </div>
+      )}
+
       {(t.actions.cancelCR || t.actions.closeCR) && (
         <div className="w-full h-fit shrink-0 flex gap-[8px] items-start flex-wrap">
           {t.actions.cancelCR && (
@@ -264,24 +297,8 @@ export function TeamActionPanel({ detail: t, members }: { detail: TicketDetail; 
               {tr("cancelCr")}
             </ConfirmButton>
           )}
-          {t.actions.closeCR && (
-            <ConfirmButton
-              className={cn(BTN_GHOST, "text-primary")}
-              spec={{
-                icon: CircleStopIcon,
-                tone: "danger",
-                title: tr("closeCrTitle", { number: t.number }),
-                description: tr("closeCrDesc"),
-                reason: { label: tr("reasonLabel"), placeholder: tr("closeCrPlaceholder") },
-                ack: tr("closeCrAck"),
-                confirm: tr("closeCr"),
-              }}
-              onConfirm={(r) => closeCR.call(t.id, r)}
-            >
-              <CircleStopIcon className="size-[14px] shrink-0" />
-              {tr("closeCr")}
-            </ConfirmButton>
-          )}
+          {/* Tutup CR: rincian mandays (developer) · dipotong · dikembalikan dari backend – sama dengan pop-up customer. */}
+          {t.actions.closeCR && <CloseCRButton ticketId={t.id} number={t.number} onConfirm={(r) => closeCR.call(t.id, r)} className={cn(BTN_GHOST, "text-primary")} />}
         </div>
       )}
 
@@ -308,7 +325,7 @@ export function TeamActionPanel({ detail: t, members }: { detail: TicketDetail; 
         </div>
       )}
 
-      {!editTeam && !a.respond && !a.classify && !a.decide && !t.actions.cancelCR && !t.actions.closeCR && <div className="text-[13px] text-ink-2">{closed ? tr("closed") : tr("noAction")}</div>}
+      {!editTeam && !a.respond && !a.classify && !a.decide && !anyScope && !t.actions.cancel && !t.actions.cancelCR && !t.actions.closeCR && <div className="text-[13px] text-ink-2">{closed ? tr("closed") : tr("noAction")}</div>}
     </Card>
   );
 }

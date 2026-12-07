@@ -45,7 +45,7 @@ npx tsx --test tests/i18n.test.ts            # tanpa database, tanpa .env
 
 | File | Database | Cara memanggil kode aplikasi | Isi |
 | --- | --- | --- | --- |
-| [`tests/flows.test.ts`](../tests/flows.test.ts) | `<db>_test` (mis. `pms_test`) | Service langsung (`@/server/services/*`) | Alur bisnis inti: Buat Tiket, visibilitas customer, pencarian, MoU & kredit, Kanban & UAT, Release, RBAC, bahasa notifikasi, mention, notifikasi dibaca |
+| [`tests/flows.test.ts`](../tests/flows.test.ts) | `<db>_test` (mis. `pms_test`) | Service langsung (`@/server/services/*`) | Alur bisnis inti: Buat Tiket & pembatalan tiket, visibilitas customer, pencarian, ruang lingkup CR di tiket & kredit, Kanban & UAT, Release, RBAC, bahasa notifikasi, mention, notifikasi dibaca |
 | [`tests/acceptance.test.ts`](../tests/acceptance.test.ts) | `<db>_acceptance_test` (lihat §2.2) | Service + **Route Handler** + job worker, sesi lewat `setTestViewer()` | Kriteria PRD §16 yang bisa diverifikasi di backend: WA outbox, SLA otomatis, Release, Import, API key & webhook, export, Pengaturan, Audit Log |
 | [`tests/i18n.test.ts`](../tests/i18n.test.ts) | – | Membaca `messages/` dan `src/i18n/system-text.ts` | Paritas katalog `id` ↔ `en` - lihat [10-i18n.md](10-i18n.md) §11 |
 
@@ -64,7 +64,7 @@ Lalu di `before()`:
 1. Konek ke database dasar, `create database "<db>_test"` bila belum ada.
 2. Jalankan migrasi Drizzle dari folder `./drizzle` ke database tes.
 3. `seed()` dari `src/server/db/seed.ts` - **menghapus semua data** lalu mengisi data contoh (akun demo, tiket
-   `C-2612/00xx`, MoU `MOU-2612-0007`, …; lihat [04-database.md](04-database.md)).
+   `C-2612/00xx` di berbagai tahap ruang lingkup CR, …; lihat [04-database.md](04-database.md)).
 4. Muat modul aplikasi secara **dinamis** (`await import("@/server/...")`) - harus setelah `DATABASE_URL`
    diarahkan, karena `src/server/db/index.ts` membaca `process.env.DATABASE_URL` saat modul pertama kali dimuat.
 
@@ -133,7 +133,7 @@ WA outbox.
 | `ticket(number)` | keduanya | Baris `tickets` terbaru dari DB |
 | `lastOutboxId()`, `outboxAfter(id)` | acceptance | Pesan `wa_outbox` yang dibuat setelah titik tertentu |
 | `cardOf(ticketId)` | acceptance | Kartu Kanban + `systemKey` kolom + `terminated` |
-| `ageTimer(ticketId, kind, daysAgo, dueInMinutes)` | acceptance | **"Mesin waktu"**: menulis ulang `startedAt`/`dueAt` timer SLA aktif (`response`, `classify`, `fix`, `mou_sign`, `uat`) |
+| `ageTimer(ticketId, kind, daysAgo, dueInMinutes)` | acceptance | **"Mesin waktu"**: menulis ulang `startedAt`/`dueAt` timer aktif (`response`, `classify`, `fix`, `scope_approval`, `uat`) |
 | `recipients(event, link)` | acceptance | Username penerima notifikasi in-app suatu event |
 | `newTicketInAnalysis(by, input, priority)` | acceptance | Tiket baru → respon L1 → eskalasi (status ANALYSIS) |
 | `readXlsx(res)`, `xlsxFile(headers, rows)` | acceptance | Baca hasil export / buat file import |
@@ -197,19 +197,38 @@ Pengiriman ke WAHA sungguhan tidak diuji otomatis. Webhook diuji dengan server H
 
 | Kelompok PRD §16 | Diuji di | `describe` |
 | --- | --- | --- |
-| Halaman Buat Tiket | flows | "Halaman Buat Tiket (PRD §8, §16)" - deteksi tanpa AI, chips bila tak terdeteksi, nomor `C-YYMM/NNNN`, Hasil yang Diharapkan wajib, batal selama *Diterima* |
-| Tiketing | acceptance, flows | "Tiketing → WA grup", "L2 tetapkan Bug → Kanban To Do", "SLA & tindakan otomatis" (MoU/UAT tidak dijawab), "Visibilitas customer" |
-| Aturan CR | flows | "MoU multi-CR & kredit" - Tutup CR, Batalkan di tahap MoU, Ubah Permintaan |
-| MoU & Release | flows, acceptance | "MoU multi-CR & kredit", "Release multi-tiket", "Publish Release" (+ PDF Release Doc via route) |
+| Halaman Buat Tiket | flows | "Halaman Buat Tiket (PRD §8, §16)" - deteksi tanpa AI, chips bila tak terdeteksi, nomor `C-YYMM/NNNN`, Hasil yang Diharapkan wajib, batal selama *Diterima*, Bug sedang ditinjau bisa dibatalkan dengan alasan oleh pelapor/Approver (§11.5a), Bug Under Development/UAT tidak bisa dibatalkan, CR diarahkan ke Batalkan CR |
+| Tiketing | acceptance, flows | "Tiketing → WA grup", "L2 tetapkan Bug → Kanban To Do", "SLA & tindakan otomatis" (pengingat ruang lingkup berkala tanpa tutup otomatis, UAT tidak dijawab), "Visibilitas customer" |
+| Ruang lingkup CR | flows | "Ruang lingkup CR di tiket & kredit (PRD v1.7 §11.1–11.5, §16)" - lihat rincian di bawah |
+| Aturan CR | flows | "Ruang lingkup CR di tiket & kredit" - Tutup CR (kredit dipotong penuh), Batalkan sebelum Under Development tanpa potongan, Ubah Permintaan |
+| Release | flows, acceptance | "Release multi-tiket", "Publish Release" (+ PDF Release Doc via route) |
 | Import Tiket | acceptance | "Import Tiket (PRD §7.8, §16)" |
 | Kanban | flows, acceptance | "Kanban & UAT", "Kanban: assign kartu → WA japri developer" |
 | Tabel Data | flows, acceptance | "Pencarian tabel" (min. 3 karakter, multi `;`, paste Excel), "Export customer & Laporan Bulanan", "Excel/PDF di semua tabel" |
-| Pengaturan & Bahasa | acceptance, flows | "Pengaturan", "Tab API" (key sekali tampil, 401/403, webhook), "Bahasa notifikasi in-app" |
+| Pengaturan & Bahasa | acceptance, flows | "Pengaturan" (batas UAT & `scopeDraftDays` hanya untuk tahap baru; `scopeReminderDays` dipakai timer pengingat; mandays developer → Under Development tanpa persetujuan customer), "Tab API" (key sekali tampil, 401/403, webhook), "Bahasa notifikasi in-app" |
 | Role & Hak Akses | flows | "Role & Hak Akses", "Visibilitas customer" (Board tertutup untuk customer) |
 | Audit Log | acceptance | "Audit Log" (nilai sebelum → sesudah; hanya-baca diperiksa dengan memindai `src/` untuk `update/delete` `audit_logs`) |
-| Kredit & SLA | flows, acceptance | "MoU multi-CR & kredit", "Publish Release", "Export customer…" (tanpa SLA/Status Respon) |
-| Di luar §16 | flows, acceptance | "Mention di diskusi tiket", "Notifikasi dibaca", "Hapus tiket - soft delete" (PRD §12.6c) |
+| Kredit & SLA | flows, acceptance | "Ruang lingkup CR di tiket & kredit", "Publish Release", "Export customer…" (tanpa SLA/Status Respon) |
+| Di luar §16 | flows, acceptance | "Mention di diskusi tiket", "Notifikasi dibaca", "Hapus tiket - soft delete" (PRD §12.6c; tiket yang sudah punya kartu / ruang lingkup CR / Release ditolak) |
 | Sesi & Mobile, Navigasi & Akun, Sidebar/Responsif/Interaksi | **manual / E2E** (§5–§6) | Login 90 hari, App Links, bottom nav, sidebar Ctrl+B/drawer, lebar 800/1024/1280, `?view=desktop`, dialog alasan ≥ 10, toast 4 detik, Ctrl K |
+
+### 4.1 Tes ruang lingkup CR (PRD v1.7)
+
+`describe("Ruang lingkup CR di tiket & kredit …")` di `flows.test.ts` berjalan berurutan di atas data seed (tes belakangan memakai hasil tes sebelumnya):
+
+| Tes | Yang dibuktikan |
+| --- | --- |
+| draft tidak terlihat customer; Ajukan → kartu Ruang Lingkup | C-2612/0033 (`SCOPE_DRAFTING`): versi `draft` hanya tampil ke tim; `inScope` kosong ditolak; `submitScope` → `SCOPE_WAITING_APPROVAL`, pesan `kind: "scope"` ber-`scopeId` di Diskusi, `actions.approveScope` untuk Approver |
+| hanya PIC tiket / Approver DSSP yang menyetujui | C-2612/0018: PIC lain & tim ditolak; PIC pelapor menyetujui → `SCOPE_APPROVED`; Tersedia & alokasi tidak berubah, belum ada kartu; baris `scope_decisions` (`approve`, versi 1, nama); customer tidak bisa `setMandays` |
+| Batalkan Persetujuan / Minta Revisi; sengketa L4 | Alasan < 10 ditolak; `cancel_approval` → `SCOPE_WAITING_APPROVAL`; `request_revision` → `SCOPE_DRAFTING`; `team.actions.escalateDispute` muncul; `escalateScopeDispute` → `DISPUTE`; L2 tidak bisa memutuskan, L4 `approve` → `SCOPE_APPROVED` |
+| edit tim atas ruang lingkup yang sudah disetujui | Catatan perubahan < 10 ditolak; `editScope` → `reapprove: true`, `SCOPE_WAITING_APPROVAL`, versi `superseded` + `submitted` dengan `editNote` |
+| mandays dari developer, saldo cukup | C-2612/0022: tanggal selesai < mulai ditolak; `setMandays` → `started`, Tersedia tetap, alokasi +3, `IN_DEVELOPMENT`, 1 kartu; `scope.locked`, tombol customer hilang; `decideScope` & `setMandays` ditolak "terkunci"; edit tim tetap boleh tanpa persetujuan ulang (`reapprove: false`) |
+| saldo kurang → Menunggu Kredit | C-2612/0026: mandays > `free` → `waiting_credit`; `topUp` + `processWaitingCredit` → `IN_DEVELOPMENT` |
+| Tutup CR tahap developer | `closePreview` (mandays 3, dipotong 3, dikembalikan 0); `closeCR` memotong Tersedia 3 md, `TERMINATED`, kartu `terminated` |
+| Batalkan sebelum Under Development | C-2612/0035: `closeCR` ditolak, `cancelCR` tanpa potongan → `CANCELLED` |
+| Ubah Permintaan | C-2612/0014: CR baru `ANALYSIS` + `replacesTicketId`; CR lama `TERMINATED` "Diganti dengan …" |
+
+Di `acceptance.test.ts`: "SLA & tindakan otomatis" memajukan timer `scope_approval` 21 hari lewat jatuh tempo, menjalankan `slaTick()` dua kali, lalu memastikan `scope_reminder` terkirim tepat sekali ke PIC + kedua Approver + L2 (berisi link tiket) dan tiket **tidak** ditutup; "Pengaturan" memastikan `scopeDraftDays`/`scopeReminderDays` baru dipakai untuk timer yang dimulai setelahnya dan alur ajukan → setujui → `setMandays(1.5)` berakhir `IN_DEVELOPMENT`; "Audit Log" memeriksa jejak ruang lingkup CR; "Hapus tiket" menolak tiket yang sudah punya ruang lingkup.
 
 ## 5. Type-check
 

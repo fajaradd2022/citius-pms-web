@@ -22,7 +22,7 @@ export async function GET(req: Request, ctx: { params: Promise<{ number: string 
       updatedAt: t.updatedAt,
       closedAt: t.closedAt,
       followUpNote: t.followUpNote,
-      mou: t.mou,
+      scope: t.scope ? { version: t.scope.activeVersion, locked: t.scope.locked, mandays: t.scope.mandays, scheduleStart: t.scope.scheduleStart, scheduleEnd: t.scope.scheduleEnd } : null,
       release: t.release,
       timeline: t.timeline.map((e) => ({ from: e.fromStatus, to: e.toStatus, at: e.createdAt })),
     });

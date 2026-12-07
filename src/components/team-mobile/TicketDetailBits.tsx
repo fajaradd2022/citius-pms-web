@@ -38,7 +38,7 @@ export function ThreadWithFilter({ detail }: { detail: TicketDetail }) {
           {pill("internal", t("internal"))}
         </div>
       </div>
-      <TicketThread detail={shown} audience="team" compact />
+      <TicketThread detail={shown} audience="team" compact showDraft={filter === "all"} />
       {shown.messages.length === 0 && filter !== "all" && <div className="w-full text-center text-[12px] text-ink-3">{filter === "internal" ? t("emptyInternal") : t("emptyCustomer")}</div>}
     </div>
   );

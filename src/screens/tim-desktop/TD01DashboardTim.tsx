@@ -23,7 +23,7 @@ export type TD01Props = {
   canTickets: boolean;
 };
 
-const FLOW: TicketStatus[] = ["NEW", "TRIAGE", "NEED_INFO", "ANALYSIS", "MOU_DRAFTING", "MOU_WAITING_SIGN", "DISPUTE", "WAITING_CREDIT", "IN_DEVELOPMENT", "UAT", "READY_RELEASE"];
+const FLOW: TicketStatus[] = ["NEW", "TRIAGE", "NEED_INFO", "ANALYSIS", "SCOPE_DRAFTING", "SCOPE_WAITING_APPROVAL", "SCOPE_APPROVED", "DISPUTE", "WAITING_CREDIT", "IN_DEVELOPMENT", "UAT", "READY_RELEASE"];
 const KPI_CARD = "flex-1 min-w-[180px] h-fit flex flex-col gap-[8px] p-[18px] items-start bg-surface outline outline-line outline-offset-[-0.5px] rounded-[12px]";
 
 function Kpi({ icon: Icon, label, value, note, noteTone = "text-ink-2", href }: { icon: typeof InboxIcon; label: string; value: React.ReactNode; note: string; noteTone?: string; href?: string }) {
@@ -59,7 +59,8 @@ export default function TD01DashboardTim({ data, extras, now, canTickets }: TD01
   const maxFlow = Math.max(1, ...FLOW.map((s) => counts[s] ?? 0));
   const maxLoad = Math.max(1, ...extras.workload.map((w) => w.activeCards));
   const maxDay = Math.max(1, ...extras.intake14.map((d) => d.cr + d.other));
-  const mou = extras.mouWaitingSign;
+  // Ruang lingkup CR menunggu persetujuan customer - tanpa batas waktu, tampilkan yang tertahan paling lama.
+  const scope = extras.scopeWaiting;
   const ticketHref = (no: string) => `/t-d03?no=${encodeURIComponent(no)}`;
   const nowDate = new Date(now);
   const longDay = nowDate.toLocaleDateString(f.locale === "en" ? "en-GB" : "id-ID", { timeZone: "Asia/Jakarta", weekday: "long", day: "numeric", month: "long", year: "numeric" });
@@ -90,10 +91,10 @@ export default function TD01DashboardTim({ data, extras, now, canTickets }: TD01
           />
           <Kpi
             icon={FilePenLineIcon}
-            label={t("kpi.mouSign")}
-            value={mou.count}
-            note={mou.next ? (mou.next.dueAt ? t("kpi.mouDue", { number: mou.next.number, date: f.date(mou.next.dueAt) }) : mou.next.number) : t("kpi.none")}
-            noteTone={mou.count ? "text-warning-dark" : "text-ink-2"}
+            label={t("kpi.scopeWaiting")}
+            value={scope.count}
+            note={scope.oldest ? (scope.oldest.since ? t("kpi.scopeSince", { number: scope.oldest.number, date: f.date(scope.oldest.since) }) : scope.oldest.number) : t("kpi.none")}
+            noteTone={scope.count ? "text-warning-dark" : "text-ink-2"}
           />
           {credit && (
             <Kpi icon={WalletIcon} label={t("kpi.credit")} value={f.mandays(credit.available)} note={t("kpi.creditNote", { total: f.mandays(credit.total), date: f.date(credit.period.end) })} />

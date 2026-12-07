@@ -1,10 +1,17 @@
 apply plugin: 'com.android.application'
 
 // Citius PMS (PRD §13.2 Opsi A). Properti Gradle (-P… atau android/gradle.properties):
-//   PMS_HOST      host App Links (default pms.citius.id) - harus sama dengan domain web app
+//   PMS_HOST      host App Links - default: host dari server.url hasil `npm run cap:sync`
+//                 (src/main/assets/capacitor.config.json), cadangan pms.fajarsodiq.com
 //   PMS_VERSION   versionName (default 1.0.0), PMS_BUILD versionCode (default 1)
 // Signing release: android/keystore.properties (storeFile, storePassword, keyAlias, keyPassword) - JANGAN di-commit.
-def pmsHost = project.findProperty('PMS_HOST') ?: 'pms.citius.id'
+def syncedConfig = file('src/main/assets/capacitor.config.json')
+def syncedHost = null
+if (syncedConfig.exists()) {
+    def url = new groovy.json.JsonSlurper().parse(syncedConfig)?.server?.url
+    if (url) syncedHost = new URI(url as String).host
+}
+def pmsHost = project.findProperty('PMS_HOST') ?: (syncedHost ?: 'pms.fajarsodiq.com')
 def keystoreProps = new Properties()
 def keystoreFile = rootProject.file('keystore.properties')
 if (keystoreFile.exists()) keystoreFile.withInputStream { keystoreProps.load(it) }

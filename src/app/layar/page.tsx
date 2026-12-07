@@ -5,7 +5,7 @@ import { GROUP_LABEL, SCREENS, type ScreenGroup } from "@/lib/screens";
 
 const ORDER: ScreenGroup[] = ["cd", "td", "cm", "tm", "sa", "pp"];
 
-/** Galeri 101 layar mockup - hanya untuk pengembangan (tidak tersedia di production). */
+/** Galeri 91 layar mockup - hanya untuk pengembangan (tidak tersedia di production). */
 export default function Home() {
   if (process.env.NODE_ENV === "production") notFound();
   return (

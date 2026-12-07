@@ -5,11 +5,8 @@
   "workHours": {
     "info": "Working hours & holidays are used to calculate all SLAs (working hours / WD). Changes apply to stages started after saving."
   },
-  "mou": {
-    "info": "The signer rule uses the TOTAL MoU mandays (all CR items)."
-  },
   "credit": {
-    "info": "The credit balance is checked against the MoU total. MoU mandays stay counted in the available balance until the release is published."
+    "info": "The credit balance is checked when the developer sets the CR mandays (CR ALLOCATION). Mandays stay counted in the available balance until the release is published."
   },
   "ticket": {
     "info": "Keywords are used to guess the request type on the New Ticket page. Customers can still change it on the Summary Card."

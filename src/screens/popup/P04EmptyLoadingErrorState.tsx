@@ -151,7 +151,7 @@ export default function P04EmptyLoadingErrorState() {
             </div>
             <div className="flex-1 h-fit flex flex-col gap-[6px] items-start">
               <div className="text-[17px] leading-[23px] w-full text-ink font-bold">Tinggalkan halaman?</div>
-              <div className="text-[14px] leading-[21px] w-full text-ink-2 font-normal">Perubahan pada MoU belum disimpan dan akan hilang.</div>
+              <div className="text-[14px] leading-[21px] w-full text-ink-2 font-normal">Perubahan pada ruang lingkup belum disimpan dan akan hilang.</div>
             </div>
           </div>
           <div className="w-full h-fit shrink-0 flex gap-[10px] justify-end items-start">

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BadgeCheckIcon, CalendarDaysIcon, CircleCheckIcon, EyeIcon, FileTextIcon, WalletIcon } from "lucide-react";
+import { BadgeCheckIcon, CalendarDaysIcon, CircleCheckIcon, EyeIcon, WalletIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { DesktopTopbar } from "@/components/layout/DesktopTopbar";
 import { Card } from "@/components/ui/card";
@@ -44,10 +44,9 @@ const KIND_TONE: Record<LedgerRow["kind"], PillTone> = {
 };
 
 
-/** Referensi → tautan dokumen (MoU / tiket / rilis) bila dikenali. */
-function refTarget(ref: string | null): { href: string; pdf?: string } | null {
+/** Referensi (nomor tiket CR) → tautan detail tiket bila dikenali. */
+function refTarget(ref: string | null): { href: string } | null {
   if (!ref) return null;
-  if (/^MOU-\d{4}-\d+$/.test(ref)) return { href: `/t-d07?no=${encodeURIComponent(ref)}`, pdf: `/api/mous/${encodeURIComponent(ref)}/pdf` };
   if (/^C-\d{4}\/\d+$/.test(ref)) return { href: `/t-d03?no=${encodeURIComponent(ref)}` };
   return null;
 }
@@ -115,7 +114,6 @@ export default function TD08KreditMandaysLedger(p: TD08Props) {
         aksi: target ? (
           <span className="flex items-center gap-[4px]">
             <ActionIcon href={target.href} label={t("viewRef", { ref: row.reference ?? "" })} icon={EyeIcon} className={ICON_TONE.view} />
-            {target.pdf && <ActionIcon href={target.pdf} label={t("pdf")} icon={FileTextIcon} className={ICON_TONE.doc} external />}
           </span>
         ) : null,
       },

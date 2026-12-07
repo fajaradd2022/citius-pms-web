@@ -126,7 +126,7 @@ const PUBLIC = [/^\/login/, /^\/api\/auth\//, /^\/api\/v1\//, /^\/api\/docs/, /^
 export default function proxy(req: NextRequest) {
   if (PUBLIC.some((r) => r.test(pathname))) return NextResponse.next();
   // Link WA di browser Android (bukan APK) → tawaran install dulu (PRD §10.5)
-  if (/^\/(t|mou)\//.test(pathname) && /Android/i.test(ua) && !ua.includes("CitiusPMS-App") && !req.cookies.get("pms-browser-ok")) { /* redirect /c-m12?next=… */ }
+  if (/^\/t\//.test(pathname) && /Android/i.test(ua) && !ua.includes("CitiusPMS-App") && !req.cookies.get("pms-browser-ok")) { /* redirect /c-m12?next=… */ }
   if (getSessionCookie(req, { cookiePrefix: "pms" })) return NextResponse.next();
   if (pathname.startsWith("/api/")) return NextResponse.json({ error: "Silakan masuk terlebih dahulu." }, { status: 401 });
   // selain itu → /login?next=<path>
@@ -137,7 +137,7 @@ export default function proxy(req: NextRequest) {
 |---|---|
 | `/login`, `/api/auth/*`, `/download/*`, `/.well-known/*`, `/c-m12` (tawaran install APK), `/c-m13` (tanpa koneksi) | Publik |
 | `/api/v1/*`, `/api/docs` | Publik di proxy; `/api/v1` diautentikasi **API key** di Route Handler (§7) |
-| `/t/*`, `/mou/*` dari browser Android (bukan APK) | Ke `/c-m12?next=…` dulu kecuali cookie `pms-browser-ok` ada |
+| `/t/*` dari browser Android (bukan APK) | Ke `/c-m12?next=…` dulu kecuali cookie `pms-browser-ok` ada |
 | `/api/*` lain tanpa cookie | `401` JSON |
 | Halaman lain tanpa cookie | Redirect ke `/login?next=…` |
 
@@ -169,7 +169,7 @@ export const getViewer = cache(async (): Promise<Viewer | null> => {
 | `requireViewer()` | Server Action & Route Handler | lempar `UnauthorizedError` (401) |
 | `requireAccess(feature, perm = "view")` | Pintasan `requireViewer` + `requirePermission` | 401 / 403 |
 
-`cache()` hanya men-dedupe dalam satu render; di Server Action/Route Handler pengecekan dijalankan ulang setiap panggilan. IP & user-agent dari header ikut dibawa `Viewer` agar tercatat di Audit Log dan jejak tanda tangan MoU.
+`cache()` hanya men-dedupe dalam satu render; di Server Action/Route Handler pengecekan dijalankan ulang setiap panggilan. IP & user-agent dari header ikut dibawa `Viewer` agar tercatat di Audit Log dan jejak keputusan ruang lingkup CR (`scope_decisions`).
 
 ---
 
@@ -219,7 +219,7 @@ export function canSeeTicket(v: Viewer, t: Pick<TicketRow, "orgId" | "reporterId
 
 Tiket yang tidak boleh dilihat dilaporkan sebagai **404** (`NotFoundError`), bukan 403, agar keberadaannya tidak bocor. Scope `own` juga dipakai Board (`assertCardScope`: L3 hanya mengubah kartu yang ia di-assign atau buat).
 
-Selain matriks, service juga menegakkan **aturan pihak** yang tidak bisa diubah lewat matriks, mis. `requireTeam(v)` di aksi L1–L4, `signMou` hanya customer, `uatAccept/uatReject` hanya customer, komentar internal (`internal: true`) ditolak untuk customer.
+Selain matriks, service juga menegakkan **aturan pihak** yang tidak bisa diubah lewat matriks, mis. `requireTeam(v)` di aksi L1–L4, `decideScope` hanya customer yang merupakan PIC tiket atau Approver organisasi tiket (`mayDecideScope`), penyusunan/edit/mandays ruang lingkup hanya tim, `uatAccept/uatReject` hanya customer, komentar internal (`internal: true`) ditolak untuk customer.
 
 ---
 
@@ -237,7 +237,7 @@ Izin: `view`, `create`, `update`, `delete`, `approve`, `export` (label UI: Lihat
 | `classification` | Klasifikasi & Analisis | Operasional | view, update, approve | approve = tetapkan klasifikasi final |
 | `board` | Board Kanban | Operasional | view, create, update, delete | |
 | `my_tasks` | Tugas Saya | Operasional | view, update | |
-| `mou` | MoU | Dokumen & Kredit | view, create, update, delete, approve, export | approve = tanda tangan MoU |
+| `scope` | Ruang Lingkup CR (di tiket) | Dokumen & Kredit | view, create, update, approve, export | create = susun & ajukan ruang lingkup; update = edit ruang lingkup · isi mandays & jadwal; approve = setujui / minta revisi / batalkan persetujuan (customer) · putuskan sengketa (L4). Menggantikan fitur `mou` (migrasi `0003` memindahkan baris `role_permissions`) |
 | `credit` | Kredit Mandays | Dokumen & Kredit | view, create, export | create = top-up manual |
 | `release` | Release | Dokumen & Kredit | view, create, update, delete, approve, export | approve = Publish Rilis |
 | `reports` | Laporan | Dokumen & Kredit | view, export | |
@@ -261,7 +261,7 @@ Kode `row("LBU", "org")`: L=view, B=create, U=update, H=delete, S=approve, E=exp
 | classification | — | — | L U | L U S | L U | L S | semua |
 | board | — | — | L | L B U H | L B U (own) | L | semua |
 | my_tasks | — | — | L U (own) | L U (own) | L U (own) | — | semua |
-| mou | L S (org) | L S (org) | L | L B U E | L U | L S | semua |
+| scope | L S (org) | L S (org) | L | L B U E | L U | L S | semua |
 | credit | — | L E (org) | L | L E | — | L E | semua |
 | release | L E (org) | L E (org) | L | L B U S E | L | L | semua |
 | reports | — | L E (org) | L E | L E | — | L E | semua |
@@ -320,7 +320,7 @@ export async function requireScreen(code: string): Promise<Viewer> {
 
 1. Belum login → `/login?next=/<kode>`.
 2. Prefix kode menentukan pihak: `C-*` customer, `T-*` tim (vendor), `SA-*` Super Admin.
-3. `SCREEN_FEATURE` memetakan kode layar → fitur yang wajib punya izin Lihat (mis. `"T-D04": "board"`, `"C-D05": "mou"`, `"SA-M16": "audit_log"`).
+3. `SCREEN_FEATURE` memetakan kode layar → fitur yang wajib punya izin Lihat (mis. `"T-D04": "board"`, `"T-D08": "credit"`, `"SA-M16": "audit_log"`).
 4. Gagal → redirect ke beranda masing-masing (`homeFor`), bukan halaman error (PRD §5.1 "akses langsung lewat URL ditolak").
 
 `homeFor(v, mobile)`: customer → `/c-m02` / `/c-d01`; Super Admin mobile → `/sa-m00`; tim mobile → `/t-m14` (bila punya dashboard) atau `/t-m01`; tim desktop → `/t-d01`, `/t-d06`, atau `/t-d02`.
@@ -342,7 +342,7 @@ Dua mekanisme:
    // src/app/(mobile)/sa-m04/page.tsx
    <Screen modules={modules} canCreate={can(v, "md_modules", "create")} canUpdate={can(v, "md_modules", "update")} canDelete={can(v, "md_modules", "delete")} />
    ```
-   Banyak service juga mengembalikan objek `can` / `actions` yang sudah memperhitungkan status + izin, mis. `getMou().can.sign/edit/send/…`, `getRelease().can.publish`, `getTicketDetail().actions` dan `.team.actions`, `getBoard().canCreate/canUpdate/canDelete`. UI cukup membaca flag tersebut — jangan menduplikasi aturan status di komponen.
+   Banyak service juga mengembalikan objek `can` / `actions` yang sudah memperhitungkan status + izin, mis. `getTicketDetail().actions.approveScope/requestScopeRevision/cancelScopeApproval` dan `.team.actions.draftScope/editScope/setMandays/…`, `getRelease().can.publish`, `getTicketDetail().actions` dan `.team.actions`, `getBoard().canCreate/canUpdate/canDelete`. UI cukup membaca flag tersebut — jangan menduplikasi aturan status di komponen.
 
 2. **`useCan()` di client** (`src/components/app/app-context.tsx`):
    ```ts

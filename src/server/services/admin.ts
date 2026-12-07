@@ -243,11 +243,11 @@ export async function deleteRole(v: Viewer, roleId: number) {
 /** Seed / pemulihan: tulis role bawaan + matriks default bila belum ada. */
 export async function ensureSystemRoles(tx: Tx) {
   const META: Record<SystemRoleKey, { name: string; description: string; orgType: "customer" | "vendor" }> = {
-    pic: { name: "PIC DSSP", description: "Pelapor: buat tiket, UAT, sign MoU ≤ batas mandays", orgType: "customer" },
-    approver: { name: "Approver DSSP", description: "Semua hak PIC + sign MoU > batas mandays, lihat kredit & laporan bulanan", orgType: "customer" },
+    pic: { name: "PIC DSSP", description: "Pelapor: buat tiket, UAT, setujui ruang lingkup CR tiketnya", orgType: "customer" },
+    approver: { name: "Approver DSSP", description: "Semua hak PIC + setujui ruang lingkup CR organisasi, lihat kredit & laporan bulanan", orgType: "customer" },
     l1: { name: "L1 – Operation", description: "Terima tiket, prioritas, klasifikasi awal, jawab pertanyaan", orgType: "vendor" },
-    l2: { name: "L2 – Project Supervisor", description: "Analisis vs Baseline, Bug/CR, MoU, board, release", orgType: "vendor" },
-    l3: { name: "L3 – Developer", description: "Kerjakan kartu, mandays & jadwal MoU", orgType: "vendor" },
+    l2: { name: "L2 – Project Supervisor", description: "Analisis vs Baseline, Bug/CR, ruang lingkup CR, board, release", orgType: "vendor" },
+    l3: { name: "L3 – Developer", description: "Kerjakan kartu, mandays & jadwal CR", orgType: "vendor" },
     l4: { name: "L4 – Management", description: "Putuskan sengketa, lihat semua dashboard", orgType: "vendor" },
     super_admin: { name: "Super Admin", description: "Semua izin (terkunci)", orgType: "vendor" },
   };

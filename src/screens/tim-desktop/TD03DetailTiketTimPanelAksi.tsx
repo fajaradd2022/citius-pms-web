@@ -11,6 +11,8 @@ import { ClassificationPill, useColumnName, useSlaText } from "@/components/team
 import { TeamActionPanel } from "@/components/team/TeamActionPanel";
 import { AnalysisEditor, BaselineEditor } from "@/components/team/TeamFieldEditor";
 import { ThreadWithFilter } from "@/components/team/ThreadWithFilter";
+import { ScopeStatusChip } from "@/components/tickets/ScopeCard";
+import { SCOPE_ANCHOR, activeScopeVersion, scopeChip } from "@/components/tickets/scope-utils";
 import { useFmt } from "@/i18n/format";
 import { useLabels } from "@/i18n/labels";
 import { useSystemText } from "@/i18n/system-text";
@@ -64,6 +66,7 @@ export default function TD03DetailTiketTimPanelAksi({ detail: t, timers, members
     : null;
   const audit = [...t.timeline].reverse().slice(0, 6);
   const closed = ["CLOSED", "CANCELLED", "TERMINATED"].includes(t.status);
+  const scopeVersion = activeScopeVersion(t.scope);
 
   return (
     <>
@@ -164,16 +167,26 @@ export default function TD03DetailTiketTimPanelAksi({ detail: t, timers, members
                   <span className="text-[13px] text-ink-3 font-semibold whitespace-nowrap">{tr("links.noCard")}</span>
                 )}
               </LinkRow>
-              <LinkRow label={tr("links.mou")}>
-                {t.mou ? (
-                  <Link href={`/mou/${t.mou.number}`} className="text-[13px] text-primary font-semibold whitespace-nowrap hover:underline">
-                    {t.mou.number}
-                    {t.mou.mandays ? ` · ${f.mandays(t.mou.mandays)}` : ""}
-                  </Link>
-                ) : (
-                  <span className="text-[13px] text-ink-3 font-semibold whitespace-nowrap">—</span>
-                )}
-              </LinkRow>
+              {isCR && (
+                <LinkRow label={tr("links.scope")}>
+                  {t.scope && scopeVersion ? (
+                    <a href={`#${SCOPE_ANCHOR}`} className="flex items-center gap-[6px] text-[13px] text-primary font-semibold whitespace-nowrap hover:underline">
+                      {tr("links.scopeVersion", { version: scopeVersion.version })}
+                      <ScopeStatusChip chip={scopeChip(t.scope, scopeVersion)} />
+                    </a>
+                  ) : (
+                    <span className="text-[13px] text-ink-3 font-semibold whitespace-nowrap">{tr("links.noScope")}</span>
+                  )}
+                </LinkRow>
+              )}
+              {t.scope?.mandays != null && (
+                <LinkRow label={tr("links.mandays")}>
+                  <span className="text-[13px] text-ink font-semibold text-right">
+                    {f.mandays(t.scope.mandays)}
+                    {t.scope.scheduleStart && t.scope.scheduleEnd ? ` · ${f.longDate(t.scope.scheduleStart)} – ${f.longDate(t.scope.scheduleEnd)}` : ""}
+                  </span>
+                </LinkRow>
+              )}
               {t.release && (
                 <LinkRow label={tr("links.release")}>
                   <span className="text-[13px] text-ink font-semibold whitespace-nowrap">{t.release.version}</span>

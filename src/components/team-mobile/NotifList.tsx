@@ -29,8 +29,8 @@ export type NotifRow = { id: number; event: string; title: string; body: string;
 
 const ICON: { test: RegExp; icon: LucideIcon; bg: string; fg: string }[] = [
   { test: /^card_assigned/, icon: UserPlusIcon, bg: "bg-purple-tint", fg: "text-[#5B21B6]" },
-  { test: /^(sla_|card_due|uat_reminder|mou_sign_reminder)/, icon: AlarmClockIcon, bg: "bg-warning-tint", fg: "text-warning-dark" },
-  { test: /^(mou_|dispute)/, icon: FileCheckIcon, bg: "bg-info-tint", fg: "text-info-dark" },
+  { test: /^(sla_|card_due|uat_reminder|scope_reminder)/, icon: AlarmClockIcon, bg: "bg-warning-tint", fg: "text-warning-dark" },
+  { test: /^scope_/, icon: FileCheckIcon, bg: "bg-info-tint", fg: "text-info-dark" },
   { test: /^(ticket_uat|ticket_confirm|ticket_closed)/, icon: ClipboardCheckIcon, bg: "bg-success-tint", fg: "text-success-dark" },
   { test: /^ticket_mention$/, icon: AtSignIcon, bg: "bg-primary-tint", fg: "text-primary-hover" },
   { test: /^(ticket_reply|card_comment|need_info)/, icon: MessageSquareIcon, bg: "bg-[#FFEDD5]", fg: "text-[#9A3412]" },

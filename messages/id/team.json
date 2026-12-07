@@ -83,7 +83,7 @@
     "decideBugTitle": "Tetapkan {number} sebagai Bug?",
     "decideCrTitle": "Tetapkan {number} sebagai CR?",
     "decideBugDesc": "Status menjadi Under Development dan kartu Kanban dibuat otomatis di To Do.",
-    "decideCrDesc": "Status menjadi penyusunan MoU (MOU_DRAFTING) dan timer penyusunan MoU dimulai.",
+    "decideCrDesc": "Status menjadi Menyiapkan Ruang Lingkup (SCOPE_DRAFTING) dan timer penyusunan ruang lingkup dimulai.",
     "baselineLabel": "Acuan Baseline / CR",
     "baselinePlaceholder": "Mis. Baseline v1.0 – SLP §3.2",
     "decideBug": "Tetapkan Bug",
@@ -104,10 +104,6 @@
     "reasonLabel": "Alasan",
     "cancelCrPlaceholder": "Alasan pembatalan CR…",
     "cancelCr": "Batalkan CR",
-    "closeCrTitle": "Tutup (hentikan) CR {number}?",
-    "closeCrDesc": "Pengerjaan dihentikan; kartu dipindah ke Done dengan label Dihentikan dan kredit terpakai dipotong sesuai progres.",
-    "closeCrPlaceholder": "Alasan penghentian CR…",
-    "closeCrAck": "Saya paham CR yang dihentikan tidak bisa dilanjutkan.",
     "closeCr": "Tutup CR",
     "sideIssue": "Gangguan sisi DSSP",
     "sideIssueHint": "Gangguan sisi DSSP (SLA dihentikan)",
@@ -146,7 +142,6 @@
     "detail": "Detail",
     "followUp": "Tindak lanjut",
     "analysis": "Analisis Developer",
-    "mou": "MoU {number}",
     "cancelIcon": "Batalkan",
     "cancelTitle": "Batalkan tiket {number}?",
     "cancelDesc": "Tiket yang dibatalkan tidak diproses lagi. Pelapor mendapat notifikasi.",
@@ -156,17 +151,14 @@
     "cancelled": "Tiket dibatalkan",
     "deleteIcon": "Hapus",
     "deleteTitle": "Hapus tiket {number}?",
-    "deleteDesc": "Tiket disembunyikan dari semua daftar & laporan (soft delete) dan tercatat di Audit Log. Hanya untuk tiket duplikat / data uji yang belum masuk Kanban, MoU, atau Release.",
+    "deleteDesc": "Tiket disembunyikan dari semua daftar & laporan (soft delete) dan tercatat di Audit Log. Hanya untuk tiket duplikat / data uji yang belum masuk Kanban, ruang lingkup CR, atau Release.",
     "deleteLabel": "Alasan penghapusan",
     "deletePlaceholder": "Mis. duplikat dari C-2612/0031 / data uji coba…",
     "deleteConfirm": "Hapus Tiket",
     "deleted": "Tiket dihapus",
     "deletedDesc": "Tercatat di Audit Log.",
-    "mouCreated": "MoU {number} dibuat",
     "selected": "{count} tiket dipilih",
     "selectedCr": "{count} tiket CR dipilih",
-    "mouOnly": "Hanya tiket CR berstatus MOU_DRAFTING yang belum punya MoU",
-    "createMou": "Buat MoU dari terpilih",
     "createRelease": "Buat Release dari terpilih",
     "clearSelection": "Batal pilih",
     "selectAll": "Pilih semua di halaman ini",
@@ -191,7 +183,6 @@
       "pj": "Penanggung Jawab",
       "durasi": "Durasi",
       "sla": "SLA",
-      "mou": "No. MoU",
       "release": "No. Release",
       "mandays": "Mandays",
       "pelapor": "Pelapor",
@@ -204,8 +195,7 @@
     "exportName": "Tugas Saya",
     "kind": {
       "card": "Board",
-      "ticket": "Tiket",
-      "mou": "MoU"
+      "ticket": "Tiket"
     },
     "state": {
       "breached": "Terlambat",
@@ -232,13 +222,10 @@
       "respond": "Respon awal",
       "classify": "Klasifikasi / jawab",
       "analysis": "Analisis vs Baseline",
-      "mouScope": "Susun ruang lingkup MoU",
-      "mouMandays": "Isi mandays & jadwal MoU",
+      "scope": "Susun ruang lingkup CR",
+      "mandays": "Isi mandays & jadwal",
       "dispute": "Putuskan sengketa",
-      "card": "Kerjakan kartu",
-      "reviewMou": "Tinjau MoU"
-    },
-    "mouRejected": "MoU {number} tidak disetujui",
-    "mouRejectedHint": "Revisi atau eskalasi ke L4"
+      "card": "Kerjakan kartu"
+    }
   }
 }

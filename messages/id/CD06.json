@@ -21,7 +21,6 @@
   "reportedAt": "Tgl / Jam Lapor",
   "readySince": "Siap UAT sejak",
   "uatDue": "Batas UAT",
-  "mou": "No. MoU",
   "credit": "Potong kredit",
   "creditYes": "Ya ({mandays}, saat rilis)",
   "creditNo": "Tidak",

@@ -9,7 +9,7 @@
   "language": "Bahasa / Language",
   "languageHint": "Applies to the app interface and the WhatsApp messages you receive.",
   "notif": "WhatsApp Notifications",
-  "notifHint": "Mandatory notifications (MoU, UAT) are always sent and can't be turned off.",
+  "notifHint": "Mandatory notifications (CR scope, UAT) are always sent and can't be turned off.",
   "security": "Security · Change password",
   "sessions": "Active login sessions",
   "sessionsHint": "You stay signed in for 90 days while the app is in use. No need to log in again and again.",

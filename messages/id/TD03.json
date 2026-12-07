@@ -25,7 +25,10 @@
     "title": "Tautan",
     "card": "Kartu Kanban",
     "noCard": "— (belum ada)",
-    "mou": "No. MoU",
+    "scope": "Ruang Lingkup",
+    "scopeVersion": "v{version}",
+    "noScope": "— (belum diajukan)",
+    "mandays": "Mandays & jadwal",
     "release": "Release",
     "baseline": "Acuan Baseline",
     "legacy": "No. Tiket Lama"

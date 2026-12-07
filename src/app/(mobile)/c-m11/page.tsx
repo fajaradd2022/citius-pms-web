@@ -22,13 +22,12 @@ function ago(d: Date, now: Date, t: T, justNow: string) {
   return fmtDate(d);
 }
 
-/** Link WA (`/t/…`, `/mou/…`, `/rilis/…`) → layar mobile customer langsung (tanpa tawaran install app). */
+/** Link WA (`/t/…`, `/rilis/…`) → layar mobile customer langsung (tanpa tawaran install app). */
 function screenHref(link: string | null): string | null {
   if (!link) return null;
   const path = link.replace(/^https?:\/\/[^/]+/, "");
   let m: RegExpMatchArray | null;
   if ((m = path.match(/^\/t\/([^/?#]+)/))) return `/c-m07?no=${encodeURIComponent(ticketFromSlug(decodeURIComponent(m[1])))}`;
-  if ((m = path.match(/^\/mou\/([^/?#]+)/))) return `/c-m08?no=${encodeURIComponent(decodeURIComponent(m[1]))}`;
   if ((m = path.match(/^\/rilis\/([^/?#]+)/))) return `/c-m16?v=${encodeURIComponent(decodeURIComponent(m[1]))}`;
   if (path.startsWith("/tiket")) return "/c-m06";
   return path.startsWith("/") ? path : null;

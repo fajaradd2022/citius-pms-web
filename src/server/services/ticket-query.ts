@@ -5,7 +5,9 @@ import type { TicketStatus } from "@/server/db/schema";
 import { can, isCustomer, requirePermission, scopeOf, type Viewer } from "@/server/access";
 import { NotFoundError } from "@/server/errors";
 import { activeTimers, slaBadge, type SlaBadge } from "@/server/services/sla";
-import { canSeeTicket } from "@/server/services/tickets";
+import { CR_CANCELLABLE, CR_CLOSABLE } from "@/server/services/cr";
+import { SCOPE_TEAM_EDITABLE, mayDecideScope, scopeView } from "@/server/services/scope";
+import { canSeeTicket, cancellableAsTicket, mayAnswer, mayCancelTicket } from "@/server/services/tickets";
 import { loadCalendar, workMinutesBetween } from "@/server/work-calendar";
 import { TICKET_STATUS } from "@/lib/ticket-status";
 
@@ -19,7 +21,9 @@ export type TicketView = (typeof TICKET_VIEWS)[number];
 
 const CLOSED: TicketStatus[] = ["CLOSED"];
 const CANCELLED: TicketStatus[] = ["CANCELLED", "TERMINATED"];
-const AWAITS_CUSTOMER: TicketStatus[] = ["NEED_INFO", "MOU_WAITING_SIGN", "UAT"];
+const AWAITS_CUSTOMER: TicketStatus[] = ["NEED_INFO", "SCOPE_WAITING_APPROVAL", "UAT"];
+/** Status yang menunggu tindakan tim (filter "Butuh tindakan" Inbox). */
+const AWAITS_TEAM: TicketStatus[] = ["NEW", "TRIAGE", "ANALYSIS", "SCOPE_DRAFTING", "SCOPE_APPROVED", "DISPUTE"];
 
 export type TicketQuery = {
   view?: TicketView;
@@ -74,7 +78,7 @@ function viewCondition(view: TicketView | undefined, v: Viewer): SQL | undefined
     case "active":
       return sql`${schema.tickets.status} not in ('CLOSED','CANCELLED','TERMINATED')`;
     case "action":
-      return isCustomer(v) ? inArray(schema.tickets.status, AWAITS_CUSTOMER) : inArray(schema.tickets.status, ["NEW", "TRIAGE", "ANALYSIS", "MOU_DRAFTING", "DISPUTE"]);
+      return isCustomer(v) ? inArray(schema.tickets.status, AWAITS_CUSTOMER) : inArray(schema.tickets.status, AWAITS_TEAM);
     case "closed":
       return inArray(schema.tickets.status, CLOSED);
     case "cancelled":
@@ -137,7 +141,7 @@ export async function listTickets(v: Viewer, query: TicketQuery = {}) {
   const page = Math.max(query.page ?? 1, 1);
   const dir = query.dir === "asc" ? asc : desc;
   const awaitsFirst = isCustomer(v)
-    ? sql`case when ${schema.tickets.status} in ('NEED_INFO','MOU_WAITING_SIGN','UAT') then 0 else 1 end`
+    ? sql`case when ${schema.tickets.status} in ('NEED_INFO','SCOPE_WAITING_APPROVAL','UAT') then 0 else 1 end`
     : sql`case when ${schema.tickets.status} = 'NEW' then 0 else 1 end`;
   const order = query.sort ? [dir(SORT_COLUMNS[query.sort]), desc(schema.tickets.id)] : [asc(awaitsFirst), desc(schema.tickets.reportedAt), desc(schema.tickets.id)];
 
@@ -172,8 +176,7 @@ export async function listTickets(v: Viewer, query: TicketQuery = {}) {
       assigneeName: assignee.name,
       closedAt: schema.tickets.closedAt,
       attachments: sql<number>`(select count(*)::int from ${schema.attachments} a where a.owner_type = 'ticket' and a.owner_id = ${outer("tickets")})`,
-      mouNumber: sql<string | null>`(select m.number from ${schema.mouItems} mi join ${schema.mous} m on m.id = mi.mou_id where mi.ticket_id = ${outer("tickets")} and mi.removed_at is null limit 1)`,
-      mandays: sql<string | null>`(select mi.mandays from ${schema.mouItems} mi where mi.ticket_id = ${outer("tickets")} and mi.removed_at is null limit 1)`,
+      mandays: schema.tickets.mandays,
       releaseVersion: sql<string | null>`(select r.version from ${schema.releaseItems} ri join ${schema.releases} r on r.id = ri.release_id where ri.ticket_id = ${outer("tickets")} limit 1)`,
     })
     .from(schema.tickets)
@@ -225,14 +228,13 @@ export async function listTickets(v: Viewer, query: TicketQuery = {}) {
       urgency: r.urgency,
       reporterId: r.reporterId,
       reporterName: r.reporterName,
-      mouNumber: r.mouNumber,
       mandays: r.mandays,
       releaseVersion: r.releaseVersion,
       legacyNumber: r.legacyNumber,
     };
     if (!team) return { ...common, team: null };
     const ts = timers.filter((t) => t.ticketId === r.id);
-    const primary = ts.find((t) => t.kind === "response") ?? ts.find((t) => t.kind === "fix") ?? ts.find((t) => t.kind === "classify") ?? ts.find((t) => t.kind === "mou_draft") ?? null;
+    const primary = ts.find((t) => t.kind === "response") ?? ts.find((t) => t.kind === "fix") ?? ts.find((t) => t.kind === "classify") ?? ts.find((t) => t.kind === "scope_draft") ?? null;
     return {
       ...common,
       team: {
@@ -256,7 +258,7 @@ export async function listTickets(v: Viewer, query: TicketQuery = {}) {
 export async function countTicketViews(v: Viewer) {
   requirePermission(v, "tickets", "view");
   const base = scopeCondition(v);
-  const awaits = isCustomer(v) ? `'NEED_INFO','MOU_WAITING_SIGN','UAT'` : `'NEW','TRIAGE','ANALYSIS','MOU_DRAFTING','DISPUTE'`;
+  const awaits = (isCustomer(v) ? AWAITS_CUSTOMER : AWAITS_TEAM).map((s) => `'${s}'`).join(",");
   const [r] = await db
     .select({
       active: sql<number>`count(*) filter (where ${schema.tickets.status} not in ('CLOSED','CANCELLED','TERMINATED'))::int`,
@@ -281,12 +283,12 @@ export async function getTicketDetail(v: Viewer, number: string) {
   if (!t || !canSeeTicket(v, t)) throw new NotFoundError(`Tiket ${number} tidak ditemukan.`);
   const team = !isCustomer(v);
 
-  const [mod, rep, asg, msgs, events, atts, card, mouItem, release, confirmTimer, replaced, replacedBy] = await Promise.all([
+  const [mod, rep, asg, msgs, events, atts, card, release, confirmTimer, replaced, replacedBy] = await Promise.all([
     db.select({ name: schema.modules.name }).from(schema.modules).where(eq(schema.modules.id, t.moduleId)),
     t.reporterId ? db.select({ id: schema.users.id, name: schema.users.name, wa: schema.users.waNumber, jobTitle: schema.users.jobTitle }).from(schema.users).where(eq(schema.users.id, t.reporterId)) : Promise.resolve([]),
     t.assigneeId ? db.select({ id: schema.users.id, name: schema.users.name }).from(schema.users).where(eq(schema.users.id, t.assigneeId)) : Promise.resolve([]),
     db
-      .select({ id: schema.ticketMessages.id, body: schema.ticketMessages.body, isInternal: schema.ticketMessages.isInternal, kind: schema.ticketMessages.kind, createdAt: schema.ticketMessages.createdAt, authorId: schema.ticketMessages.authorId, authorName: schema.users.name, authorOrgId: schema.users.orgId })
+      .select({ id: schema.ticketMessages.id, body: schema.ticketMessages.body, isInternal: schema.ticketMessages.isInternal, kind: schema.ticketMessages.kind, scopeId: schema.ticketMessages.scopeId, createdAt: schema.ticketMessages.createdAt, authorId: schema.ticketMessages.authorId, authorName: schema.users.name, authorOrgId: schema.users.orgId })
       .from(schema.ticketMessages)
       .leftJoin(schema.users, eq(schema.users.id, schema.ticketMessages.authorId))
       .where(and(eq(schema.ticketMessages.ticketId, t.id), team ? undefined : eq(schema.ticketMessages.isInternal, false)))
@@ -299,7 +301,6 @@ export async function getTicketDetail(v: Viewer, number: string) {
       .orderBy(asc(schema.ticketEvents.createdAt), asc(schema.ticketEvents.id)),
     db.select().from(schema.attachments).where(or(and(eq(schema.attachments.ownerType, "ticket"), eq(schema.attachments.ownerId, t.id)), and(eq(schema.attachments.ownerType, "message"), sql`${schema.attachments.ownerId} in (select id from ${schema.ticketMessages} where ticket_id = ${t.id}${team ? sql`` : sql` and is_internal = false`})`))),
     team ? db.select({ id: schema.cards.id, column: schema.boardColumns.name }).from(schema.cards).innerJoin(schema.boardColumns, eq(schema.boardColumns.id, schema.cards.columnId)).where(eq(schema.cards.ticketId, t.id)) : Promise.resolve([]),
-    db.select({ id: schema.mouItems.id, mandays: schema.mouItems.mandays, mouNumber: schema.mous.number, mouStatus: schema.mous.status, signerRole: schema.mous.signerRole, scheduleEnd: schema.mouItems.scheduleEnd }).from(schema.mouItems).innerJoin(schema.mous, eq(schema.mous.id, schema.mouItems.mouId)).where(and(eq(schema.mouItems.ticketId, t.id), isNull(schema.mouItems.removedAt))),
     db.select({ version: schema.releases.version, status: schema.releases.status }).from(schema.releaseItems).innerJoin(schema.releases, eq(schema.releases.id, schema.releaseItems.releaseId)).where(eq(schema.releaseItems.ticketId, t.id)),
     db.select().from(schema.slaTimers).where(and(eq(schema.slaTimers.ticketId, t.id), eq(schema.slaTimers.kind, "confirm"), isNull(schema.slaTimers.completedAt))),
     t.replacesTicketId ? db.select({ number: schema.tickets.number }).from(schema.tickets).where(eq(schema.tickets.id, t.replacesTicketId)) : Promise.resolve([]),
@@ -317,18 +318,24 @@ export async function getTicketDetail(v: Viewer, number: string) {
   const isReporter = t.reporterId === v.id;
   const isCR = t.classification === "CR";
   const status = t.status as Exclude<TicketStatus, "DRAFT">;
-  // Aksi customer sesuai aturan (PRD §7.6 no. 3, §11.5).
+  const crChanger = isCR && can(v, "tickets", "update") && (team ? can(v, "classification", "approve") : true);
+  const decider = isCR && mayDecideScope(v, t);
+  const scope = isCR ? await scopeView(v, t) : null;
+  // Aksi customer sesuai aturan (PRD §7.6 no. 3, §11.2, §11.5, §11.5a).
   const customerActions = {
     edit: (isReporter || team) && (status === "NEW" || status === "NEED_INFO") && can(v, "tickets", "update"),
-    cancel: (isReporter || team) && status === "NEW" && can(v, "tickets", "update"),
-    cancelCR: isCR && ["ANALYSIS", "MOU_DRAFTING", "MOU_WAITING_SIGN", "DISPUTE", "WAITING_CREDIT"].includes(status) && can(v, "tickets", "update") && (team ? can(v, "classification", "approve") : true),
-    closeCR: isCR && ["IN_DEVELOPMENT", "UAT", "READY_RELEASE"].includes(status) && can(v, "tickets", "update") && (team ? can(v, "classification", "approve") : true),
-    changeRequest: isCR && ["IN_DEVELOPMENT", "UAT", "READY_RELEASE"].includes(status) && can(v, "tickets", "update") && (team ? can(v, "classification", "approve") : true),
+    // Batalkan Tiket: Diterima, Pertanyaan/Data Master belum selesai, Bug sebelum Under Development (§11.5a).
+    cancel: cancellableAsTicket(t) && mayCancelTicket(v, t),
+    cancelCR: crChanger && CR_CANCELLABLE.includes(status),
+    closeCR: crChanger && CR_CLOSABLE.includes(status),
+    changeRequest: crChanger && CR_CLOSABLE.includes(status),
     reply: !["CLOSED", "CANCELLED", "TERMINATED"].includes(status),
     uat: !team && status === "UAT",
     confirm: !team && confirmTimer.length > 0,
-    // MoU > batas mandays hanya ditandatangani Approver (PRD §11.1).
-    signMou: !team && status === "MOU_WAITING_SIGN" && can(v, "mou", "approve") && (mouItem[0]?.signerRole !== "approver" || v.roleKey === "approver"),
+    // Ruang lingkup: hanya PIC tiket / Approver DSSP & hanya sebelum Under Development (§11.2).
+    approveScope: decider && status === "SCOPE_WAITING_APPROVAL" && scope?.versions.at(-1)?.status === "submitted",
+    requestScopeRevision: decider && (status === "SCOPE_WAITING_APPROVAL" || status === "SCOPE_APPROVED" || status === "WAITING_CREDIT"),
+    cancelScopeApproval: decider && (status === "SCOPE_APPROVED" || status === "WAITING_CREDIT"),
   };
 
   let teamPanel = null;
@@ -351,11 +358,18 @@ export async function getTicketDetail(v: Viewer, number: string) {
         classify: can(v, "classification", "update") || can(v, "classification", "approve"),
         requestInfo: can(v, "tickets", "update") && ["NEW", "TRIAGE", "ANALYSIS"].includes(status),
         escalate: can(v, "classification", "update") && status === "TRIAGE",
-        answer: can(v, "tickets", "update") && (status === "TRIAGE" || status === "ANALYSIS") && (t.classification === "QUESTION" || t.classification === "DATA_MASTER"),
+        // Jawab & Tutup: Pertanyaan/Data Master, atau Bug Under Development / UAT yang sudah normal (§11.5a).
+        answer: mayAnswer(v, t) && confirmTimer.length === 0,
         decide: can(v, "classification", "approve") && status === "ANALYSIS",
         editBaseline: can(v, "classification", "approve"),
         editAnalysis: can(v, "classification", "update"),
         editFollowUp: can(v, "tickets", "update"),
+        // Ruang lingkup CR (§11.1–11.2): susun & ajukan (L2), edit lewat Diskusi (L2/L3), mandays & jadwal (L3), sengketa (L2 → L4).
+        draftScope: isCR && status === "SCOPE_DRAFTING" && can(v, "scope", "create"),
+        editScope: isCR && SCOPE_TEAM_EDITABLE.includes(status) && (can(v, "scope", "update") || can(v, "scope", "create")),
+        setMandays: isCR && (status === "SCOPE_APPROVED" || status === "WAITING_CREDIT") && can(v, "scope", "update"),
+        escalateDispute: isCR && (status === "SCOPE_DRAFTING" || status === "SCOPE_WAITING_APPROVAL") && can(v, "scope", "create") && !!scope?.decisions.some((d) => d.decision === "request_revision"),
+        resolveDispute: isCR && status === "DISPUTE" && can(v, "scope", "approve"),
       },
     };
   }
@@ -383,7 +397,7 @@ export async function getTicketDetail(v: Viewer, number: string) {
     reporter: rep[0] ? { id: rep[0].id, name: rep[0].name, jobTitle: rep[0].jobTitle } : { id: null, name: t.reporterName ?? "—", jobTitle: "" },
     assignee: team ? (asg[0] ?? null) : null,
     legacyNumber: t.legacyNumber,
-    mou: mouItem[0] ? { number: mouItem[0].mouNumber, status: mouItem[0].mouStatus, mandays: mouItem[0].mandays, scheduleEnd: mouItem[0].scheduleEnd } : null,
+    scope,
     release: release[0] ?? null,
     replaces: replaced[0]?.number ?? null,
     replacedBy: replacedBy[0]?.number ?? null,
@@ -393,6 +407,7 @@ export async function getTicketDetail(v: Viewer, number: string) {
       body: m.body,
       kind: m.kind,
       isInternal: m.isInternal,
+      scopeId: m.scopeId,
       createdAt: m.createdAt.toISOString(),
       author: m.authorId ? (m.authorName ?? "—") : "Sistem",
       mine: m.authorId === v.id,

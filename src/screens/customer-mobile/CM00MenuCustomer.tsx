@@ -17,7 +17,7 @@ import type { ActionItem } from "@/server/services/customer-mobile-extra";
  * Di layar lain menu yang sama dibuka langsung dari tombol ⋮ (`MoreMenuButton`).
  */
 const KIND = {
-  mou: { icon: FilePenLineIcon },
+  scope: { icon: FilePenLineIcon },
   info: { icon: MessageCircleIcon },
   uat: { icon: BadgeCheckIcon },
 } as const;
@@ -56,10 +56,10 @@ export default function CM00MenuCustomer({ today, firstName, actions, active }: 
                 </div>
                 <div className="flex-1 h-fit flex flex-col gap-[2px] items-start min-w-0">
                   <div className="text-[11px] text-warning-dark font-bold whitespace-nowrap">{t(`kind.${a.kind}`)}</div>
-                  <div className="text-[14px] text-ink font-semibold truncate max-w-full">{a.mou ? t("mouTitle", { count: a.mou.itemCount, mandays: a.mou.mandays }) : a.title}</div>
+                  <div className="text-[14px] text-ink font-semibold truncate max-w-full">{a.title}</div>
                   <div className="text-[11px] text-ink-2 font-normal whitespace-nowrap">{a.number}</div>
                 </div>
-                <div className={buttonClass("primary", "sm")}>{a.kind === "mou" && !a.canSign ? t("view") : t(`cta.${a.kind}`)}</div>
+                <div className={buttonClass("primary", "sm")}>{a.kind === "scope" && !a.canApprove ? t("view") : t(`cta.${a.kind}`)}</div>
               </Link>
             );
           })}

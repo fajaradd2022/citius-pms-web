@@ -16,6 +16,8 @@ import { ThreadWithFilter } from "@/components/team-mobile/TicketDetailBits";
 import { SlaCard, primarySla, useSlaText } from "@/components/team-mobile/TicketSla";
 import { ActionsLabel, DeveloperAnalysisCard, TicketActionsProvider, TicketActionsTrigger, type Member } from "@/components/team-mobile/TicketTeamActions";
 import { ClassChip, PriorityChip, waHref } from "@/components/team-mobile/TicketBits";
+import { ScopeStatusChip } from "@/components/tickets/ScopeCard";
+import { SCOPE_ANCHOR, activeScopeVersion, scopeChip } from "@/components/tickets/scope-utils";
 import type { TicketDetail } from "@/server/services/ticket-query";
 import type { SlaProgress } from "@/server/services/team-mobile-extra";
 
@@ -39,6 +41,7 @@ export default function TM17DetailTiketDiskusiProgres({ detail: t, members, sla,
   const wa = waHref(team.reporterWa, tt.waText(t.reporter.name, t.number, t.title));
   const files = t.attachments.filter((a) => a.ownerType === "ticket");
   const short = (iso: string) => f.dateTime(iso).replace(/-\d{4} /, " ");
+  const scopeVersion = activeScopeVersion(t.scope);
   return (
     <TicketActionsProvider
       t={t}
@@ -114,12 +117,18 @@ export default function TM17DetailTiketDiskusiProgres({ detail: t, members, sla,
               {t.expectedResult && <Row label={tr("expected")}>{t.expectedResult}</Row>}
               {t.baselineRef && <Row label={tr("baseline")}>{t.baselineRef}</Row>}
               {t.followUpNote && <Row label={tr("followUp")}>{sys(t.followUpNote)}</Row>}
-              {t.mou && (
-                <Row label={tr("mou")}>
-                  <Link href={`/t-m15?no=${encodeURIComponent(t.mou.number)}`} className="text-primary">
-                    {t.mou.number}
-                  </Link>
-                  {t.mou.mandays != null ? ` · ${f.mandays(t.mou.mandays)}` : ""}
+              {scopeVersion && t.scope && (
+                <Row label={tr("scope")}>
+                  <a href={`#${SCOPE_ANCHOR}`} className="inline-flex flex-wrap items-center gap-[6px] text-primary">
+                    {tr("scopeVersion", { version: scopeVersion.version })}
+                    <ScopeStatusChip chip={scopeChip(t.scope, scopeVersion)} />
+                  </a>
+                </Row>
+              )}
+              {t.scope?.mandays != null && (
+                <Row label={tr("mandays")}>
+                  {f.mandays(t.scope.mandays)}
+                  {t.scope.scheduleStart && t.scope.scheduleEnd ? ` · ${f.longDate(t.scope.scheduleStart)} – ${f.longDate(t.scope.scheduleEnd)}` : ""}
                 </Row>
               )}
               {team.card && (

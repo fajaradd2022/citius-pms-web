@@ -48,9 +48,10 @@ export async function readAttachment(v: Viewer, id: number) {
     ok = !!t && canSeeTicket(v, t) && (!m.internal || !isCustomer(v));
   } else if (!ok && (a.ownerType === "card" || a.ownerType === "import")) {
     ok = !isCustomer(v);
-  } else if (!ok && a.ownerType === "mou") {
-    const [mou] = await db.select({ orgId: schema.mous.orgId }).from(schema.mous).where(eq(schema.mous.id, a.ownerId));
-    ok = !!mou && (!isCustomer(v) || mou.orgId === v.orgId);
+  } else if (!ok && a.ownerType === "scope") {
+    const [s] = await db.select({ ticketId: schema.ticketScopes.ticketId }).from(schema.ticketScopes).where(eq(schema.ticketScopes.id, a.ownerId));
+    const [t] = s ? await db.select().from(schema.tickets).where(eq(schema.tickets.id, s.ticketId)) : [];
+    ok = !!t && canSeeTicket(v, t);
   }
   if (!ok) throw new NotFoundError("Lampiran tidak ditemukan.");
   const abs = path.join(/*turbopackIgnore: true*/ root(), a.fileUrl);

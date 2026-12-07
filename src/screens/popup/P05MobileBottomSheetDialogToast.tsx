@@ -1,4 +1,4 @@
-import { BanIcon, BatteryFullIcon, CalendarIcon, CheckIcon, CircleCheckIcon, CopyIcon, EyeIcon, InfoIcon, MessageSquareIcon, PencilIcon, Share2Icon, SignalIcon, SignatureIcon, WifiIcon, XIcon } from "lucide-react";
+import { BanIcon, BatteryFullIcon, CalendarIcon, CheckIcon, CircleCheckIcon, CopyIcon, EyeIcon, InfoIcon, MessageSquareIcon, PencilIcon, Share2Icon, SignalIcon, WifiIcon, XIcon } from "lucide-react";
 import { BackButton } from "@/components/BackButton";
 import { ChoiceGroup } from "@/components/ui/controls";
 
@@ -190,10 +190,10 @@ export default function P05MobileBottomSheetDialogToast() {
           <div className="w-[390px] h-[844px] absolute left-0 top-0 flex p-[20px] justify-center items-center bg-ink/50 z-2">
             <div className="flex-1 h-fit flex flex-col gap-[14px] p-[24px] items-center bg-surface rounded-[20px]">
               <div className="size-[56px] shrink-0 flex justify-center items-center bg-success-tint rounded-full">
-                <SignatureIcon className="size-[26px] shrink-0 text-success-dark" />
+                <CheckIcon className="size-[26px] shrink-0 text-success-dark" />
               </div>
-              <div className="text-[18px] text-ink font-bold whitespace-nowrap">Setujui MOU-2612-0007?</div>
-              <div className="text-[14px] leading-[21px] w-full text-ink-2 font-normal text-center">6 mandays dialokasikan ke MoU ini. Kredit baru dipotong saat rilis (tersedia 28 md).</div>
+              <div className="text-[18px] text-ink font-bold whitespace-nowrap">Setujui ruang lingkup v2?</div>
+              <div className="text-[14px] leading-[21px] w-full text-ink-2 font-normal text-center">Developer lalu menentukan mandays & jadwal dan pengerjaan dimulai otomatis. Sebelum Under Development Anda masih bisa membatalkan persetujuan.</div>
               <div className="w-full h-fit shrink-0 flex flex-col gap-[8px] pt-[6px] items-start">
                 <button type="button" className="w-full h-[48px] shrink-0 flex gap-[8px] py-[10px] px-[16px] justify-center items-center bg-success rounded-[10px] text-left">
                   <CheckIcon className="size-[16px] shrink-0 text-white" />

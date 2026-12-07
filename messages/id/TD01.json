@@ -10,8 +10,8 @@
     "pendingOk": "Semua dalam SLA",
     "breached": "SLA terlewat",
     "none": "Tidak ada",
-    "mouSign": "MoU menunggu sign",
-    "mouDue": "{number} · batas {date}",
+    "scopeWaiting": "Ruang lingkup menunggu customer",
+    "scopeSince": "{number} · tertahan sejak {date}",
     "credit": "Kredit tersedia",
     "creditNote": "dari {total} · s.d. {date}"
   },

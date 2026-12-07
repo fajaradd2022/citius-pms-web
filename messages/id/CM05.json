@@ -5,7 +5,7 @@
   "steps": {
     "received": "Diterima",
     "reviewing": "Sedang Ditinjau",
-    "mou": "Penawaran (MoU) jika perubahan",
+    "scope": "Ruang lingkup disetujui (bila perubahan)",
     "answered": "Dijawab tim",
     "fixed": "Diperbaiki tim"
   },

@@ -27,7 +27,6 @@ export type ReleaseLine = {
   title: string;
   module: string;
   classification: string | null;
-  mouNumber: string | null;
   mandays: number | null;
   note: string;
 };
@@ -102,7 +101,7 @@ export function ReleaseEditor({
   const bugs = chosen.filter((l) => l.classification !== "CR").length;
   const visible = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return q.length < 3 ? lines : lines.filter((l) => `${l.number} ${l.title} ${l.module} ${l.mouNumber ?? ""}`.toLowerCase().includes(q));
+    return q.length < 3 ? lines : lines.filter((l) => `${l.number} ${l.title} ${l.module}`.toLowerCase().includes(q));
   }, [lines, query]);
   const valid = version.trim().length > 0 && summary.trim().length > 0 && chosen.length > 0;
 
@@ -222,14 +221,13 @@ export function ReleaseEditor({
             </label>
           </div>
           <div className="w-full overflow-x-auto">
-            <div role="table" aria-label={t("tableLabel")} className="w-full min-w-[1080px]">
+            <div role="table" aria-label={t("tableLabel")} className="w-full min-w-[940px]">
               <div role="row" className="-my-[0.5px] flex h-[41px] w-full items-start border-y border-line bg-canvas">
                 <div className="flex h-full w-[44px] shrink-0 items-center px-[12px]">{canEdit && <Box on={allOn} label={t("selectAll")} onClick={() => setSelected(allOn ? new Set() : new Set(lines.map((l) => l.ticketId)))} />}</div>
                 {[
                   [t("cols.number"), "w-[118px] shrink-0"],
                   [t("cols.title"), "flex-1 min-w-0"],
                   [t("cols.kind"), "w-[100px] shrink-0"],
-                  [t("cols.mou"), "w-[140px] shrink-0"],
                   [t("cols.md"), "w-[90px] shrink-0"],
                   [t("cols.note"), "w-[320px] shrink-0"],
                 ].map(([l, w]) => (
@@ -259,7 +257,6 @@ export function ReleaseEditor({
                     <div className="flex w-[100px] shrink-0 items-center px-[12px]">
                       <KindPill c={l.classification} />
                     </div>
-                    <div className="flex w-[140px] shrink-0 items-center px-[12px] text-[13px] text-ink">{l.mouNumber ?? "—"}</div>
                     <div className={`flex w-[90px] shrink-0 items-center px-[12px] text-[13px] text-ink ${l.mandays != null ? "font-bold" : ""}`}>{l.mandays != null ? t("md", { value: fmtMd(l.mandays) }) : "—"}</div>
                     <div className="flex w-[320px] shrink-0 items-center px-[12px] py-[8px]">
                       {editableNote ? (

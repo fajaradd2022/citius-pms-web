@@ -9,7 +9,7 @@
   "donePct": "{pct}% dari tiket masuk",
   "needAction": "Perlu tindakan Anda",
   "awaiting": {
-    "mou": "{count} MoU",
+    "scope": "{count} Ruang lingkup",
     "uat": "{count} UAT",
     "info": "{count} Butuh info"
   },

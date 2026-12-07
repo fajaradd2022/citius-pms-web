@@ -12,11 +12,10 @@ const TASK_ACTIONS: Record<string, string> = {
   "Respon awal": "respond",
   "Klasifikasi / jawab": "classify",
   "Analisis vs Baseline": "analyze",
-  "Susun ruang lingkup MoU": "mouScope",
-  "Isi mandays & jadwal MoU": "mouMandays",
+  "Susun ruang lingkup CR": "scope",
+  "Isi mandays & jadwal": "mandays",
   "Putuskan sengketa": "dispute",
   "Kerjakan kartu": "card",
-  "Tinjau MoU": "reviewMou",
 };
 
 export function useTeamText() {
@@ -59,12 +58,8 @@ export function useTeamText() {
       },
       /** Teks tugas dari `myTasks()` → katalog (selain yang dikenal tampil apa adanya). */
       taskAction: (a: string) => (TASK_ACTIONS[a] ? t(`task.${TASK_ACTIONS[a]}`) : a),
-      taskTitle: (task: Pick<TaskItem, "kind" | "title">) => {
-        const m = task.kind === "mou" ? task.title.match(/^MoU (\S+) tidak disetujui$/) : null;
-        return m ? t("task.mouRejected", { number: m[1] }) : task.title;
-      },
+      taskTitle: (task: Pick<TaskItem, "kind" | "title">) => task.title,
       taskSubtitle: (s: string) => {
-        if (s === "Revisi atau eskalasi ke L4") return t("task.mouRejectedSub");
         const [a, b] = s.split(" · ");
         return b ? `${a} · ${column(b)}` : s;
       },

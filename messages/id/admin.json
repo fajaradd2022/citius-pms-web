@@ -39,7 +39,6 @@
     "settings": {
       "sla": "SLA",
       "workHours": "Jam Kerja",
-      "mou": "MoU",
       "credit": "Kredit",
       "ticket": "Tiket",
       "whatsapp": "WhatsApp",
@@ -99,11 +98,11 @@
         "responseMinutes": "Respon awal",
         "responseReminderMinutes": "Reminder respon awal",
         "classifyDays": "Klasifikasi",
-        "mouDraftDays": "Penyusunan MoU",
-        "mouSignDays": "Batas tanda tangan MoU",
+        "scopeDraftDays": "Penyusunan ruang lingkup CR",
+        "scopeReminderEnabled": "Pengingat ruang lingkup",
         "uatDays": "Batas UAT",
         "confirmDays": "Konfirmasi Pertanyaan",
-        "mouSignReminders": "Reminder tanda tangan MoU",
+        "scopeReminderDays": "Interval pengingat ruang lingkup",
         "uatReminders": "Reminder UAT",
         "bugFix": {
           "CRITICAL": "Target Bug Kritis",
@@ -116,10 +115,6 @@
         "days": "Hari kerja",
         "start": "Jam mulai kerja",
         "end": "Jam selesai kerja"
-      },
-      "mou": {
-        "picMaxMandays": "Batas mandays PIC",
-        "terms": "Syarat & ketentuan MoU"
       },
       "credit": {
         "initialMandays": "Saldo awal kredit",
@@ -173,14 +168,16 @@
     "classifyHint": "Lewat → WA ke L2",
     "classifyInput": "Klasifikasi (HK)",
     "classifyUnit": "Satuan klasifikasi",
-    "mouDraft": "Penyusunan MoU",
-    "mouDraftHint": "Sejak MOU_DRAFTING · H-1 WA ke L2 & L3",
-    "mouDraftInput": "Penyusunan MoU (HK)",
-    "mouDraftUnit": "Satuan penyusunan MoU",
-    "mouSign": "Batas tanda tangan MoU",
-    "mouSignInput": "Batas tanda tangan MoU (HK)",
-    "mouSignUnit": "Satuan batas tanda tangan",
-    "mouSignAction": "Tindakan bila lewat batas tanda tangan",
+    "scopeDraft": "Penyusunan ruang lingkup CR",
+    "scopeDraftHint": "Sejak CR ditetapkan · H-1 WA ke L2, lewat → L4",
+    "scopeDraftInput": "Penyusunan ruang lingkup CR (HK)",
+    "scopeDraftUnit": "Satuan penyusunan ruang lingkup",
+    "scopeReminder": "Pengingat ruang lingkup belum disepakati",
+    "scopeReminderHint": "Tanpa batas waktu persetujuan · WA ke customer setiap {n} HK selama belum disetujui",
+    "scopeReminderOff": "Nonaktif · tanpa batas waktu persetujuan, CR tetap menunggu customer",
+    "scopeReminderEnabled": "Aktifkan pengingat ruang lingkup",
+    "scopeReminderInput": "Interval pengingat ruang lingkup (HK)",
+    "scopeReminderUnit": "Satuan interval pengingat",
     "reminderHint": "Reminder {list}",
     "actionClose": "Tiket ditutup",
     "actionAccept": "Dianggap OK",
@@ -194,8 +191,6 @@
     "confirmAction": "Tindakan bila lewat batas konfirmasi",
     "reminders": "Jadwal reminder",
     "remindersHint": "Hari kerja setelah tahap dimulai, dipisah koma (mis. 3, 4 = H+3 dan H+4).",
-    "mouSignReminders": "Reminder tanda tangan MoU",
-    "mouSignRemindersHint": "Ke penandatangan MoU (PIC / Approver)",
     "uatReminders": "Reminder UAT",
     "uatRemindersHint": "Ke pelapor tiket",
     "bugFix": "Target perbaikan Bug per prioritas",
@@ -248,20 +243,6 @@
     "name": "Nama hari libur",
     "namePlaceholder": "Contoh: Hari Raya Natal / Cuti bersama Natal",
     "nameHint": "Awali dengan “Cuti bersama” untuk menandai cuti bersama."
-  },
-  "mou": {
-    "signers": "Penandatangan MoU",
-    "picMax": "Batas mandays tanda tangan PIC",
-    "picMaxHint": "Total MoU ≤ batas → PIC tiket DSSP. Di atas batas → Approver DSSP.",
-    "aboveLimit": "Penandatangan di atas batas",
-    "aboveLimitHint": "Aturan tetap (PRD §5.1).",
-    "approver": "Approver DSSP",
-    "document": "Dokumen MoU",
-    "numberFormat": "Format nomor MoU",
-    "numberFormatHint": "Dibuat otomatis oleh sistem, mis. MOU-2612-0007.",
-    "terms": "Syarat & ketentuan default",
-    "termsHint": "Disisipkan otomatis di setiap MoU baru (MoU yang sudah ada tidak berubah).",
-    "termsBody": "Isi syarat"
   },
   "credit": {
     "balance": "Saldo & periode",
@@ -492,11 +473,12 @@
     "ticket_mention": "Disebut (mention) di diskusi tiket",
     "ticket_confirm": "Tiket dijawab, mohon konfirmasi",
     "escalate_l2": "Eskalasi ke L2",
-    "mou_mandays_request": "Permintaan bobot mandays MoU",
-    "mou_ready_sign": "MoU siap ditandatangani",
-    "mou_sign_reminder": "Reminder tanda tangan MoU",
-    "mou_decided": "MoU ditandatangani / ditolak",
-    "dispute": "Sengketa ke L4",
+    "scope_submitted": "Ruang lingkup CR menunggu persetujuan",
+    "scope_reminder": "Pengingat mingguan ruang lingkup",
+    "scope_decided": "Ruang lingkup disetujui / minta revisi / persetujuan dibatalkan",
+    "scope_edited": "Ruang lingkup diedit tim Citius",
+    "scope_mandays_request": "Ruang lingkup disetujui → tentukan mandays & jadwal",
+    "scope_dispute": "Sengketa ruang lingkup / klasifikasi",
     "card_assigned": "Kartu di-assign ke developer",
     "card_comment": "Komentar pada kartu",
     "card_due": "Due date kartu H-1 / lewat",
@@ -509,6 +491,7 @@
     "release_published": "Release dipublish",
     "import_done": "Import tiket selesai",
     "cr_changed": "CR dibatalkan / dihentikan / diganti",
+    "ticket_cancelled": "Tiket dibatalkan (Pertanyaan / Data Master / Bug)",
     "wa_test": "Kirim tes nomor WA"
   },
   "templates": {
@@ -594,8 +577,10 @@
       "classification": {
         "approve": "Tetapkan klasifikasi final"
       },
-      "mou": {
-        "approve": "Tanda tangan MoU"
+      "scope": {
+        "create": "Susun & ajukan ruang lingkup",
+        "update": "Edit ruang lingkup · isi mandays & jadwal",
+        "approve": "Setujui / minta revisi / batalkan persetujuan (customer) · putuskan sengketa (L4)"
       },
       "credit": {
         "create": "Top-up manual"
@@ -625,11 +610,11 @@
   "systemRoles": {
     "pic": {
       "name": "PIC DSSP",
-      "description": "Pelapor: buat tiket, UAT, sign MoU ≤ batas mandays"
+      "description": "Pelapor: buat tiket, UAT, setujui ruang lingkup CR tiketnya"
     },
     "approver": {
       "name": "Approver DSSP",
-      "description": "Semua hak PIC + sign MoU > batas mandays, lihat kredit & laporan bulanan"
+      "description": "Semua hak PIC + setujui ruang lingkup CR organisasi, lihat kredit & laporan bulanan"
     },
     "l1": {
       "name": "L1 – Operation",
@@ -637,11 +622,11 @@
     },
     "l2": {
       "name": "L2 – Project Supervisor",
-      "description": "Analisis vs Baseline, Bug/CR, MoU, board, release"
+      "description": "Analisis vs Baseline, Bug/CR, ruang lingkup CR, board, release"
     },
     "l3": {
       "name": "L3 – Developer",
-      "description": "Kerjakan kartu, mandays & jadwal MoU"
+      "description": "Kerjakan kartu, mandays & jadwal CR"
     },
     "l4": {
       "name": "L4 – Management",

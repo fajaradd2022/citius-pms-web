@@ -15,7 +15,7 @@
     "available": "Available",
     "availableNote": "{pct}% of balance"
   },
-  "allocated": "{allocated} md is allocated to ongoing MoUs (still counted as Available until consumed) · free balance for new MoUs {free} md.",
+  "allocated": "{allocated} md is allocated to ongoing CRs (still counted as Available until consumed) · free balance for new CRs {free} md.",
   "cols": {
     "date": "Date",
     "kind": "Type",
@@ -32,7 +32,6 @@
   "neutralNote": "{md} md (balance unchanged)",
   "neutralNoteWith": "{note} · {md} md (balance unchanged)",
   "viewRef": "View {ref}",
-  "pdf": "MoU PDF",
   "tableLabel": "Credit ledger",
   "empty": "No credit transactions yet."
 }

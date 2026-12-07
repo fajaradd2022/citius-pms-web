@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { CheckIcon, EyeIcon, FilePenLineIcon, FileTextIcon, LightbulbIcon, MinusIcon, PaperclipIcon, PencilIcon, RocketIcon, Trash2Icon, XCircleIcon, type LucideIcon } from "lucide-react";
+import { CheckIcon, EyeIcon, LightbulbIcon, MinusIcon, PaperclipIcon, PencilIcon, RocketIcon, Trash2Icon, XCircleIcon, type LucideIcon } from "lucide-react";
 import { TableToolbar } from "@/components/data-table/TableToolbar";
 import { SortHeader } from "@/components/data-table/SortHeader";
 import { TicketStatusBadge } from "@/components/TicketStatusBadge";
@@ -11,7 +11,6 @@ import { ConfirmButton } from "@/components/app/confirm-dialog";
 import { Button } from "@/components/ui/button";
 import { useAction } from "@/components/app/use-action";
 import { cancelTicketAction, deleteTicketAction } from "@/app/actions/tickets";
-import { createMouAction } from "@/app/actions/work";
 import { useTranslations } from "next-intl";
 import { ClassificationPill, ResponseStatusPill, SlaPill } from "@/components/team/ui";
 import { TeamImportButton } from "@/components/team/TeamImportButton";
@@ -23,7 +22,7 @@ import type { TicketListItem } from "@/server/services/ticket-query";
 
 /**
  * Tabel Inbox Tiket tim (PRD §7.7): 15 kolom (Tgl & Jam Lapor digabung dalam satu sel) termasuk Status Respon &
- * Analisis Developer; kolom opsional tersembunyi default; centang baris → aksi massal (MoU / Release).
+ * Analisis Developer; kolom opsional tersembunyi default; centang baris → aksi massal (Release).
  */
 type Row = TicketListItem;
 type Column = { key: string; exportKey?: string; width: number; sort?: string; optional?: boolean; render: (t: Row) => React.ReactNode };
@@ -68,11 +67,11 @@ function Tick({ state, label, onClick }: { state: boolean | "mixed"; label: stri
   );
 }
 
-export type TeamTablePerms = { canExport: boolean; canMou: boolean; canRelease: boolean; canCancel: boolean; canDelete: boolean; canAnalysis: boolean; canImport: boolean };
+export type TeamTablePerms = { canExport: boolean; canRelease: boolean; canCancel: boolean; canDelete: boolean; canAnalysis: boolean; canImport: boolean };
 
-/** Tiket yang belum masuk Kanban/MoU/Release - boleh dihapus (soft delete); server memeriksa ulang. */
-const deletable = (t: { status: string; mouNumber: string | null; releaseVersion: string | null }) =>
-  !t.mouNumber && !t.releaseVersion && !["IN_DEVELOPMENT", "UAT", "READY_RELEASE", "MOU_WAITING_SIGN", "WAITING_CREDIT"].includes(t.status);
+/** Tiket yang belum masuk Kanban / ruang lingkup CR / Release - boleh dihapus (soft delete); server memeriksa ulang. */
+const deletable = (t: { status: string; releaseVersion: string | null }) =>
+  !t.releaseVersion && !["IN_DEVELOPMENT", "UAT", "READY_RELEASE", "SCOPE_WAITING_APPROVAL", "SCOPE_APPROVED", "DISPUTE", "WAITING_CREDIT"].includes(t.status);
 
 export function TeamTicketTable({ rows, total, notFound, perms, exportView }: { rows: Row[]; total: number; notFound: string[]; perms: TeamTablePerms; exportView?: string }) {
   const router = useRouter();
@@ -86,13 +85,6 @@ export function TeamTicketTable({ rows, total, notFound, perms, exportView }: { 
   const [selected, setSelected] = useState<Set<number>>(new Set());
   const cancel = useAction(cancelTicketAction, { success: tr("cancelled") });
   const remove = useAction(deleteTicketAction, { success: tr("deleted"), description: tr("deletedDesc") });
-  const mou = useAction(createMouAction, {
-    success: (d) => tr("mouCreated", { number: d.number }),
-    onSuccess: (d) => {
-      setSelected(new Set());
-      router.push(`/mou/${d.number}`);
-    },
-  });
 
   const COLUMNS: Column[] = [
     {
@@ -183,7 +175,6 @@ export function TeamTicketTable({ rows, total, notFound, perms, exportView }: { 
     { key: "pj", exportKey: "assignee", width: 150, optional: true, render: (t) => <Clamp>{t.team ? `${t.team.currentLevel}${t.team.assigneeName ? ` · ${t.team.assigneeName}` : ""}` : null}</Clamp> },
     { key: "durasi", width: 110, optional: true, render: (t) => <span className="text-[12px] text-ink-2">{t.team ? f.minutes(t.team.ageMinutes) : "—"}</span> },
     { key: "sla", width: 150, optional: true, render: (t) => (t.team?.sla ? <SlaPill sla={t.team.sla} withLabel /> : <span className="text-[12px] text-ink-3">—</span>) },
-    { key: "mou", exportKey: "mouNumber", width: 130, optional: true, render: (t) => <Clamp>{t.mouNumber}</Clamp> },
     { key: "release", exportKey: "releaseVersion", width: 100, optional: true, render: (t) => <Clamp>{t.releaseVersion}</Clamp> },
     { key: "mandays", exportKey: "mandays", width: 90, optional: true, render: (t) => <span className="text-[13px] text-ink">{f.mandays(t.mandays)}</span> },
     { key: "pelapor", exportKey: "reporterName", width: 140, optional: true, render: (t) => <Clamp>{t.reporterName}</Clamp> },
@@ -232,7 +223,6 @@ export function TeamTicketTable({ rows, total, notFound, perms, exportView }: { 
             </span>
           )}
           {perms.canAnalysis && <ActionIcon icon={LightbulbIcon} label={tr("analysis")} href={`${detailHref(t)}#analisis`} className="bg-warning-tint text-[#A16207]" />}
-          {t.mouNumber && <ActionIcon icon={FileTextIcon} label={tr("mou", { number: t.mouNumber })} href={`/mou/${t.mouNumber}`} className="bg-line-2 text-ink-soft" />}
         </span>
       ),
     },
@@ -256,7 +246,6 @@ export function TeamTicketTable({ rows, total, notFound, perms, exportView }: { 
       else n.add(id);
       return n;
     });
-  const mouReady = chosen.length > 0 && chosen.every((r) => r.classification === "CR" && r.status === "MOU_DRAFTING" && !r.mouNumber);
   const crOnly = chosen.length > 0 && chosen.every((r) => r.classification === "CR");
 
   return (
@@ -284,18 +273,6 @@ export function TeamTicketTable({ rows, total, notFound, perms, exportView }: { 
                 <div className="text-[12px] text-primary-hover font-bold whitespace-nowrap">
                   {tr(crOnly ? "selectedCr" : "selected", { count: chosen.length })}
                 </div>
-                {perms.canMou && (
-                  <Button
-                    size="sm"
-                    icon={FilePenLineIcon}
-                    loading={mou.pending}
-                    disabled={!mouReady}
-                    title={mouReady ? undefined : tr("mouOnly")}
-                    onClick={() => mou.call(chosen.map((r) => r.id))}
-                  >
-                    {tr("createMou")}
-                  </Button>
-                )}
                 {perms.canRelease && (
                   <Button variant="secondary" size="sm" icon={RocketIcon} href={`/t-d09?tickets=${chosen.map((r) => r.id).join(",")}`}>
                     {tr("createRelease")}

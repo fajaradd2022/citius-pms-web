@@ -19,14 +19,14 @@ const requireTeam = (v: Viewer) => {
 };
 
 // ---------------------------------------------------------------------------
-// T-D01 Dashboard: beban developer, tiket masuk 14 hari, aktivitas, MoU menunggu TTD
+// T-D01 Dashboard: beban developer, tiket masuk 14 hari, aktivitas, ruang lingkup menunggu persetujuan
 // ---------------------------------------------------------------------------
 
 export async function dashboardExtras(v: Viewer) {
   requirePermission(v, "dashboard", "view");
   requireTeam(v);
   const since14 = new Date(Date.now() - 13 * 86_400_000);
-  const [[week], workload, intake, activity, mouSign] = await Promise.all([
+  const [[week], workload, intake, activity, scopeWaiting] = await Promise.all([
     db
       .select({ n: sql<number>`count(*)::int` })
       .from(schema.tickets)
@@ -58,11 +58,13 @@ export async function dashboardExtras(v: Viewer) {
       .where(sql`${schema.ticketEvents.fromStatus} is distinct from ${schema.ticketEvents.toStatus}`)
       .orderBy(desc(schema.ticketEvents.createdAt), desc(schema.ticketEvents.id))
       .limit(5),
+    // Ruang lingkup CR menunggu persetujuan DSSP - tertahan tanpa batas waktu (PRD §11.2 no. 6), terlama di atas.
     db
-      .select({ number: schema.mous.number, signDueAt: schema.mous.signDueAt })
-      .from(schema.mous)
-      .where(eq(schema.mous.status, "waiting_sign"))
-      .orderBy(asc(schema.mous.signDueAt)),
+      .select({ number: schema.tickets.number, since: schema.ticketScopes.submittedAt })
+      .from(schema.tickets)
+      .innerJoin(schema.ticketScopes, and(eq(schema.ticketScopes.ticketId, schema.tickets.id), eq(schema.ticketScopes.status, "submitted")))
+      .where(and(eq(schema.tickets.status, "SCOPE_WAITING_APPROVAL"), isNull(schema.tickets.deletedAt)))
+      .orderBy(asc(schema.ticketScopes.submittedAt)),
   ]);
 
   // 14 hari terakhir (WIB), termasuk hari tanpa tiket.
@@ -78,7 +80,7 @@ export async function dashboardExtras(v: Viewer) {
     intake14,
     // actorName null = aksi sistem (label "Sistem"/"System" di UI).
     activity: activity.map((a) => ({ ...a, createdAt: a.createdAt.toISOString() })),
-    mouWaitingSign: { count: mouSign.length, next: mouSign[0] ? { number: mouSign[0].number, dueAt: mouSign[0].signDueAt?.toISOString() ?? null } : null },
+    scopeWaiting: { count: scopeWaiting.length, oldest: scopeWaiting[0] ? { number: scopeWaiting[0].number, since: scopeWaiting[0].since?.toISOString() ?? null } : null },
   };
 }
 
@@ -89,7 +91,7 @@ export async function dashboardExtras(v: Viewer) {
 export const INBOX_CHIPS = ["active", "pending", "L1", "L2", "L3", "sla", "waiting", "closed"] as const;
 export type InboxChip = (typeof INBOX_CHIPS)[number];
 
-const WAITING: TicketQuery["status"] = ["NEED_INFO", "MOU_WAITING_SIGN", "UAT"];
+const WAITING: TicketQuery["status"] = ["NEED_INFO", "SCOPE_WAITING_APPROVAL", "UAT"];
 const ACTIVE_SQL = sql`${schema.tickets.status} not in ('CLOSED','CANCELLED','TERMINATED')`;
 
 /** Daftar tiket tim + chip filter. Chip yang butuh data tim (level, status respon, SLA) disaring dari hasil `listTickets`. */
@@ -122,7 +124,7 @@ export async function countInboxChips(v: Viewer) {
       L1: sql<number>`count(*) filter (where ${ACTIVE_SQL} and ${schema.tickets.currentLevel} = 'L1')::int`,
       L2: sql<number>`count(*) filter (where ${ACTIVE_SQL} and ${schema.tickets.currentLevel} = 'L2')::int`,
       L3: sql<number>`count(*) filter (where ${ACTIVE_SQL} and ${schema.tickets.currentLevel} = 'L3')::int`,
-      waiting: sql<number>`count(*) filter (where ${schema.tickets.status} in ('NEED_INFO','MOU_WAITING_SIGN','UAT'))::int`,
+      waiting: sql<number>`count(*) filter (where ${schema.tickets.status} in ('NEED_INFO','SCOPE_WAITING_APPROVAL','UAT'))::int`,
       closed: sql<number>`count(*) filter (where ${schema.tickets.status} = 'CLOSED')::int`,
     })
     .from(schema.tickets)
@@ -132,7 +134,7 @@ export async function countInboxChips(v: Viewer) {
     .select()
     .from(schema.slaTimers)
     .innerJoin(schema.tickets, eq(schema.tickets.id, schema.slaTimers.ticketId))
-    .where(and(isNull(schema.slaTimers.completedAt), isNull(schema.tickets.deletedAt), ACTIVE_SQL, inArray(schema.slaTimers.kind, ["response", "classify", "fix", "mou_draft"])));
+    .where(and(isNull(schema.slaTimers.completedAt), isNull(schema.tickets.deletedAt), ACTIVE_SQL, inArray(schema.slaTimers.kind, ["response", "classify", "fix", "scope_draft"])));
   const risky = new Set(timers.filter((t) => ["warn", "breached"].includes(slaBadge(t.sla_timers, cal).state)).map((t) => t.sla_timers.ticketId));
   return { ...r, sla: risky.size } as Record<InboxChip, number>;
 }
@@ -143,17 +145,14 @@ export async function moduleOptions() {
 }
 
 // ---------------------------------------------------------------------------
-// T-D05 Detail kartu: SLA tiket, lampiran kartu, MoU
+// T-D05 Detail kartu: SLA tiket, lampiran kartu
 // ---------------------------------------------------------------------------
 
 export async function cardExtras(v: Viewer, cardId: number, ticketId: number | null) {
   requirePermission(v, "board", "view");
   requireTeam(v);
-  const [files, mou, timers] = await Promise.all([
+  const [files, timers] = await Promise.all([
     db.select({ id: schema.attachments.id, fileName: schema.attachments.fileName, mime: schema.attachments.mime, size: schema.attachments.size }).from(schema.attachments).where(and(eq(schema.attachments.ownerType, "card"), eq(schema.attachments.ownerId, cardId))),
-    ticketId
-      ? db.select({ number: schema.mous.number }).from(schema.mouItems).innerJoin(schema.mous, eq(schema.mous.id, schema.mouItems.mouId)).where(and(eq(schema.mouItems.ticketId, ticketId), isNull(schema.mouItems.removedAt))).limit(1)
-      : Promise.resolve([]),
     ticketId ? activeTimers(db, [ticketId]) : Promise.resolve([]),
   ]);
   const cal = await loadCalendar();
@@ -161,7 +160,6 @@ export async function cardExtras(v: Viewer, cardId: number, ticketId: number | n
   const sla = timer ? slaBadge(timer, cal) : null;
   return {
     attachments: files.map((f) => ({ ...f, url: `/api/files/${f.id}` })),
-    mouNumber: mou[0]?.number ?? null,
     sla: sla ? { kind: sla.kind, state: sla.state, remainingMinutes: sla.remainingMinutes, dueAt: sla.dueAt.toISOString() } : null,
   };
 }
@@ -174,7 +172,7 @@ export async function ticketTimers(v: Viewer, ticketId: number) {
   requirePermission(v, "tickets", "view");
   requireTeam(v);
   const [timers, cal] = await Promise.all([activeTimers(db, [ticketId]), loadCalendar()]);
-  const order = ["response", "classify", "fix", "mou_draft", "uat", "mou_sign", "confirm"];
+  const order = ["response", "classify", "fix", "scope_draft", "uat", "confirm"];
   return timers
     .sort((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind))
     .map((t) => {

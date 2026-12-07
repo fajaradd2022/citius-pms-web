@@ -116,7 +116,7 @@ export function fmtNum(n: number | null | undefined, locale: string = "id") {
 /** Nama modul Audit Log yang ditulis sistem (tersimpan Bahasa Indonesia di DB) → kunci `docs.audit.modules.*`. */
 const AUDIT_MODULE_KEY: Record<string, string> = {
   Tiket: "ticket",
-  MoU: "mou",
+  "Ruang Lingkup CR": "scope",
   Pengaturan: "settings",
   "Master Data": "masterData",
   "Role & Hak Akses": "roles",
@@ -128,7 +128,7 @@ const AUDIT_MODULE_KEY: Record<string, string> = {
   Akun: "account",
   Klasifikasi: "classification",
 };
-const AUDIT_ENTITIES = new Set(["ticket", "mou", "mou_item", "credit_ledger", "release", "user", "session", "role", "role_permission", "setting", "settings", "module", "wa_template", "holiday", "api_key", "webhook", "card", "column", "import_batch"]);
+const AUDIT_ENTITIES = new Set(["ticket", "ticket_scope", "credit_ledger", "release", "user", "session", "role", "role_permission", "setting", "settings", "module", "wa_template", "holiday", "api_key", "webhook", "card", "column", "import_batch"]);
 /** Label perangkat dari `describeAgent` (server) yang berbahasa Indonesia. */
 const DEVICE_KEY: Record<string, string> = { "Perangkat tidak dikenal": "unknown", "Aplikasi Android PMS": "androidApp" };
 

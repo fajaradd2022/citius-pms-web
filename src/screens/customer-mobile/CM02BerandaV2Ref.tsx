@@ -36,16 +36,16 @@ import type { ActionItem } from "@/server/services/customer-mobile-extra";
 /**
  * C-M02 · Beranda v2 (ref)
  * Sumber: design-mockup-dssp.pen › 03 Mobile Customer (node HbCfk), 390x1404 px.
- * Data: `customerHome` (ringkasan, kredit Approver) + kartu "Perlu tindakan Anda" (MoU / Butuh Info / UAT) + tiket aktif.
+ * Data: `customerHome` (ringkasan, kredit Approver) + kartu "Perlu tindakan Anda" (Ruang Lingkup CR / Butuh Info / UAT) + tiket aktif.
  */
 export type CM02Props = {
   user: { name: string; initials: string; jobTitle: string; orgName: string };
   counts: { active: number; action: number; uat: number; doneThisMonth: number };
-  badges: { ticketsAction: number; mou: number; uat: number };
+  badges: { ticketsAction: number; uat: number };
   actions: ActionItem[];
   active: TicketListItem[];
   credit: { available: number } | null;
-  can: { create: boolean; mou: boolean; credit: boolean; release: boolean; reports: boolean };
+  can: { create: boolean; credit: boolean; release: boolean; reports: boolean };
 };
 
 type Tile = { key: string; icon: LucideIcon; label: string; href?: string; badge?: number; help?: boolean };
@@ -70,19 +70,18 @@ function TileBody({ t }: { t: Tile }) {
 }
 
 const KIND = {
-  mou: { tint: "bg-warning-tint", tag: "bg-warning", fg: "text-warning", dark: "text-warning-dark", icon: FilePenLineIcon },
+  scope: { tint: "bg-warning-tint", tag: "bg-warning", fg: "text-warning", dark: "text-warning-dark", icon: FilePenLineIcon },
   info: { tint: "bg-info-tint", tag: "bg-info", fg: "text-info", dark: "text-info-dark", icon: MessageCircleIcon },
   uat: { tint: "bg-success-tint", tag: "bg-success", fg: "text-success", dark: "text-success-dark", icon: ClipboardCheckIcon },
 } as const;
 
 function ActionCard({ a }: { a: ActionItem }) {
   const t = useTranslations("CM02.card");
-  const f = useFmt();
   const k = KIND[a.kind];
   const Icon = k.icon;
   const meta =
-    a.kind === "mou"
-      ? { wait: a.canSign ? t("waitingYou") : t("waitingApproval"), who: a.signerRole === "pic" ? "PIC" : "Approver", hint: t("digitalSign"), cta: a.canSign ? t("sign") : t("viewMou") }
+    a.kind === "scope"
+      ? { wait: a.canApprove ? t("waitingYou") : t("waitingApproval"), who: a.canApprove ? t("you") : t("picOrApprover"), hint: t("oneClick"), cta: a.canApprove ? t("approve") : t("viewScope") }
       : a.kind === "info"
         ? { wait: t("teamQuestion"), who: t("team"), hint: t("replyHint"), cta: t("answer") }
         : { wait: a.daysLeft != null ? (a.daysLeft > 0 ? t("daysLeft", { count: a.daysLeft }) : t("dueToday")) : t("readyToCheck"), who: t("you"), hint: t("uatHint"), cta: t("startUat") };
@@ -99,7 +98,7 @@ function ActionCard({ a }: { a: ActionItem }) {
         <div className={`text-[12px] absolute left-[12px] top-[52px] font-semibold whitespace-nowrap z-3 ${k.dark}`}>{a.number}</div>
       </div>
       <div className="w-full h-fit shrink-0 flex flex-col gap-[8px] p-[12px] items-start">
-        <div className="text-[14px] w-full text-ink font-bold line-clamp-1">{a.mou ? t("mouTitle", { count: a.mou.itemCount, mandays: a.mou.mandays }) : a.title}</div>
+        <div className="text-[14px] w-full text-ink font-bold line-clamp-1">{a.title}</div>
         <div className="w-full h-fit shrink-0 flex gap-[10px] items-center">
           <div className="w-fit min-w-0 h-fit flex gap-[4px] items-center">
             <HourglassIcon className="size-[13px] shrink-0 text-ink-2" />
@@ -112,7 +111,7 @@ function ActionCard({ a }: { a: ActionItem }) {
         </div>
         <div className="w-fit h-fit shrink-0 flex gap-[5px] items-center">
           <ShieldCheckIcon className="size-[13px] shrink-0 text-success" />
-          <div className="text-[11px] text-success-dark font-medium whitespace-nowrap">{a.kind === "mou" && a.dueAt ? t("due", { date: f.date(a.dueAt) }) : meta.hint}</div>
+          <div className="text-[11px] text-success-dark font-medium whitespace-nowrap">{meta.hint}</div>
         </div>
         <div className={buttonClass("primary", "sm", "w-full h-[34px] rounded-[8px] font-bold")}>{meta.cta}</div>
       </div>
@@ -148,7 +147,6 @@ export default function CM02BerandaV2Ref(p: CM02Props) {
   const tiles: Tile[] = [
     ...(p.can.create ? [{ key: "buat", icon: MessageSquarePlusIcon, label: t("tiles.create"), href: "/c-m03" }] : []),
     { key: "tiket", icon: TicketIcon, label: t("tiles.myTickets"), href: "/c-m06", badge: p.badges.ticketsAction },
-    ...(p.can.mou ? [{ key: "mou", icon: FilePenLineIcon, label: "MoU", href: "/c-m14", badge: p.badges.mou }] : []),
     { key: "uat", icon: ClipboardCheckIcon, label: "UAT", href: "/c-m15", badge: p.badges.uat },
     ...(p.can.credit ? [{ key: "kredit", icon: CoinsIcon, label: t("tiles.credit"), href: "/c-m10" }] : []),
     ...(p.can.release ? [{ key: "rilis", icon: RocketIcon, label: t("tiles.releases"), href: "/c-m16" }] : []),

@@ -24,7 +24,7 @@ export default async function Page({ searchParams }: { searchParams: SearchParam
   if (!Number.isInteger(id) || id <= 0) {
     if (!canCreate) redirect("/t-d09a");
     const candidates = await releaseCandidates(v);
-    const lines = candidates.map((c) => ({ ticketId: c.id, itemId: null, number: c.number, title: c.title, module: c.module, classification: c.classification, mouNumber: c.mouNumber, mandays: c.mandays, note: c.uatNote }));
+    const lines = candidates.map((c) => ({ ticketId: c.id, itemId: null, number: c.number, title: c.title, module: c.module, classification: c.classification, mandays: c.mandays, note: c.uatNote }));
     // Tanpa `?tickets=` semua tiket Menunggu Rilis dicentang (bisa dihapus centangnya).
     const preselect = preselectRaw.length ? preselectRaw.filter((t) => lines.some((l) => l.ticketId === t)) : lines.map((l) => l.ticketId);
     return <Screen draft={null} status="new" lines={lines} preselect={preselect} canEdit canPublish={can(v, "release", "approve")} canDelete={false} />;
@@ -36,9 +36,9 @@ export default async function Page({ searchParams }: { searchParams: SearchParam
       if (e instanceof NotFoundError) notFound();
       throw e;
     });
-  const existing = r.items.map((i) => ({ ticketId: i.ticketId, itemId: i.id, number: i.number, title: i.title, module: i.module, classification: i.classification, mouNumber: i.mouNumber, mandays: i.mandays, note: i.changeNote }));
+  const existing = r.items.map((i) => ({ ticketId: i.ticketId, itemId: i.id, number: i.number, title: i.title, module: i.module, classification: i.classification, mandays: i.mandays, note: i.changeNote }));
   const candidates = r.can.edit && canCreate ? await releaseCandidates(v) : [];
-  const lines = [...existing, ...candidates.map((c) => ({ ticketId: c.id, itemId: null, number: c.number, title: c.title, module: c.module, classification: c.classification, mouNumber: c.mouNumber, mandays: c.mandays, note: c.uatNote }))];
+  const lines = [...existing, ...candidates.map((c) => ({ ticketId: c.id, itemId: null, number: c.number, title: c.title, module: c.module, classification: c.classification, mandays: c.mandays, note: c.uatNote }))];
   const by = await userName(r.publishedBy);
   return (
     <Screen

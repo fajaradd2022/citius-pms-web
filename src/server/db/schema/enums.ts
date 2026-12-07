@@ -21,8 +21,9 @@ export const TICKET_STATUSES = [
   "TRIAGE",
   "NEED_INFO",
   "ANALYSIS",
-  "MOU_DRAFTING",
-  "MOU_WAITING_SIGN",
+  "SCOPE_DRAFTING",
+  "SCOPE_WAITING_APPROVAL",
+  "SCOPE_APPROVED",
   "DISPUTE",
   "WAITING_CREDIT",
   "IN_DEVELOPMENT",
@@ -56,15 +57,17 @@ export const RESPONSE_STATUSES = ["PENDING", "ON_TIME", "LATE"] as const;
 export const responseStatus = pgEnum("response_status", RESPONSE_STATUSES);
 
 /** PRD §7.5 */
-export const SLA_KINDS = ["response", "classify", "fix", "mou_draft", "mou_sign", "uat", "confirm"] as const;
+/** `scope_approval` = pengingat mingguan ruang lingkup yang belum disepakati (bukan SLA - tanpa batas waktu, PRD §11.2 no. 6). */
+export const SLA_KINDS = ["response", "classify", "fix", "scope_draft", "scope_approval", "uat", "confirm"] as const;
 export const slaKind = pgEnum("sla_kind", SLA_KINDS);
 
-/** PRD §11.1 - filter Daftar MoU: Draft / Menunggu TTD / Disetujui / Revisi-Sengketa / Kedaluwarsa. */
-export const MOU_STATUSES = ["draft", "waiting_sign", "signed", "waiting_credit", "rejected", "dispute", "expired", "cancelled"] as const;
-export const mouStatus = pgEnum("mou_status", MOU_STATUSES);
+/** PRD §14 `ticket_scopes.status` - versi ruang lingkup CR di dalam tiket (PRD §11.1). */
+export const SCOPE_STATUSES = ["draft", "submitted", "approved", "superseded"] as const;
+export const scopeStatus = pgEnum("scope_status", SCOPE_STATUSES);
 
-export const SIGN_DECISIONS = ["approve", "reject"] as const;
-export const signDecision = pgEnum("sign_decision", SIGN_DECISIONS);
+/** PRD §14 `scope_decisions.decision` - keputusan DSSP (approve / minta revisi / batalkan persetujuan) & L4 (`dispute_*`). */
+export const SCOPE_DECISIONS = ["approve", "request_revision", "cancel_approval", "dispute_approve", "dispute_revise", "dispute_close"] as const;
+export const scopeDecision = pgEnum("scope_decision", SCOPE_DECISIONS);
 
 /** PRD §11.4 */
 export const CREDIT_KINDS = ["topup", "allocate", "consume", "unallocate", "carry_over", "expire"] as const;
@@ -80,7 +83,7 @@ export const outboxStatus = pgEnum("outbox_status", OUTBOX_STATUSES);
 export const AUDIT_ACTIONS = ["create", "update", "delete", "approve", "login"] as const;
 export const auditAction = pgEnum("audit_action", AUDIT_ACTIONS);
 
-export const ATTACHMENT_OWNERS = ["ticket", "message", "card", "mou", "release", "import"] as const;
+export const ATTACHMENT_OWNERS = ["ticket", "message", "card", "scope", "release", "import"] as const;
 export const attachmentOwner = pgEnum("attachment_owner", ATTACHMENT_OWNERS);
 
 export const IMPORT_STATUSES = ["done", "cancelled"] as const;
@@ -97,7 +100,8 @@ export type Urgency = (typeof URGENCIES)[number];
 export type Level = (typeof LEVELS)[number];
 export type DataScope = (typeof DATA_SCOPES)[number];
 export type SlaKind = (typeof SLA_KINDS)[number];
-export type MouStatus = (typeof MOU_STATUSES)[number];
+export type ScopeStatus = (typeof SCOPE_STATUSES)[number];
+export type ScopeDecision = (typeof SCOPE_DECISIONS)[number];
 export type CreditKind = (typeof CREDIT_KINDS)[number];
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];
 export type Language = (typeof LANGUAGES)[number];

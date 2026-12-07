@@ -143,7 +143,7 @@ function CardPanel({ card, extras, columns, members, canUpdate, canDelete, onClo
     }
   };
 
-  const ticketLine = [card.ticket?.number, extras.mouNumber, card.mandays ? f.mandays(card.mandays) : null].filter(Boolean).join(" · ");
+  const ticketLine = [card.ticket?.number, card.mandays ? f.mandays(card.mandays) : null].filter(Boolean).join(" · ");
 
   return (
     <div className="w-full max-w-[920px] h-fit shrink-0 shadow-[0px_24px_60px_#11182740] flex flex-col items-start bg-surface rounded-[16px] overflow-hidden" data-card-modal={card.id}>
@@ -475,7 +475,7 @@ function CardPanel({ card, extras, columns, members, canUpdate, canDelete, onClo
           <div className="w-full h-fit shrink-0 flex gap-[12px] items-center">
             <span className="text-[13px] text-ink-2 font-normal whitespace-nowrap">{t("estimate")}</span>
             <div className="flex-1 h-[1px] flex items-start" />
-            <span className="text-[13px] text-ink font-semibold whitespace-nowrap">{card.mandays ? `${f.mandays(card.mandays)}${extras.mouNumber ? " (MoU)" : ""}` : "—"}</span>
+            <span className="text-[13px] text-ink font-semibold whitespace-nowrap">{card.mandays ? f.mandays(card.mandays) : "—"}</span>
           </div>
           <div className="w-full h-fit shrink-0 flex gap-[12px] items-center">
             <span className="text-[13px] text-ink-2 font-normal whitespace-nowrap">{t("sla")}</span>

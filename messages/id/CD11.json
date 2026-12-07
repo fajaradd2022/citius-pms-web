@@ -9,7 +9,7 @@
   "language": "Bahasa / Language",
   "languageHint": "Berlaku untuk tampilan aplikasi dan pesan WhatsApp yang Anda terima.",
   "notif": "Notifikasi WhatsApp",
-  "notifHint": "Notifikasi wajib (MoU, UAT) selalu dikirim dan tidak bisa dimatikan.",
+  "notifHint": "Notifikasi wajib (ruang lingkup CR, UAT) selalu dikirim dan tidak bisa dimatikan.",
   "security": "Keamanan · Ubah password",
   "sessions": "Sesi login aktif",
   "sessionsHint": "Anda tetap masuk selama 90 hari selama aplikasi dipakai. Tidak perlu login berulang-ulang.",

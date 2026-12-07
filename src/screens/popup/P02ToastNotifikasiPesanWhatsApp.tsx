@@ -79,8 +79,8 @@ export default function P02ToastNotifikasiPesanWhatsApp() {
                 <SignatureIcon className="size-[16px] shrink-0 text-[#5B21B6]" />
               </div>
               <div className="flex-1 h-fit flex flex-col gap-[2px] items-start">
-                <div className="text-[13px] text-ink font-semibold whitespace-nowrap">MoU menunggu persetujuan</div>
-                <div className="text-[12px] text-ink-2 font-normal whitespace-nowrap">MOU-2612-0007 · 6 md</div>
+                <div className="text-[13px] text-ink font-semibold whitespace-nowrap">Ruang lingkup CR menunggu persetujuan</div>
+                <div className="text-[12px] text-ink-2 font-normal whitespace-nowrap">C-2612/0014 · Ubah flow approval SLP</div>
               </div>
               <div className="w-fit shrink-0 h-fit flex flex-col gap-[6px] items-end">
                 <div className="text-[11px] text-ink-3 font-normal whitespace-nowrap">5 mnt</div>
@@ -170,10 +170,10 @@ export default function P02ToastNotifikasiPesanWhatsApp() {
               <div className="w-full h-fit shrink-0 flex p-[12px] items-start bg-[#ECE5DD]">
                 <div className="flex-1 h-fit flex flex-col gap-[4px] py-[8px] px-[10px] items-start bg-surface rounded-[8px]">
                   <div className="text-[11px] text-[#075E54] font-bold whitespace-nowrap">Citius PMS</div>
-                  <div className="text-[12px] leading-[17px] w-full text-ink font-bold">MoU menunggu persetujuan Anda</div>
-                  <div className="text-[12px] leading-[17px] w-full text-ink font-normal">MOU-2612-0007 · 3 CR · 6 mandays</div>
-                  <div className="text-[12px] leading-[17px] w-full text-ink font-normal">Tinjau & tanda tangani di aplikasi:</div>
-                  <div className="text-[12px] text-[#027EB5] font-normal whitespace-nowrap">pms.citius.id/mou/MOU-2612-0007</div>
+                  <div className="text-[12px] leading-[17px] w-full text-ink font-bold">Ruang lingkup CR menunggu persetujuan Anda</div>
+                  <div className="text-[12px] leading-[17px] w-full text-ink font-normal">C-2612/0014 – Ubah flow approval SLP (v1)</div>
+                  <div className="text-[12px] leading-[17px] w-full text-ink font-normal">Mohon tinjau & setujui di diskusi tiket:</div>
+                  <div className="text-[12px] text-[#027EB5] font-normal whitespace-nowrap">pms.citius.id/t/C-2612-0014</div>
                   <div className="w-full h-fit shrink-0 flex justify-end items-start">
                     <div className="text-[10px] text-ink-3 font-normal whitespace-nowrap">09:41 ✓✓</div>
                   </div>

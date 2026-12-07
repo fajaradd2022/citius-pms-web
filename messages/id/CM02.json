@@ -31,16 +31,15 @@
   },
   "card": {
     "tag": {
-      "mou": "MoU",
+      "scope": "Ruang lingkup",
       "info": "Butuh info",
       "uat": "Siap UAT"
     },
-    "mouTitle": "{count} CR · total {mandays} mandays",
     "waitingYou": "Menunggu Anda",
     "waitingApproval": "Menunggu persetujuan",
-    "digitalSign": "Tanda tangan digital",
-    "sign": "Tanda Tangani",
-    "viewMou": "Lihat MoU",
+    "oneClick": "Setujui 1 klik di diskusi",
+    "approve": "Tinjau & Setujui",
+    "viewScope": "Lihat ruang lingkup",
     "teamQuestion": "Pertanyaan tim",
     "team": "Tim Citius",
     "replyHint": "Balas agar tiket lanjut",
@@ -49,8 +48,8 @@
     "dueToday": "Batas hari ini",
     "readyToCheck": "Siap dicek",
     "you": "Anda",
+    "picOrApprover": "PIC / Approver",
     "uatHint": "Cek hasil di server UAT",
-    "startUat": "Mulai UAT",
-    "due": "Batas {date}"
+    "startUat": "Mulai UAT"
   }
 }

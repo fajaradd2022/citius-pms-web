@@ -1,14 +1,13 @@
 {
   "kind": {
     "card": "Kartu",
-    "ticket": "Tiket",
-    "mou": "MoU"
+    "ticket": "Tiket"
   },
   "paused": "SLA dijeda",
   "tabs": {
     "all": "Aktif · {count}",
     "card": "Kartu · {count}",
-    "ticket": "Tiket/MoU · {count}"
+    "ticket": "Tiket · {count}"
   },
   "tabsLabel": "Jenis tugas",
   "hello": "Halo, {name}",

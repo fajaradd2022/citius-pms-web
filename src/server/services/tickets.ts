@@ -11,9 +11,9 @@ import { bugFixTarget, createCardForTicket, moveTicketCardTo } from "@/server/se
 import { defaultCustomerOrg } from "@/server/services/credit";
 import { autoTitle } from "@/server/services/detect";
 import { completeTimers, pauseTeamTimers, resumeTeamTimers, startTimer } from "@/server/services/sla";
-import { getTicketForUpdate, nextTicketNumber, postMessage, transition, type TicketRow } from "@/server/services/ticket-core";
+import { PAUSING, getTicketForUpdate, nextTicketNumber, postMessage, transition, type TicketRow } from "@/server/services/ticket-core";
 import { dayMinutes, loadCalendar } from "@/server/work-calendar";
-import { CLASSIFICATION_LABEL, URGENCY_LABEL, fmtDateTime } from "@/lib/labels";
+import { CLASSIFICATION_LABEL, URGENCY_LABEL, fmtDateTime, fmtLongDate, fmtMandays } from "@/lib/labels";
 
 // ---------------------------------------------------------------------------
 // Visibilitas & hak per tiket
@@ -181,20 +181,62 @@ export async function updateByReporter(v: Viewer, id: number, patch: { title?: s
   });
 }
 
-export async function cancelByReporter(v: Viewer, id: number, reason: string) {
+/** Jenis efektif tiket untuk aturan batal: klasifikasi (L1/L2), atau jenis pilihan customer bila belum diklasifikasi. */
+function effectiveKind(t: TicketRow): "QUESTION" | "BUG" | "CR" | null {
+  if (t.classification === "QUESTION" || t.classification === "DATA_MASTER") return "QUESTION";
+  if (t.classification === "BUG" || t.classification === "CR") return t.classification;
+  return t.typeSuggested ?? null;
+}
+
+/**
+ * Bisakah tiket dibatalkan lewat Batalkan Tiket (bukan Batalkan CR)? PRD §7.4, §8.5 no. 4, §11.5a:
+ * - Diterima (NEW): pelapor / tim.
+ * - Pertanyaan / Data Master: selama Sedang Ditinjau / Butuh Info.
+ * - Bug: sebelum masuk developer (Sedang Ditinjau / Butuh Info / Analisis). Under Development dst. tidak bisa.
+ * - CR yang sudah diklasifikasi memakai Batalkan CR (§11.5).
+ */
+export function cancellableAsTicket(t: Pick<TicketRow, "status" | "classification" | "typeSuggested">): boolean {
+  if (t.status === "NEW") return true;
+  if (t.classification === "CR") return false;
+  const kind = effectiveKind(t as TicketRow);
+  if (kind === "BUG") return ["TRIAGE", "NEED_INFO", "ANALYSIS"].includes(t.status);
+  return ["TRIAGE", "NEED_INFO"].includes(t.status);
+}
+
+/** Pelapor / Approver organisasi tiket (customer) atau tim dengan izin Tiket → Ubah (L1, L2 untuk Bug di Analisis). */
+export function mayCancelTicket(v: Viewer, t: Pick<TicketRow, "orgId" | "reporterId">) {
+  if (!can(v, "tickets", "update")) return false;
+  if (isCustomer(v)) return t.orgId === v.orgId && (t.reporterId === v.id || v.roleKey === "approver");
+  return true;
+}
+
+export async function cancelTicket(v: Viewer, id: number, reason: string) {
   requirePermission(v, "tickets", "update");
-  assert(reason.trim().length >= 10, "Alasan pembatalan minimal 10 karakter.");
+  const why = reason.trim();
+  assert(why.length >= 10, "Alasan pembatalan minimal 10 karakter.");
   return db.transaction(async (tx) => {
     const t = await loadVisible(tx, v, id);
-    if (isCustomer(v) && t.reporterId !== v.id) throw new ForbiddenError("Hanya pelapor yang bisa membatalkan tiket ini.");
-    if (t.status !== "NEW") throw new AppError("Tiket hanya bisa dibatalkan selama status Diterima. Untuk CR gunakan Batalkan CR / Tutup CR.", 409);
-    return transition(tx, t, "CANCELLED", actorOf(v), { closeReason: reason.trim() });
+    if (!mayCancelTicket(v, t)) throw new ForbiddenError("Tiket dibatalkan oleh pelapor, Approver DSSP, atau tim Citius.");
+    if (!cancellableAsTicket(t)) {
+      if (t.classification === "CR") throw new AppError("Untuk CR gunakan Batalkan CR / Tutup CR.", 409);
+      if (effectiveKind(t) === "BUG") throw new AppError("Bug yang sudah masuk developer tidak bisa dibatalkan. Bila sudah normal, tim menutupnya lewat Jawab & Tutup.", 409);
+      throw new AppError("Tiket ini sudah tidak bisa dibatalkan.", 409);
+    }
+    const actor = actorOf(v);
+    await postMessage(tx, id, why, { authorId: v.id, kind: "cancel" });
+    const updated = await transition(tx, t, "CANCELLED", actor, { closeReason: why, extra: { followUpNote: "Tiket dibatalkan" } });
+    // WA ke pelapor bila dibatalkan tim, ke L1 bila dibatalkan customer (PRD §11.5a, §10.2 no. 22).
+    if (t.status !== "NEW") {
+      const to: Recipient[] = isCustomer(v) ? await teamByLevel(tx, "L1") : t.reporterId ? [{ userId: t.reporterId }] : [];
+      await notify(tx, "ticket_cancelled", { to, vars: { no_tiket: t.number, judul: t.title, oleh: v.name, alasan: why }, link: links.ticket(t.number) });
+    }
+    return updated;
   });
 }
 
 /**
  * Hapus tiket (PRD §12.6 kolom Aksi): soft delete + alasan, khusus izin Tiket → Hapus (bawaan Super Admin & L4),
- * tercatat di Audit Log. Untuk tiket duplikat / data uji: tiket yang sudah punya kartu Kanban, MoU, atau Release
+ * tercatat di Audit Log. Untuk tiket duplikat / data uji: tiket yang sudah punya kartu Kanban, ruang lingkup CR, atau Release
  * diselesaikan lewat Batalkan / Tutup CR (§11.5) agar jejak kredit & rilis tetap utuh.
  */
 export async function deleteTicket(v: Viewer, id: number, reason: string) {
@@ -203,12 +245,12 @@ export async function deleteTicket(v: Viewer, id: number, reason: string) {
   assert(reason.trim().length >= 10, "Alasan minimal 10 karakter.");
   return db.transaction(async (tx) => {
     const t = await loadVisible(tx, v, id);
-    const [[card], [mouItem], [releaseItem]] = await Promise.all([
+    const [[card], [scope], [releaseItem]] = await Promise.all([
       tx.select({ id: schema.cards.id }).from(schema.cards).where(eq(schema.cards.ticketId, id)),
-      tx.select({ id: schema.mouItems.id }).from(schema.mouItems).where(and(eq(schema.mouItems.ticketId, id), isNull(schema.mouItems.removedAt))),
+      tx.select({ id: schema.ticketScopes.id }).from(schema.ticketScopes).where(eq(schema.ticketScopes.ticketId, id)).limit(1),
       tx.select({ id: schema.releaseItems.id }).from(schema.releaseItems).where(eq(schema.releaseItems.ticketId, id)),
     ]);
-    if (card || mouItem || releaseItem) throw new AppError("Tiket sudah masuk Kanban, MoU, atau Release - gunakan Batalkan / Tutup CR.", 409);
+    if (card || scope || releaseItem) throw new AppError("Tiket sudah masuk Kanban, ruang lingkup CR, atau Release - gunakan Batalkan / Tutup CR.", 409);
     const now = new Date();
     await completeTimers(tx, id, undefined, now);
     await tx.update(schema.tickets).set({ deletedAt: now, updatedAt: now, updatedBy: v.id }).where(eq(schema.tickets.id, id));
@@ -232,6 +274,7 @@ export async function confirmResolved(v: Viewer, id: number) {
     const [timer] = await tx.select().from(schema.slaTimers).where(and(eq(schema.slaTimers.ticketId, id), eq(schema.slaTimers.kind, "confirm"), isNull(schema.slaTimers.completedAt)));
     if (!timer) throw new AppError("Tiket ini tidak sedang menunggu konfirmasi.", 409);
     const closed = await transition(tx, t, "CLOSED", actorOf(v), { closeReason: "Dikonfirmasi selesai oleh pelapor" });
+    await afterAnsweredClose(tx, t);
     await postMessage(tx, id, "Pelapor mengonfirmasi tiket selesai.", { authorId: null, kind: "system" });
     await notify(tx, "ticket_closed", { to: [{ userId: t.reporterId ?? v.id }], vars: { no_tiket: t.number, judul: t.title }, link: links.ticket(t.number) });
     return closed;
@@ -260,20 +303,26 @@ async function acceptUat(tx: Tx, t: TicketRow, actor: Actor, auto: boolean) {
     note: auto ? "UAT tidak direspon sampai batas waktu – otomatis dianggap sesuai" : "UAT sesuai",
     extra: { followUpNote: "Lolos UAT, masuk rilis berikutnya" },
   });
-  await completeTimers(tx, t.id, ["uat"]);
+  await completeTimers(tx, t.id, ["uat", "confirm"]);
   await moveTicketCardTo(tx, t.id, "done");
   await postMessage(tx, t.id, auto ? "UAT otomatis dianggap sesuai (tidak ada respon sampai batas waktu)." : "Hasil UAT: Sesuai ✅", { authorId: auto ? null : actor.userId, kind: "system" });
   return updated;
 }
 
-/** Pertanyaan/Data Master tidak dikonfirmasi PIC N HK → tutup otomatis (PRD §7.4). */
+/** Pertanyaan/Data Master (atau Bug sudah normal, §11.5a) tidak dikonfirmasi PIC N HK → tutup otomatis (PRD §7.4). */
 export async function autoCloseUnconfirmed(tx: Tx, id: number, actor: Actor) {
   const t = await getTicketForUpdate(tx, id);
-  if (t.status !== "TRIAGE" && t.status !== "ANALYSIS") return null;
+  if (!["TRIAGE", "ANALYSIS", "IN_DEVELOPMENT", "UAT"].includes(t.status)) return null;
   const sla = await getSetting("sla", tx);
   const closed = await transition(tx, t, "CLOSED", actor, { closeReason: `Tidak ada konfirmasi pelapor dalam ${sla.confirmDays} hari kerja – ditutup otomatis` });
+  await afterAnsweredClose(tx, t);
   if (t.reporterId) await notify(tx, "ticket_closed", { to: [{ userId: t.reporterId }], vars: { no_tiket: t.number, judul: t.title }, link: links.ticket(t.number) });
   return closed;
+}
+
+/** Bug yang ditutup lewat Jawab & Tutup: tanpa UAT, tidak masuk Release, kartu Kanban ke Done (PRD §11.5a). */
+async function afterAnsweredClose(tx: Tx, t: TicketRow) {
+  if (t.status === "IN_DEVELOPMENT" || t.status === "UAT") await moveTicketCardTo(tx, t.id, "done");
 }
 
 /** UAT "Belum Sesuai" + catatan → Under Development; kartu kembali ke To Do (PRD §7.4). */
@@ -284,7 +333,7 @@ export async function uatReject(v: Viewer, id: number, note: string) {
     if (!isCustomer(v)) throw new ForbiddenError("Hanya customer yang melakukan UAT.");
     if (t.status !== "UAT") throw new AppError("Tiket tidak sedang dalam tahap UAT.", 409);
     const updated = await transition(tx, t, "IN_DEVELOPMENT", actorOf(v), { note: `UAT belum sesuai: ${note.trim()}`, extra: { followUpNote: "Hasil UAT belum sesuai – diperbaiki developer" } });
-    await completeTimers(tx, id, ["uat"]);
+    await completeTimers(tx, id, ["uat", "confirm"]);
     await moveTicketCardTo(tx, id, "todo");
     await postMessage(tx, id, `Hasil UAT: Belum sesuai.\n${note.trim()}`, { authorId: v.id, kind: "comment" });
     const [card] = await tx.select({ id: schema.cards.id }).from(schema.cards).where(eq(schema.cards.ticketId, id));
@@ -476,20 +525,37 @@ export async function escalate(v: Viewer, id: number, note: string) {
   });
 }
 
-/** L1/L2 menjawab Pertanyaan/Data Master → tunggu konfirmasi PIC (auto-close N HK). */
+/** Bug Under Development / UAT yang ternyata sudah normal / bukan bug - Jawab & Tutup oleh L2 / developer (PRD §11.5a). */
+export function isBugAnswerable(t: Pick<TicketRow, "status" | "classification">) {
+  return t.classification === "BUG" && (t.status === "IN_DEVELOPMENT" || t.status === "UAT");
+}
+
+/** Izin Jawab & Tutup: Pertanyaan/Data Master = Tiket → Ubah (L1/L2); Bug di developer = juga Klasifikasi → Ubah (L3). */
+export function mayAnswer(v: Viewer, t: Pick<TicketRow, "status" | "classification">) {
+  if (isCustomer(v)) return false;
+  if (isBugAnswerable(t)) return can(v, "tickets", "update") || can(v, "classification", "update");
+  return can(v, "tickets", "update") && (t.status === "TRIAGE" || t.status === "ANALYSIS") && (t.classification === "QUESTION" || t.classification === "DATA_MASTER");
+}
+
+/** L1/L2 menjawab Pertanyaan/Data Master (atau Bug sudah normal) → tunggu konfirmasi PIC (auto-close N HK). */
 export async function answer(v: Viewer, id: number, text: string) {
   requireTeam(v);
-  requirePermission(v, "tickets", "update");
   assert(text.trim().length >= 10, "Jawaban minimal 10 karakter.");
   return db.transaction(async (tx) => {
     const t = await loadVisible(tx, v, id);
-    if (t.status !== "TRIAGE" && t.status !== "ANALYSIS") throw new AppError("Jawab & Tutup hanya untuk tiket yang sedang ditinjau.", 409);
-    if (t.classification !== "QUESTION" && t.classification !== "DATA_MASTER") throw new AppError("Klasifikasikan tiket sebagai Pertanyaan / Data Master dulu.", 409);
+    const bug = isBugAnswerable(t);
+    if (!bug) {
+      requirePermission(v, "tickets", "update");
+      if (t.status !== "TRIAGE" && t.status !== "ANALYSIS") throw new AppError("Jawab & Tutup hanya untuk tiket yang sedang ditinjau, atau Bug yang sedang dikerjakan / UAT.", 409);
+      if (t.classification !== "QUESTION" && t.classification !== "DATA_MASTER") throw new AppError("Klasifikasikan tiket sebagai Pertanyaan / Data Master dulu.", 409);
+    } else if (!mayAnswer(v, t)) {
+      throw new ForbiddenError("Jawab & Tutup Bug dilakukan oleh L2 / developer.");
+    }
     await postMessage(tx, id, text.trim(), { authorId: v.id, kind: "answer" });
     const sla = await getSetting("sla", tx);
     const cal = await loadCalendar(tx);
     await startTimer(tx, id, "confirm", Math.round(sla.confirmDays * dayMinutes(cal)), cal);
-    await completeTimers(tx, id, ["classify", "response"]);
+    await completeTimers(tx, id, bug ? ["uat"] : ["classify", "response"]);
     const [updated] = await tx.update(schema.tickets).set({ followUpNote: "Sudah dijawab – mohon konfirmasi", updatedAt: new Date(), updatedBy: v.id }).where(eq(schema.tickets.id, id)).returning();
     if (t.reporterId) {
       await notify(tx, "ticket_confirm", { to: [{ userId: t.reporterId }], vars: { no_tiket: t.number, judul: t.title, batas_hari: sla.confirmDays }, link: links.ticket(t.number) });
@@ -498,7 +564,7 @@ export async function answer(v: Viewer, id: number, text: string) {
   });
 }
 
-/** L2 tetapkan klasifikasi final dari ANALYSIS: Bug → Kanban, CR → penyusunan MoU (PRD §7.4). */
+/** L2 tetapkan klasifikasi final dari ANALYSIS: Bug → Kanban, CR → penyusunan ruang lingkup di tiket (PRD §7.4). */
 export async function decide(v: Viewer, id: number, input: { classification: "BUG" | "CR"; baselineRef?: string }) {
   requireTeam(v);
   requirePermission(v, "classification", "approve");
@@ -517,10 +583,10 @@ export async function decide(v: Viewer, id: number, input: { classification: "BU
       await notifyClassified(tx, t, "BUG");
       return updated;
     }
-    const updated = await transition(tx, t, "MOU_DRAFTING", actor, { note: "Ditetapkan CR – penyusunan MoU", extra: { ...extra, followUpNote: "Menyiapkan penawaran (MoU)" } });
+    const updated = await transition(tx, t, "SCOPE_DRAFTING", actor, { note: "Ditetapkan CR – penyusunan ruang lingkup", extra: { ...extra, currentLevel: "L2", followUpNote: "Menyiapkan ruang lingkup CR" } });
     const sla = await getSetting("sla", tx);
     const cal = await loadCalendar(tx);
-    await startTimer(tx, id, "mou_draft", Math.round(sla.mouDraftDays * dayMinutes(cal)), cal);
+    await startTimer(tx, id, "scope_draft", Math.round(sla.scopeDraftDays * dayMinutes(cal)), cal);
     await notifyClassified(tx, t, "CR");
     return updated;
   });
@@ -531,9 +597,14 @@ async function notifyClassified(tx: Tx, t: TicketRow, c: Classification) {
   await notify(tx, "ticket_classified", { to: [{ userId: t.reporterId }], vars: { no_tiket: t.number, judul: t.title, klasifikasi: CLASSIFICATION_LABEL[c] }, link: links.ticket(t.number) });
 }
 
+/** Tiket Under Development → pelapor; CR berisi mandays & jadwal dari developer, ruang lingkup kini terkunci (PRD §10.2 no. 14). */
 export async function notifyInDev(tx: Tx, t: TicketRow) {
   if (!t.reporterId) return;
-  await notify(tx, "ticket_in_dev", { to: [{ userId: t.reporterId }], vars: { no_tiket: t.number, judul: t.title }, link: links.ticket(t.number) });
+  const detail =
+    t.classification === "CR" && t.mandays != null
+      ? `\nMandays (developer): ${fmtMandays(t.mandays)} · Jadwal: ${fmtLongDate(t.scheduleStart)} – ${fmtLongDate(t.scheduleEnd)}\nRuang lingkup kini terkunci.`
+      : "";
+  await notify(tx, "ticket_in_dev", { to: [{ userId: t.reporterId }], vars: { no_tiket: t.number, judul: t.title, detail_cr: detail }, link: links.ticket(t.number) });
 }
 
 /**
@@ -559,7 +630,7 @@ export async function updateTeamFields(
     if (patch.customerSideIssue !== undefined && patch.customerSideIssue !== t.customerSideIssue) {
       const cal = await loadCalendar(tx);
       if (patch.customerSideIssue) await pauseTeamTimers(tx, id);
-      else if (!["NEED_INFO", "MOU_WAITING_SIGN", "UAT", "WAITING_CREDIT"].includes(t.status)) await resumeTeamTimers(tx, id, cal);
+      else if (!PAUSING.includes(t.status)) await resumeTeamTimers(tx, id, cal);
       await tx.update(schema.tickets).set({ slaPaused: patch.customerSideIssue }).where(eq(schema.tickets.id, id));
       await postMessage(tx, id, patch.customerSideIssue ? "Gangguan di sisi DSSP – SLA dihentikan sementara." : "Akses pulih – SLA dilanjutkan.", { authorId: null, kind: "system", internal: true });
     }

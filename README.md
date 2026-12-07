@@ -4,10 +4,14 @@ Aplikasi **Project Management System DSSP** (PRD `PRD-Project-Management-System-
 **Next.js 16 (App Router) + React 19 + Tailwind CSS v4 + TypeScript**, backend **PostgreSQL + Drizzle ORM +
 Better Auth + pg-boss**, notifikasi WhatsApp via **WAHA**.
 
-101 layar hasil export mockup pen.dev (Customer & Tim, desktop & mobile, Super Admin) sudah **tersambung ke
+Layar hasil export mockup pen.dev (Customer & Tim, desktop & mobile, Super Admin) sudah **tersambung ke
 backend**: login username + password (sesi 90 hari), RBAC dinamis per role, tiketing waterfall, halaman Buat Tiket
-(deteksi kata kunci), Kanban drag & drop, MoU multi-CR + tanda tangan 1 klik, kredit mandays, Release, import
-Excel, laporan, Pengaturan, Audit Log, API key & webhook. Pola integrasi: **`docs/INTEGRATION.md`**.
+(deteksi kata kunci), Kanban drag & drop, ruang lingkup CR di dalam tiket + persetujuan 1 klik, kredit mandays,
+Release, import Excel, laporan, Pengaturan, Audit Log, API key & webhook. Pola integrasi: **`docs/INTEGRATION.md`**.
+
+> **PRD v1.7:** konsep MoU dihapus. Layar C-D05, C-D08, C-M08, C-M14, T-D07, T-D07a, T-M09, T-M15, T-D11c, SA-M09,
+> link `/mou/…`, dan PDF MoU tidak ada lagi; ruang lingkup CR disusun & disetujui di Diskusi tiket CR
+> ([docs/06-alur-bisnis.md §4](docs/06-alur-bisnis.md#4-ruang-lingkup-cr-di-tiket--scopets-prd-v17-111112)).
 
 ---
 
@@ -58,17 +62,17 @@ port 3000, isi `.env` (APP_URL = domain publik, BETTER_AUTH_URL, secret, `ANDROI
 | Skema database (PRD §14) | `src/server/db/schema/*.ts`, migrasi di `drizzle/` |
 | Auth & sesi 90 hari | `src/server/auth.ts`, `src/app/api/auth/[...all]` |
 | Sesi + izin (RBAC) di server | `src/server/dal.ts`, `src/server/access.ts`, `src/lib/rbac.ts`, penjaga layar `src/server/screen.ts` |
-| Aturan bisnis (status, SLA, MoU, kredit, release, import, laporan) | `src/server/services/*.ts` |
+| Aturan bisnis (status, SLA, ruang lingkup CR, kredit, release, import, laporan) | `src/server/services/*.ts` |
 | Server Action | `src/app/actions/*.ts` |
 | Notifikasi (in-app, WA outbox, webhook) & template ID/EN | `src/server/notify.ts`, `src/server/notify-templates.ts` |
 | Job latar (SLA, reminder, auto-close, digest, kredit) | `src/server/jobs.ts`, `src/worker/index.ts` |
-| Export Excel/PDF, PDF MoU & Release | `src/app/api/export`, `src/server/pdf/documents.tsx` |
+| Export Excel/PDF, PDF Release | `src/app/api/export`, `src/server/pdf/documents.tsx` |
 | API publik v1 (API key) + OpenAPI | `src/app/api/v1/*`, `/api/docs` |
-| Link WA (`/t/…`, `/mou/…`, `/board?card=`) | `src/app/(links)/*`, `src/proxy.ts` |
+| Link WA (`/t/…`, `/rilis/…`, `/board?card=`) | `src/app/(links)/*`, `src/proxy.ts` |
 | Bahasa Indonesia & Inggris (next-intl) | `src/i18n/*`, katalog `messages/{id,en}/<namespace>.json`, panduan `docs/INTEGRATION.md` §7 |
 
 **Bahasa:** toggle **ID / EN** di topbar, halaman login, dan halaman Akun. Pilihan disimpan di akun user (juga
-dipakai untuk bahasa pesan WhatsApp) dan di cookie sebelum login. Export Excel/PDF, PDF MoU & Release Doc, serta
+dipakai untuk bahasa pesan WhatsApp) dan di cookie sebelum login. Export Excel/PDF, PDF Release Doc, serta
 pesan galat server ikut bahasa user. `npx tsx --test tests/i18n.test.ts` memastikan setiap kunci tersedia di kedua bahasa.
 
 Saat proyek dibuka, VS Code akan menyarankan ekstensi **Tailwind CSS IntelliSense**. Pasang ekstensi
@@ -146,9 +150,11 @@ Catatan teknis:
   Contoh tabel berbasis data: `C-D03` (kolom customer PRD §7.7 no. 1–9 & 11–14, kolom Aksi menempel).
 - Halaman/laporan/export **customer tidak boleh** menampilkan Status Respon, waktu respon awal, SLA,
   Analisis Developer, Kanban, atau komentar internal.
-- Kredit hanya **Total · Terpakai · Tersedia**; menandatangani MoU tidak mengurangi Tersedia
-  (`ALLOCATE`), potong saat Release dipublish / Tutup CR (`CONSUME`).
-- Satu tiket CR hanya di **satu MoU aktif**; satu tiket hanya di **satu Release**.
+- Kredit hanya **Total · Terpakai · Tersedia**; menyetujui ruang lingkup tidak mengurangi apa pun, mandays dari
+  developer saat CR masuk Under Development dicatat `ALLOCATE` (Tersedia tetap), potong saat Release dipublish /
+  Tutup CR (`CONSUME`).
+- Ruang lingkup CR ada **di dalam tiket CR** (satu versi aktif per tiket, terkunci untuk DSSP sejak Under
+  Development); satu tiket hanya di **satu Release**.
 
 ### Interaksi & responsif (komponen siap pakai)
 
@@ -191,7 +197,7 @@ tanpa rilis ulang APK. Proyek Android ada di `android/`, konfigurasi di `capacit
 | Fitur | Implementasi |
 | --- | --- |
 | Penanda aplikasi | User-agent `CitiusPMS-App/1.0` → server tidak menawarkan install APK di dalam aplikasi (§10.5) |
-| Link WA → aplikasi | App Links `autoVerify` untuk `https://<host>/t/…`, `/mou/…`, `/rilis/…`, `/board`, `/tugas`, `/tiket` + `/.well-known/assetlinks.json` (env `ANDROID_CERT_SHA256`) |
+| Link WA → aplikasi | App Links `autoVerify` untuk `https://<host>/t/…`, `/rilis/…`, `/board`, `/tugas`, `/tiket` + `/.well-known/assetlinks.json` (env `ANDROID_CERT_SHA256`) |
 | Di dalam aplikasi | `src/components/app/NativeBridge.tsx`: `appUrlOpen` → pindah halaman, tombol Back Android, status bar, splash |
 | Kamera | Kotak balasan tiket memakai `@capacitor/camera` di aplikasi (browser: input `capture`) |
 | Offline | `offline.html` lokal "Tidak ada koneksi - coba lagi" (`server.errorPath`) |
@@ -201,13 +207,14 @@ tanpa rilis ulang APK. Proyek Android ada di `android/`, konfigurasi di `capacit
 
 1. Sinkronkan proyek (menulis URL server & halaman lokal, lalu `cap sync android`):
    ```powershell
-   npm run cap:sync                                  # produksi: https://pms.citius.id
+   npm run cap:sync                                  # produksi: https://pms.fajarsodiq.com
    $env:CAP_SERVER_URL="http://10.0.2.2:3005"; npm run cap:sync   # uji di emulator → dev server Docker (port 3005)
    ```
    Ulangi setiap kali `capacitor.config.ts`, plugin Capacitor, atau URL server berubah.
 2. Buka `android/` di Android Studio (`npx cap open android`).
 3. **Settings → Build, Execution, Deployment → Build Tools → Gradle → Gradle JDK** = JDK **17–21**
-   (mis. `jbr-21`). JDK 25 bawaan Android Studio belum didukung Gradle 8.14.
+   (mis. `jbr-21`; JDK 25 bawaan Android Studio belum didukung Gradle 8.14.3). Jangan terima saran Android Studio menaikkan Gradle ke 9.x: AGP 8.13 (Capacitor 8) gagal dengan
+   `InternalProblems` di Gradle 9.7.
 4. **Build → Generate Signed App Bundle / APK…** atau pilih varian `release` lalu **Build → Build APK(s)**.
    Varian release otomatis ditandatangani dengan `android/keystore.properties` + `android/keystore/*.jks`
    (keduanya **tidak** di-commit - simpan cadangannya di tempat aman; kehilangan keystore = APK baru tidak bisa
@@ -216,7 +223,7 @@ tanpa rilis ulang APK. Proyek Android ada di `android/`, konfigurasi di `capacit
    web (`docker compose --profile prod up -d --build`). Perbarui versi di Pengaturan → Umum (`apkVersion`).
 
 Properti Gradle opsional (`-P…` atau `android/gradle.properties`): `PMS_HOST` (host App Links, default
-`pms.citius.id`), `PMS_VERSION` (versionName, default `1.0.0`), `PMS_BUILD` (versionCode, naikkan setiap rilis).
+`pms.fajarsodiq.com`), `PMS_VERSION` (versionName, default `1.0.0`), `PMS_BUILD` (versionCode, naikkan setiap rilis).
 Atau dari terminal: `npm run apk:build` (sync + Gradle + salin ke `public/download/pms.apk`).
 
 > **Sidik jari sertifikat**: `ANDROID_CERT_SHA256` di `.env` server harus sama dengan sertifikat penandatangan APK

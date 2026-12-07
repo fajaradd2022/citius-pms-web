@@ -16,7 +16,8 @@ const CHANNEL: Partial<Record<NotifyEvent, TemplateChannel>> = {
   import_done: "group",
   release_published: "both",
   cr_changed: "both",
-  mou_decided: "both",
+  scope_decided: "both",
+  scope_edited: "both",
 };
 
 const varsOf = (...bodies: string[]) => [...new Set(bodies.flatMap((b) => [...b.matchAll(/\{(\w+)\}/g)].map((m) => m[1])))];

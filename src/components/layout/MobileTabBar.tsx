@@ -4,7 +4,6 @@ import Link from "next/link";
 import { ViewTransition } from "react";
 import {
   ClipboardCheckIcon,
-  FilePenLineIcon,
   HouseIcon,
   KanbanIcon,
   LayoutDashboardIcon,
@@ -22,7 +21,6 @@ type Tab = { key: string; icon: LucideIcon; href: string; feature?: FeatureKey; 
 export const CUSTOMER_TABS: Tab[] = [
   { key: "Beranda", icon: HouseIcon, href: "/c-m02", feature: "dashboard" },
   { key: "Tiket", icon: TicketIcon, href: "/c-m06", feature: "tickets", badge: "ticketsAction" },
-  { key: "MoU", icon: FilePenLineIcon, href: "/c-m14", feature: "mou", badge: "mou" },
   { key: "UAT", icon: ClipboardCheckIcon, href: "/c-m15", feature: "tickets", badge: "uat" },
 ];
 

@@ -6,5 +6,5 @@
   "downloadTemplate": "Unduh Template",
   "import": "Import",
   "create": "Buat Tiket",
-  "optionalInfo": "Kolom opsional (Urgensi, No. MoU, No. Release, Mandays, No. Tiket Lama) bisa ditampilkan lewat tombol Kolom. Kolom Aksi tetap menempel di kanan saat tabel digeser."
+  "optionalInfo": "Kolom opsional (Urgensi, No. Release, Mandays, No. Tiket Lama) bisa ditampilkan lewat tombol Kolom. Kolom Aksi tetap menempel di kanan saat tabel digeser."
 }

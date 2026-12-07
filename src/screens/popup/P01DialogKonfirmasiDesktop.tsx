@@ -1,4 +1,4 @@
-import { BanIcon, CheckIcon, CircleCheckIcon, CircleStopIcon, CircleXIcon, ClipboardCheckIcon, LinkIcon, PaperclipIcon, PencilIcon, RocketIcon, SendIcon, SignatureIcon, ThumbsDownIcon, Trash2Icon, TriangleAlertIcon, XIcon } from "lucide-react";
+import { BanIcon, CheckIcon, CircleCheckIcon, CircleStopIcon, CircleXIcon, ClipboardCheckIcon, LinkIcon, PaperclipIcon, PencilIcon, RocketIcon, RotateCcwIcon, SendIcon, Trash2Icon, TriangleAlertIcon, XIcon } from "lucide-react";
 import { BackButton } from "@/components/BackButton";
 import { Checkbox, ChoiceGroup } from "@/components/ui/controls";
 
@@ -17,21 +17,24 @@ export default function P01DialogKonfirmasiDesktop() {
       </div>
       {/* Row 1 */}
       <div className="w-full h-fit shrink-0 flex gap-[32px] items-start">
-        {/* Dialog Setujui MoU */}
+        {/* Dialog Setujui Ruang Lingkup (kartu Ruang Lingkup di Diskusi tiket CR) */}
         <div className="w-[440px] shrink-0 h-fit shadow-[0px_20px_50px_#11182733] flex flex-col gap-[20px] p-[24px] items-start bg-surface rounded-[16px]">
           <div className="w-full h-fit shrink-0 flex gap-[14px] items-start">
             <div className="size-[44px] shrink-0 flex justify-center items-center bg-success-tint rounded-full">
-              <SignatureIcon className="size-[22px] shrink-0 text-success-dark" />
+              <CheckIcon className="size-[22px] shrink-0 text-success-dark" />
             </div>
             <div className="flex-1 h-fit flex flex-col gap-[6px] items-start">
-              <div className="text-[17px] leading-[23px] w-full text-ink font-bold">Setujui MOU-2612-0007 (6 mandays)?</div>
-              <div className="text-[14px] leading-[21px] w-full text-ink-2 font-normal">6 md dialokasikan untuk MoU ini (saldo tersedia 28 md). Kredit baru dipotong saat rilis. Pengerjaan 3 CR dimulai setelah disetujui.</div>
+              <div className="text-[17px] leading-[23px] w-full text-ink font-bold">Setujui ruang lingkup v2?</div>
+              <div className="text-[14px] leading-[21px] w-full text-ink-2 font-normal">Developer lalu menentukan mandays & jadwal dan pengerjaan dimulai otomatis. Sebelum Under Development Anda masih bisa membatalkan persetujuan.</div>
             </div>
             <XIcon className="size-[18px] shrink-0 text-ink-3" />
           </div>
-          <div className="w-full h-fit shrink-0 flex p-[14px] justify-between items-center bg-canvas rounded-[12px]">
-            <div className="text-[13px] text-ink-2 font-normal whitespace-nowrap">Tersedia → setelah rilis</div>
-            <div className="text-[15px] text-success-dark font-bold whitespace-nowrap">28 → 22 md</div>
+          <div className="w-full h-fit shrink-0 flex flex-col gap-[6px] p-[14px] items-start bg-canvas rounded-[12px]">
+            <div className="text-[12px] text-ink-2 font-semibold whitespace-nowrap">Termasuk</div>
+            <div className="text-[13px] text-ink font-normal">✓ Tambah step approval HR Manager setelah Dept Head</div>
+            <div className="text-[13px] text-ink font-normal">✓ Notifikasi WA ke approver berikutnya</div>
+            <div className="text-[12px] text-ink-2 font-semibold whitespace-nowrap pt-[4px]">Tidak termasuk</div>
+            <div className="text-[13px] text-ink-2 font-normal">✕ Perubahan format laporan SLP</div>
           </div>
           <div className="w-full h-fit shrink-0 flex gap-[10px] justify-end items-start">
             <BackButton className="w-fit shrink-0 h-fit flex gap-[8px] py-[10px] px-[16px] justify-center items-center bg-surface outline outline-line outline-offset-[-0.5px] rounded-[10px] text-left">
@@ -43,33 +46,25 @@ export default function P01DialogKonfirmasiDesktop() {
             </button>
           </div>
         </div>
-        {/* Dialog Tidak Setuju MoU */}
+        {/* Dialog Minta Revisi Ruang Lingkup */}
         <div className="w-[440px] shrink-0 h-fit shadow-[0px_20px_50px_#11182733] flex flex-col gap-[20px] p-[24px] items-start bg-surface rounded-[16px]">
           <div className="w-full h-fit shrink-0 flex gap-[14px] items-start">
             <div className="size-[44px] shrink-0 flex justify-center items-center bg-[#FFEDD5] rounded-full">
-              <ThumbsDownIcon className="size-[22px] shrink-0 text-[#9A3412]" />
+              <RotateCcwIcon className="size-[22px] shrink-0 text-[#9A3412]" />
             </div>
             <div className="flex-1 h-fit flex flex-col gap-[6px] items-start">
-              <div className="text-[17px] leading-[23px] w-full text-ink font-bold">Tidak setuju dengan MoU ini?</div>
-              <div className="text-[14px] leading-[21px] w-full text-ink-2 font-normal">Tim Citius akan meninjau ulang estimasi berdasarkan alasan Anda.</div>
+              <div className="text-[17px] leading-[23px] w-full text-ink font-bold">Minta revisi ruang lingkup v2?</div>
+              <div className="text-[14px] leading-[21px] w-full text-ink-2 font-normal">Ruang lingkup kembali ke Tim Citius untuk diperbaiki sesuai alasan Anda.</div>
             </div>
             <XIcon className="size-[18px] shrink-0 text-ink-3" />
           </div>
-          <ChoiceGroup defaultIndex={0} className="w-full h-fit shrink-0 flex gap-[8px] items-start">
-            <button type="button" data-choice className="w-fit shrink-0 h-fit flex gap-[6px] py-[5px] px-[10px] items-center bg-surface outline outline-line outline-offset-[-0.5px] rounded-full text-left aria-pressed:bg-primary-tint aria-pressed:outline-primary group">
-              <div className="text-[13px] text-ink font-medium whitespace-nowrap group-aria-pressed:text-primary-hover">Estimasi terlalu besar</div>
-            </button>
-            <button type="button" data-choice className="w-fit shrink-0 h-fit flex gap-[6px] py-[5px] px-[10px] items-center bg-surface outline outline-line outline-offset-[-0.5px] rounded-full text-left aria-pressed:bg-primary-tint aria-pressed:outline-primary group">
-              <div className="text-[13px] text-ink font-medium whitespace-nowrap group-aria-pressed:text-primary-hover">Ruang lingkup kurang</div>
-            </button>
-          </ChoiceGroup>
           <div className="w-full h-fit shrink-0 flex flex-col gap-[6px] items-start">
             <div className="w-fit h-fit shrink-0 flex gap-[4px] items-start">
-              <div className="text-[13px] text-ink font-semibold whitespace-nowrap">Alasan</div>
+              <div className="text-[13px] text-ink font-semibold whitespace-nowrap">Bagian yang perlu direvisi</div>
               <div className="text-[13px] text-primary font-semibold whitespace-nowrap">*</div>
             </div>
             <div className="w-full h-[84px] shrink-0 flex p-[12px] items-start bg-surface outline-[1.5px] outline-primary outline-offset-[-0.75px] rounded-[10px]">
-              <div className="text-[14px] leading-[21px] flex-1 text-ink font-normal">Mohon estimasi CR Laporan menu bisa dikurangi menjadi 2 md.</div>
+              <div className="text-[14px] leading-[21px] flex-1 text-ink font-normal">Mohon tambahkan export ke Excel; notifikasi WA tidak diperlukan.</div>
             </div>
           </div>
           <div className="w-full h-fit shrink-0 flex gap-[10px] justify-end items-start">
@@ -77,7 +72,8 @@ export default function P01DialogKonfirmasiDesktop() {
               <div className="text-[14px] text-ink font-semibold whitespace-nowrap">Batal</div>
             </BackButton>
             <button type="button" className="w-fit shrink-0 h-fit flex gap-[8px] py-[10px] px-[16px] justify-center items-center bg-primary rounded-[10px] text-left">
-              <div className="text-[14px] text-white font-semibold whitespace-nowrap">Kirim Tanggapan</div>
+              <SendIcon className="size-[16px] shrink-0 text-white" />
+              <div className="text-[14px] text-white font-semibold whitespace-nowrap">Kirim Permintaan Revisi</div>
             </button>
           </div>
         </div>
@@ -89,13 +85,13 @@ export default function P01DialogKonfirmasiDesktop() {
             </div>
             <div className="flex-1 h-fit flex flex-col gap-[6px] items-start">
               <div className="text-[17px] leading-[23px] w-full text-ink font-bold">Tutup CR C-2612/0014?</div>
-              <div className="text-[14px] leading-[21px] w-full text-ink-2 font-normal">Pekerjaan dihentikan. CR sudah masuk tahap developer, jadi kredit dipotong penuh sesuai MoU. Tidak ada yang dikembalikan ke saldo.</div>
+              <div className="text-[14px] leading-[21px] w-full text-ink-2 font-normal">Pekerjaan dihentikan. CR sudah masuk tahap developer, jadi kredit dipotong penuh sesuai mandays dari developer. Tidak ada yang dikembalikan ke saldo.</div>
             </div>
             <XIcon className="size-[18px] shrink-0 text-ink-3" />
           </div>
           <div className="w-full h-fit shrink-0 flex flex-col gap-[8px] p-[14px] items-start bg-canvas rounded-[12px]">
             <div className="w-full h-fit shrink-0 flex justify-between items-start">
-              <div className="text-[13px] text-ink-2 font-normal whitespace-nowrap">Dialokasikan di MoU</div>
+              <div className="text-[13px] text-ink-2 font-normal whitespace-nowrap">Mandays (developer)</div>
               <div className="text-[13px] text-ink font-semibold whitespace-nowrap">2 md</div>
             </div>
             <div className="w-full h-fit shrink-0 flex justify-between items-start">
@@ -136,7 +132,7 @@ export default function P01DialogKonfirmasiDesktop() {
             </div>
             <div className="flex-1 h-fit flex flex-col gap-[6px] items-start">
               <div className="text-[17px] leading-[23px] w-full text-ink font-bold">Ubah permintaan C-2612/0014?</div>
-              <div className="text-[14px] leading-[21px] w-full text-ink-2 font-normal">{"Perubahan setelah MoU disetujui dapat memicu revisi MoU & estimasi."}</div>
+              <div className="text-[14px] leading-[21px] w-full text-ink-2 font-normal">{"CR yang sudah masuk tahap developer tidak bisa diubah langsung – perubahan dibuat sebagai CR baru."}</div>
             </div>
             <XIcon className="size-[18px] shrink-0 text-ink-3" />
           </div>
@@ -151,7 +147,7 @@ export default function P01DialogKonfirmasiDesktop() {
           </div>
           <div className="w-full h-fit shrink-0 flex gap-[8px] p-[12px] items-center bg-warning-tint rounded-[10px]">
             <TriangleAlertIcon className="size-[16px] shrink-0 text-warning-dark" />
-            <div className="text-[12px] leading-[18px] flex-1 text-warning-dark font-normal">CR C-2612/0014 akan ditutup (Dihentikan) dan kredit 2 mandays dipotong sesuai MoU. Perubahan Anda dibuat sebagai CR baru lewat halaman Buat Tiket.</div>
+            <div className="text-[12px] leading-[18px] flex-1 text-warning-dark font-normal">CR C-2612/0014 akan ditutup (Dihentikan) dan kredit 2 md (dari developer) dipotong penuh. Perubahan Anda dibuat sebagai CR baru lewat halaman Buat Tiket.</div>
           </div>
           <div className="w-full h-fit shrink-0 flex gap-[10px] justify-end items-start">
             <BackButton className="w-fit shrink-0 h-fit flex gap-[8px] py-[10px] px-[16px] justify-center items-center bg-surface outline outline-line outline-offset-[-0.5px] rounded-[10px] text-left">
@@ -170,7 +166,7 @@ export default function P01DialogKonfirmasiDesktop() {
             </div>
             <div className="flex-1 h-fit flex flex-col gap-[6px] items-start">
               <div className="text-[17px] leading-[23px] w-full text-ink font-bold">Batalkan tiket C-2612/0031?</div>
-              <div className="text-[14px] leading-[21px] w-full text-ink-2 font-normal">Tiket yang masih berstatus Diterima dapat dibatalkan tanpa memotong kredit.</div>
+              <div className="text-[14px] leading-[21px] w-full text-ink-2 font-normal">Tiket yang dibatalkan tidak diproses tim dan tidak memotong kredit (Pertanyaan/Data Master selama ditinjau, Bug sebelum Under Development).</div>
             </div>
             <XIcon className="size-[18px] shrink-0 text-ink-3" />
           </div>
@@ -179,6 +175,13 @@ export default function P01DialogKonfirmasiDesktop() {
               <div className="text-[13px] text-ink font-semibold whitespace-nowrap">Alasan pembatalan</div>
               <div className="text-[13px] text-primary font-semibold whitespace-nowrap">*</div>
             </div>
+            <ChoiceGroup defaultIndex={-1} className="w-full h-fit shrink-0 flex flex-wrap gap-[8px] items-start">
+              {["Sudah normal kembali", "Duplikat", "Salah lapor", "Tidak diperlukan lagi"].map((chip) => (
+                <button key={chip} type="button" data-choice className="w-fit shrink-0 h-fit flex gap-[6px] py-[5px] px-[10px] items-center bg-surface outline outline-line outline-offset-[-0.5px] rounded-full text-left aria-pressed:bg-primary-tint aria-pressed:outline-primary group">
+                  <div className="text-[13px] text-ink font-medium whitespace-nowrap group-aria-pressed:text-primary-hover">{chip}</div>
+                </button>
+              ))}
+            </ChoiceGroup>
             <div className="w-full h-[84px] shrink-0 flex p-[12px] items-start bg-surface outline-[1.5px] outline-primary outline-offset-[-0.75px] rounded-[10px]">
               <div className="text-[14px] leading-[21px] flex-1 text-ink-3 font-normal">Tulis alasan…</div>
             </div>

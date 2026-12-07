@@ -25,7 +25,10 @@
     "title": "Links",
     "card": "Kanban card",
     "noCard": "— (none yet)",
-    "mou": "MoU No.",
+    "scope": "Scope",
+    "scopeVersion": "v{version}",
+    "noScope": "— (not submitted yet)",
+    "mandays": "Mandays & schedule",
     "release": "Release",
     "baseline": "Baseline Reference",
     "legacy": "Legacy Ticket No."

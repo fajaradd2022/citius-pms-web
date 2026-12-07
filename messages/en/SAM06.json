@@ -13,16 +13,12 @@
   },
   "sla": {
     "title": "SLA",
-    "desc": "Response {response} · classification {classify} WD · UAT {uat} WD",
+    "desc": "Response {response} · classification {classify} WD · scope {scope} WD · UAT {uat} WD",
     "warn": "Bug fix targets per priority are not confirmed yet – required before go-live."
   },
   "workHours": {
     "title": "Working Hours",
     "desc": "{days} {start}–{end} WIB · {count, plural, one {# upcoming holiday} other {# upcoming holidays}}"
-  },
-  "mou": {
-    "title": "MoU",
-    "desc": "PIC signing limit {max} md"
   },
   "credit": {
     "title": "Credit",

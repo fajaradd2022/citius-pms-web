@@ -41,8 +41,8 @@ export default function CD09LaporanBulananApprover({ month, months, report: r, e
   const prevLabel = f.monthShort(x.trend[4]?.month ?? month);
   const delta = r.totals.total - x.prevTotal;
   const closedPct = r.totals.total ? Math.round((r.totals.closed / r.totals.total) * 100) : 0;
-  const awaitingTotal = x.awaiting.mou + x.awaiting.uat + x.awaiting.info;
-  const awaitingParts = [x.awaiting.mou && t("awaiting.mou", { count: x.awaiting.mou }), x.awaiting.uat && t("awaiting.uat", { count: x.awaiting.uat }), x.awaiting.info && t("awaiting.info", { count: x.awaiting.info })].filter(Boolean).join(" · ");
+  const awaitingTotal = x.awaiting.scope + x.awaiting.uat + x.awaiting.info;
+  const awaitingParts = [x.awaiting.scope && t("awaiting.scope", { count: x.awaiting.scope }), x.awaiting.uat && t("awaiting.uat", { count: x.awaiting.uat }), x.awaiting.info && t("awaiting.info", { count: x.awaiting.info })].filter(Boolean).join(" · ");
   const maxBar = Math.max(1, ...x.trend.map((t) => t.total));
 
   // Donut "Tiket menurut jenis" (conic-gradient, urutan tetap).

@@ -4,7 +4,7 @@ import { audit } from "@/server/audit";
 import { actorOf, can, isCustomer, requirePermission, type Viewer } from "@/server/access";
 import { AppError, NotFoundError, assert } from "@/server/errors";
 import { emitWebhook, links, notify } from "@/server/notify";
-import { consumeItem } from "@/server/services/credit";
+import { consumeTicket } from "@/server/services/credit";
 import { getTicketForUpdate, transition } from "@/server/services/ticket-core";
 import { CLASSIFICATION_LABEL, fmtIso } from "@/lib/labels";
 
@@ -29,9 +29,7 @@ async function releaseItems(releaseId: number) {
       orgId: schema.tickets.orgId,
       reporterId: schema.tickets.reporterId,
       changeNote: schema.releaseItems.changeNote,
-      mouNumber: sql<string | null>`(select m.number from ${schema.mouItems} mi join ${schema.mous} m on m.id = mi.mou_id where mi.ticket_id = ${outer("tickets")} and mi.removed_at is null limit 1)`,
-      mouItemId: sql<number | null>`(select mi.id from ${schema.mouItems} mi where mi.ticket_id = ${outer("tickets")} and mi.removed_at is null limit 1)`,
-      mandays: sql<string | null>`(select mi.mandays from ${schema.mouItems} mi where mi.ticket_id = ${outer("tickets")} and mi.removed_at is null limit 1)`,
+      mandays: schema.tickets.mandays,
     })
     .from(schema.releaseItems)
     .innerJoin(schema.tickets, eq(schema.tickets.id, schema.releaseItems.ticketId))
@@ -53,7 +51,7 @@ export async function listReleases(v: Viewer) {
       ticketCount: sql<number>`(select count(*)::int from ${schema.releaseItems} ri where ri.release_id = ${outer("releases")})`,
       crCount: sql<number>`(select count(*)::int from ${schema.releaseItems} ri join ${schema.tickets} t on t.id = ri.ticket_id where ri.release_id = ${outer("releases")} and t.classification = 'CR')`,
       bugCount: sql<number>`(select count(*)::int from ${schema.releaseItems} ri join ${schema.tickets} t on t.id = ri.ticket_id where ri.release_id = ${outer("releases")} and t.classification = 'BUG')`,
-      mandays: sql<string>`coalesce((select sum(mi.mandays) from ${schema.releaseItems} ri join ${schema.mouItems} mi on mi.ticket_id = ri.ticket_id and mi.removed_at is null where ri.release_id = ${outer("releases")}), 0)`,
+      mandays: sql<string>`coalesce((select sum(t.mandays) from ${schema.releaseItems} ri join ${schema.tickets} t on t.id = ri.ticket_id where ri.release_id = ${outer("releases")} and t.classification = 'CR'), 0)`,
     })
     .from(schema.releases)
     // Customer hanya melihat Riwayat Rilis yang sudah dipublish.
@@ -174,7 +172,7 @@ export async function publishRelease(v: Viewer, id: number, input: { deployedCon
     for (const i of items) {
       const t = await getTicketForUpdate(tx, i.ticketId);
       if (t.status !== "READY_RELEASE") throw new AppError(`${t.number} tidak lagi berstatus Menunggu Rilis.`, 409);
-      if (t.classification === "CR" && i.mouItemId) consumed += await consumeItem(tx, i.mouItemId, `Rilis ${r.version}`, actor, r.id);
+      if (t.classification === "CR") consumed += await consumeTicket(tx, t.id, `Rilis ${r.version}`, actor, r.id);
       await transition(tx, t, "CLOSED", actor, { closeReason: `Dirilis di ${r.version}`, extra: { followUpNote: `Sudah rilis di ${r.version}` } });
     }
     const now = new Date();

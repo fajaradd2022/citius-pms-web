@@ -37,7 +37,7 @@ export default async function Page({ searchParams }: { searchParams: SearchParam
 ```
 
 - `params` / `searchParams` adalah **Promise** di Next 16 (`await`).
-- Detail memakai query `?no=` (mis. `/c-d04?no=C-2612/0014`, `/c-d05?no=MOU-2612-0007`, `/t-d04?card=12`, `/c-d07?v=v1.1`).
+- Detail memakai query `?no=` (mis. `/c-d04?no=C-2612/0014`, `/t-d03?no=C-2612/0018`, `/t-d04?card=12`, `/c-d07?v=v1.1`).
   `NotFoundError` dari service → `notFound()`; tanpa parameter → `redirect` ke daftar.
 - Tombol/menu tanpa izin **disembunyikan** (bukan disabled): kirim boolean `can(v, feature, perm)` dari page sebagai props,
   atau di client pakai `useCan()` / `useApp()` (`src/components/app/app-context.tsx`).
@@ -60,13 +60,13 @@ const { call, pending } = useAction(uatAcceptAction, { success: "Hasil UAT sesua
 - `useAction` (`src/components/app/use-action.ts`) - pending, toast sukses/galat (pesan galat dari server sudah bahasa awam), refresh data.
 - `ConfirmButton` / `ConfirmDialog` (`src/components/app/confirm-dialog.tsx`) - alasan wajib ≥ 10 karakter, checklist wajib (`ack`), tombol nonaktif sampai valid (PRD §12.8).
 - Unggah lampiran: `useAttachments()` / `uploadFile()` di `src/components/tickets/ReplyBox.tsx` → `POST /api/files` → kirim `attachmentIds`.
-- Daftar Server Action: `src/app/actions/tickets.ts` (tiket, Buat Tiket, aturan CR), `work.ts` (board, MoU, kredit, release),
+- Daftar Server Action: `src/app/actions/tickets.ts` (tiket, Buat Tiket, aturan CR), `work.ts` (board, ruang lingkup CR di tiket, kredit, release),
   `admin.ts` (login/logout, akun, notifikasi, master data, role, pengaturan, API key/webhook, import batch).
 
 ## 4. Tabel standar (PRD §12.6)
 
 - `TableToolbar` dengan prop `server={{ table, total, notFound, canExport, columnKeys }}` → pencarian/ukuran halaman di URL,
-  Excel/PDF = `/api/export/<table>` (tickets, audit, ledger, mous, releases, users, sla-report, monthly, tasks, cards,
+  Excel/PDF = `/api/export/<table>` (tickets, audit, ledger, releases, users, sla-report, monthly, tasks, cards,
   modules, api-keys). Tabel yang datanya disaring di browser memakai `exportTable={{ table, columnKeys }}`.
 - `TablePagination urlState`, header urut `SortHeader sortKey="…"` (URL `sort`/`dir`).
 - Customer tidak pernah melihat: Status Respon, SLA, Analisis Developer, komentar internal, Kanban (service sudah membuangnya).
@@ -87,7 +87,7 @@ const { call, pending } = useAction(uatAcceptAction, { success: "Hasil UAT sesua
 ## 6. Endpoint non-action
 
 `GET /api/files/:id` · `POST /api/files` · `GET /api/export/:table?format=xlsx|pdf` · `GET|POST /api/import` (template, pratinjau,
-validasi ulang, commit, file baris gagal) · `GET /api/mous/:number/pdf` · `GET /api/releases/:id|versi/pdf` · API publik `/api/v1/*` (+ `/api/docs`).
+validasi ulang, commit, file baris gagal) · `GET /api/releases/:id|versi/pdf` · API publik `/api/v1/*` (+ `/api/docs`).
 
 ## 7. Bahasa Indonesia & Inggris (next-intl, PRD §13.1)
 
@@ -104,7 +104,7 @@ validasi ulang, commit, file baris gagal) · `GET /api/mous/:number/pdf` · `GET
   Katalog bersama yang boleh dipakai (jangan diubah tanpa koordinasi): `common`, `nav`, `topbar`, `table`
   (toolbar & `summary`), `dialog`, `time`, `auth`, `enums`, `tickets`.
 - Label enum: `const L = useLabels()` (`src/i18n/labels.ts`) → `L.status(s, "customer")`, `L.classification(c)`,
-  `L.priority(p)`, `L.urgency(u)`, `L.mouStatus(m)`, `L.creditKind(k)`, `L.slaKind(k)`, `L.feature(f)`, `L.permission(p)` …
+  `L.priority(p)`, `L.urgency(u)`, `L.creditKind(k)`, `L.slaKind(k)`, `L.feature(f)`, `L.permission(p)` …
   Jangan pakai lagi `*_LABEL` dari `lib/labels.ts` / `TICKET_STATUS[..].customerLabel` untuk tampilan.
 - Format: `const f = useFmt()` (`src/i18n/format.ts`) → `f.date`, `f.time`, `f.dateTime`, `f.longDate`, `f.monthName("2026-12")`,
   `f.minutes(n)`, `f.timeAgo(d)`, `f.mandays(n)`, `f.number(n)`.

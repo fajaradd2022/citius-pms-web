@@ -82,7 +82,7 @@ function Toggle({ on, label, disabled, onChange }: { on: boolean; label: string;
   );
 }
 
-/** Saklar notifikasi WA pribadi (notifikasi wajib - MoU, UAT - tidak tampil di sini). */
+/** Saklar notifikasi WA pribadi (notifikasi wajib - ruang lingkup CR, UAT - tidak tampil di sini). */
 export function NotificationSwitches({ items }: { items: { event: NotifyEvent; name: string; enabled: boolean }[] }) {
   const t = useTranslations("customer.account");
   const [state, setState] = useState(() => Object.fromEntries(items.map((i) => [i.event, i.enabled])));

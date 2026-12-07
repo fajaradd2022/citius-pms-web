@@ -13,16 +13,12 @@
   },
   "sla": {
     "title": "SLA",
-    "desc": "Respon {response} · klasifikasi {classify} HK · UAT {uat} HK",
+    "desc": "Respon {response} · klasifikasi {classify} HK · ruang lingkup {scope} HK · UAT {uat} HK",
     "warn": "Target perbaikan Bug per prioritas belum dikonfirmasi – wajib diisi sebelum go-live."
   },
   "workHours": {
     "title": "Jam Kerja",
     "desc": "{days} {start}–{end} WIB · {count} hari libur mendatang"
-  },
-  "mou": {
-    "title": "MoU",
-    "desc": "Batas TTD PIC {max} md"
   },
   "credit": {
     "title": "Kredit",

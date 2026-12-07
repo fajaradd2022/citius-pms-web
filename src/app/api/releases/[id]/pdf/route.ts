@@ -32,7 +32,7 @@ export async function GET(_req: Request, ctx: { params: Promise<{ id: string }> 
       status: r.status,
       publishedAt: r.publishedAt ? fmtDateTime(r.publishedAt) : null,
       publishedBy: by?.name ?? null,
-      items: r.items.map((i) => ({ number: i.number, title: i.title, module: i.module, classificationLabel: L.classification(i.classification), mouNumber: i.mouNumber, mandays: i.mandays, changeNote: i.changeNote })),
+      items: r.items.map((i) => ({ number: i.number, title: i.title, module: i.module, classificationLabel: L.classification(i.classification), mandays: i.mandays == null ? null : Number(i.mandays), changeNote: i.changeNote })),
     }, locale);
     return fileResponse(pdf, `Release-${r.version}.pdf`, "application/pdf", true);
   });

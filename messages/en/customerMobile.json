@@ -18,7 +18,7 @@
     "title": "Help",
     "close": "Close",
     "tip1": "<b>Having an issue or a question?</b> Create a ticket – just describe it in your own words. The Citius team replies in the ticket discussion and keeps you posted via WhatsApp.",
-    "tip2": "<b>Ticket status</b> can be tracked in the Tickets menu. Tickets that need your action (answer a question, approve an MoU, check UAT) are shown first.",
+    "tip2": "<b>Ticket status</b> can be tracked in the Tickets menu. Tickets that need your action (answer a question, approve a CR scope, check UAT) are shown first.",
     "tip3": "<b>Forgot your password?</b> Contact the Citius admin to reset it.",
     "createTicket": "Create Ticket",
     "myTickets": "My Tickets"
@@ -31,7 +31,6 @@
     "sheetLabel": "Ticket actions",
     "viewDetail": "View details",
     "reply": "Reply / add info",
-    "viewMou": "View MoU",
     "copyNumber": "Copy ticket number",
     "numberCopied": "Ticket number copied",
     "copyFailed": "Couldn't copy",
@@ -66,17 +65,18 @@
       "ticket_reply": "New reply from the Citius team",
       "ticket_mention": "You were mentioned",
       "ticket_confirm": "Ticket answered – please confirm",
-      "mou_ready_sign": "MoU awaiting approval",
-      "mou_sign_reminder": "MoU approval reminder",
-      "mou_decided": "MoU decision",
-      "dispute": "MoU under management review",
+      "scope_submitted": "CR scope awaiting approval",
+      "scope_reminder": "CR scope reminder",
+      "scope_decided": "CR scope decision",
+      "scope_edited": "CR scope edited",
       "ticket_in_dev": "In development",
       "ticket_uat": "Ready to check (UAT)",
       "uat_reminder": "UAT reminder",
       "ticket_closed": "Ticket completed",
       "release_published": "New release published",
       "import_done": "Ticket import finished",
-      "cr_changed": "CR changed"
+      "cr_changed": "CR changed",
+      "ticket_cancelled": "Ticket cancelled"
     }
   },
   "account": {
@@ -92,7 +92,7 @@
     "notifWa": "WhatsApp Notifications",
     "active": "On",
     "notifSaved": "Notification settings saved",
-    "notifMandatory": "Important notifications (MoU awaiting approval, ready for UAT, team needs info) are always sent and can't be turned off.",
+    "notifMandatory": "Important notifications (CR scope awaiting approval, ready for UAT, team needs info) are always sent and can't be turned off.",
     "notifyEvents": {
       "card_assigned": "Card assigned to developer",
       "card_comment": "Comment on card",
@@ -135,27 +135,5 @@
     "okPlaceholder": "e.g. All good, thank you.",
     "okToastDesc": "{number} joins the next release queue.",
     "submit": "Submit Result"
-  },
-  "mou": {
-    "chipSign": "To sign · {count}",
-    "chipSigned": "Approved · {count}",
-    "chipAll": "All",
-    "search": "Search",
-    "searchPlaceholder": "Search MoU no. or ticket no.",
-    "closeSearch": "Close search",
-    "filter": "Filter MoUs",
-    "cardLabel": "MoU {number}",
-    "needsSign": "Needs signature",
-    "summary": "{count} CR · {mandays} mandays total",
-    "due": "Due {date}",
-    "waiting": "Awaiting approval",
-    "approvedBy": "Approved by {name} · {date}",
-    "approved": "Approved · {date}",
-    "created": "Created {date}",
-    "review": "Review & Approve",
-    "view": "View",
-    "notFound": "No MoU found",
-    "noneWaiting": "No MoUs awaiting signature",
-    "empty": "No MoUs yet"
   }
 }

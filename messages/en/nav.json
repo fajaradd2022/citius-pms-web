@@ -10,7 +10,6 @@
   "customer": {
     "Beranda": "Home",
     "Tiket": "Tickets",
-    "MoU": "MoU",
     "UAT": "UAT",
     "Rilis": "Releases",
     "Laporan": "Reports",
@@ -21,7 +20,6 @@
     "Tugas Saya": "My Tasks",
     "Inbox Tiket": "Ticket Inbox",
     "Board": "Board",
-    "MoU": "MoU",
     "Kredit": "Credit",
     "Release": "Release",
     "Laporan": "Reports",
@@ -32,7 +30,6 @@
   "tabs": {
     "Beranda": "Home",
     "Tiket": "Tickets",
-    "MoU": "MoU",
     "UAT": "UAT",
     "Dashboard": "Dashboard",
     "Tugas": "Tasks",

@@ -5,7 +5,7 @@
   "steps": {
     "received": "Received",
     "reviewing": "Under Review",
-    "mou": "Quotation (MoU) if it’s a change",
+    "scope": "Scope approved (if it’s a change)",
     "answered": "Answered by the team",
     "fixed": "Fixed by the team"
   },

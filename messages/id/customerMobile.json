@@ -18,7 +18,7 @@
     "title": "Bantuan",
     "close": "Tutup",
     "tip1": "<b>Ada kendala atau pertanyaan?</b> Buat tiket – tulis saja dengan bahasa sehari-hari. Tim Citius membalas di diskusi tiket dan mengabari lewat WhatsApp.",
-    "tip2": "<b>Status tiket</b> bisa dipantau di menu Tiket. Tiket yang butuh tindakan Anda (jawab pertanyaan, setujui MoU, cek UAT) tampil paling atas.",
+    "tip2": "<b>Status tiket</b> bisa dipantau di menu Tiket. Tiket yang butuh tindakan Anda (jawab pertanyaan, setujui ruang lingkup CR, cek UAT) tampil paling atas.",
     "tip3": "<b>Lupa password?</b> Hubungi admin Citius untuk reset password.",
     "createTicket": "Buat Tiket",
     "myTickets": "Tiket Saya"
@@ -31,7 +31,6 @@
     "sheetLabel": "Aksi tiket",
     "viewDetail": "Lihat detail",
     "reply": "Balas / tambah info",
-    "viewMou": "Lihat MoU",
     "copyNumber": "Salin nomor tiket",
     "numberCopied": "Nomor tiket disalin",
     "copyFailed": "Gagal menyalin",
@@ -66,17 +65,18 @@
       "ticket_reply": "Balasan baru dari Tim Citius",
       "ticket_mention": "Anda disebut di diskusi",
       "ticket_confirm": "Tiket dijawab – mohon konfirmasi",
-      "mou_ready_sign": "MoU menunggu persetujuan",
-      "mou_sign_reminder": "Pengingat persetujuan MoU",
-      "mou_decided": "Keputusan MoU",
-      "dispute": "MoU ditinjau manajemen",
+      "scope_submitted": "Ruang lingkup CR menunggu persetujuan",
+      "scope_reminder": "Pengingat ruang lingkup CR",
+      "scope_decided": "Keputusan ruang lingkup CR",
+      "scope_edited": "Ruang lingkup CR diedit",
       "ticket_in_dev": "Sedang dikerjakan developer",
       "ticket_uat": "Siap dicek (UAT)",
       "uat_reminder": "Pengingat UAT",
       "ticket_closed": "Tiket selesai",
       "release_published": "Rilis baru dipublikasikan",
       "import_done": "Import tiket selesai",
-      "cr_changed": "Perubahan CR"
+      "cr_changed": "Perubahan CR",
+      "ticket_cancelled": "Tiket dibatalkan"
     }
   },
   "account": {
@@ -92,7 +92,7 @@
     "notifWa": "Notifikasi WhatsApp",
     "active": "Aktif",
     "notifSaved": "Pengaturan notifikasi disimpan",
-    "notifMandatory": "Notifikasi penting (MoU menunggu persetujuan, siap dicek UAT, tim butuh info) selalu dikirim dan tidak bisa dimatikan.",
+    "notifMandatory": "Notifikasi penting (ruang lingkup CR menunggu persetujuan, siap dicek UAT, tim butuh info) selalu dikirim dan tidak bisa dimatikan.",
     "notifyEvents": {
       "card_assigned": "Kartu di-assign ke developer",
       "card_comment": "Komentar pada kartu",
@@ -135,27 +135,5 @@
     "okPlaceholder": "Contoh: Sudah sesuai, terima kasih.",
     "okToastDesc": "{number} masuk antrean rilis berikutnya.",
     "submit": "Kirim Hasil Cek"
-  },
-  "mou": {
-    "chipSign": "Perlu TTD · {count}",
-    "chipSigned": "Disetujui · {count}",
-    "chipAll": "Semua",
-    "search": "Cari",
-    "searchPlaceholder": "Cari no. MoU atau no. tiket",
-    "closeSearch": "Tutup pencarian",
-    "filter": "Filter MoU",
-    "cardLabel": "MoU {number}",
-    "needsSign": "Perlu tanda tangan",
-    "summary": "{count} CR · total {mandays} mandays",
-    "due": "Batas {date}",
-    "waiting": "Menunggu persetujuan",
-    "approvedBy": "Disetujui {name} · {date}",
-    "approved": "Disetujui · {date}",
-    "created": "Dibuat {date}",
-    "review": "Tinjau & Setujui",
-    "view": "Lihat",
-    "notFound": "MoU tidak ditemukan",
-    "noneWaiting": "Tidak ada MoU yang menunggu",
-    "empty": "Belum ada MoU"
   }
 }
